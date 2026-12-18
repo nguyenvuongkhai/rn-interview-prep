@@ -1,0 +1,565 @@
+[
+  {
+    "id": "android-compose-001",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Một composable đếm số khai báo `var count by mutableStateOf(0)` ngay trong thân hàm, không có `remember`. Mỗi lần bấm nút `count++`, màn hình hiện gì?",
+      "en": "A counter composable declares `var count by mutableStateOf(0)` directly in its body, without `remember`. Each tap runs `count++`. What does the screen show?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Luôn là `0`: tăng `count` gây recomposition, và recomposition tạo lại state mới bằng `0`",
+          "en": "Always `0`: incrementing triggers recomposition, which creates a fresh state at `0`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Đếm bình thường, `remember` chỉ là tối ưu hiệu năng",
+          "en": "It counts normally; `remember` is only a performance optimisation"
+        },
+        "misconception": {
+          "id": "compose-remember-optional",
+          "text": {
+            "vi": "Nghĩ `remember` chỉ để tối ưu. Không có `remember`, state bị tạo lại ở mỗi lần composable chạy, nên giá trị không được giữ.",
+            "en": "Believing `remember` is only an optimisation. Without it, the state is recreated every time the composable runs, so the value is not kept."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Đếm bình thường, chỉ reset khi xoay màn hình",
+          "en": "It counts normally and only resets on rotation"
+        },
+        "misconception": {
+          "id": "compose-remember-vs-saveable",
+          "text": {
+            "vi": "Nhầm vấn đề của `remember` với `rememberSaveable`. Ở đây thiếu cả `remember`, nên state mất ngay ở lần recomposition kế tiếp chứ không đợi tới lúc xoay.",
+            "en": "Confusing the `remember` problem with `rememberSaveable`. Here even `remember` is missing, so state is lost on the very next recomposition, not just on rotation."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "App crash vì tạo state trong composition là bất hợp lệ",
+          "en": "The app crashes because creating state during composition is illegal"
+        },
+        "misconception": {
+          "id": "compose-state-crash",
+          "text": {
+            "vi": "Nghĩ việc này gây crash. Lint của Compose báo lỗi, nhưng code vẫn chạy; chỉ là state bị tạo lại.",
+            "en": "Believing this crashes. Compose lint flags it, but the code runs; the state is just recreated."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Composable là hàm được gọi lại khi state nó đọc thay đổi. `remember { mutableStateOf(0) }` lưu state trong composition để các lần gọi sau dùng lại, tương đương `useState` trong React. Không có `remember` thì giống khai báo biến thường trong function component.",
+      "en": "A composable is a function that is called again when the state it reads changes. `remember { mutableStateOf(0) }` stores the state in the composition so later calls reuse it, like `useState` in React. Without `remember`, it is like a plain local variable in a function component."
+    }
+  },
+  {
+    "id": "android-compose-002",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 75,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Màn hình tìm kiếm khai báo `var query by remember { mutableStateOf(\"\") }`. Người dùng gõ \"pizza\" rồi xoay máy (Activity bị tạo lại, không khai báo `configChanges`). Chuyện gì xảy ra với `query`?",
+      "en": "A search screen declares `var query by remember { mutableStateOf(\"\") }`. The user types \"pizza\", then rotates the device (the Activity is recreated; no `configChanges`). What happens to `query`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Mất, quay về `\"\"`; dùng `rememberSaveable` hoặc giữ trong ViewModel để giữ lại",
+          "en": "It is lost and back to `\"\"`; use `rememberSaveable` or keep it in a ViewModel"
+        }
+      },
+      {
+        "text": {
+          "vi": "Vẫn giữ, vì `remember` sống qua mọi thay đổi cấu hình",
+          "en": "It is kept, because `remember` survives any configuration change"
+        },
+        "misconception": {
+          "id": "compose-remember-survives-rotation",
+          "text": {
+            "vi": "Nghĩ `remember` sống qua việc tạo lại Activity. `remember` chỉ sống qua recomposition; Activity tạo lại thì composition cũng mới.",
+            "en": "Believing `remember` survives Activity recreation. `remember` only survives recomposition; a recreated Activity gets a new composition."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Vẫn giữ, vì Compose tự lưu mọi `mutableStateOf` vào Bundle",
+          "en": "It is kept, because Compose saves every `mutableStateOf` into the Bundle"
+        },
+        "misconception": {
+          "id": "compose-auto-saves-state",
+          "text": {
+            "vi": "Nghĩ Compose tự lưu state. Chỉ `rememberSaveable` mới lưu vào saved instance state.",
+            "en": "Believing Compose saves state automatically. Only `rememberSaveable` writes to saved instance state."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "App crash vì state cũ trỏ vào Activity đã bị huỷ",
+          "en": "The app crashes because the old state points at the destroyed Activity"
+        },
+        "misconception": {
+          "id": "compose-state-leaks-activity",
+          "text": {
+            "vi": "Nghĩ state cũ gây crash. State cũ chỉ bị bỏ đi cùng composition cũ.",
+            "en": "Believing the old state crashes the app. It is simply discarded with the old composition."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`remember` giữ qua recomposition. `rememberSaveable` giữ qua việc tạo lại Activity và cả process death, vì nó lưu vào Bundle. State của màn hình thường nằm trong ViewModel; còn state thuần UI như nội dung ô nhập hay tab đang chọn thì dùng `rememberSaveable`.",
+      "en": "`remember` survives recomposition. `rememberSaveable` survives Activity recreation and even process death, because it writes to the Bundle. Screen state usually lives in a ViewModel; pure UI state like field text or the selected tab uses `rememberSaveable`."
+    }
+  },
+  {
+    "id": "android-compose-003",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Bạn đọc thẳng `val showTop = listState.firstVisibleItemIndex > 0` trong composable để quyết định hiện nút \"Lên đầu\", và thấy composable recompose liên tục khi cuộn. Vì sao `remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }` tốt hơn?",
+      "en": "You read `val showTop = listState.firstVisibleItemIndex > 0` directly in a composable to show a \"Back to top\" button, and it recomposes constantly while scrolling. Why is `remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }` better?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Composable chỉ recompose khi kết quả boolean đổi, không phải mỗi lần index đổi",
+          "en": "The composable only recomposes when the boolean result changes, not on every index change"
+        }
+      },
+      {
+        "text": {
+          "vi": "`derivedStateOf` chạy phép tính trên background thread",
+          "en": "`derivedStateOf` runs the calculation on a background thread"
+        },
+        "misconception": {
+          "id": "compose-derived-background",
+          "text": {
+            "vi": "Nghĩ `derivedStateOf` đổi thread. Nó chạy cùng chỗ; lợi ích là lọc bớt những lần thay đổi không ảnh hưởng tới kết quả.",
+            "en": "Believing `derivedStateOf` changes threads. It runs in place; the gain is filtering out changes that do not affect the result."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không có `derivedStateOf` thì nút không bao giờ cập nhật",
+          "en": "Without `derivedStateOf` the button would never update"
+        },
+        "misconception": {
+          "id": "compose-derived-required",
+          "text": {
+            "vi": "Nghĩ `derivedStateOf` bắt buộc. Đọc thẳng vẫn đúng, chỉ là recompose nhiều hơn cần thiết.",
+            "en": "Believing `derivedStateOf` is required. Reading directly is correct, just recomposes more than needed."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`derivedStateOf` lưu kết quả qua process death",
+          "en": "`derivedStateOf` keeps the result across process death"
+        },
+        "misconception": {
+          "id": "compose-derived-saveable",
+          "text": {
+            "vi": "Nhầm với `rememberSaveable`. `derivedStateOf` không lưu gì ra ngoài composition.",
+            "en": "Confusing it with `rememberSaveable`. `derivedStateOf` saves nothing outside the composition."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Dùng `derivedStateOf` khi input thay đổi thường xuyên hơn kết quả cần hiển thị: index đổi hàng chục lần khi cuộn, còn boolean chỉ đổi hai lần. Nếu kết quả đổi cùng tần suất với input thì nó không giúp gì mà còn tốn thêm.",
+      "en": "Use `derivedStateOf` when the input changes more often than the result you show: the index changes dozens of times while scrolling, the boolean only twice. If the result changes as often as the input, it adds cost without benefit."
+    }
+  },
+  {
+    "id": "android-compose-004",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`LazyColumn { items(messages) { MessageRow(it) } }`, mỗi `MessageRow` có `var expanded by remember { mutableStateOf(false) }`. Khi tin nhắn mới được chèn lên đầu danh sách, trạng thái mở rộng nhảy sang dòng khác. Cách sửa đúng là gì?",
+      "en": "`LazyColumn { items(messages) { MessageRow(it) } }`, and each `MessageRow` has `var expanded by remember { mutableStateOf(false) }`. When a new message is inserted at the top, the expanded state jumps to another row. What is the right fix?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Truyền key ổn định: `items(messages, key = { it.id }) { ... }`",
+          "en": "Pass a stable key: `items(messages, key = { it.id }) { ... }`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Đổi `remember` thành `rememberSaveable`",
+          "en": "Switch `remember` to `rememberSaveable`"
+        },
+        "misconception": {
+          "id": "compose-saveable-fixes-identity",
+          "text": {
+            "vi": "Sửa nhầm chỗ. `rememberSaveable` cũng gắn theo vị trí khi không có key, nên state vẫn nhảy dòng.",
+            "en": "Fixing the wrong thing. Without a key, `rememberSaveable` is also tied to position, so state still jumps rows."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Dùng `Column` với `verticalScroll` thay cho `LazyColumn`",
+          "en": "Use a `Column` with `verticalScroll` instead of `LazyColumn`"
+        },
+        "misconception": {
+          "id": "compose-column-fixes-identity",
+          "text": {
+            "vi": "Bỏ lazy để né lỗi. Cách này mất tính năng chỉ compose những dòng đang hiện, và identity vẫn theo vị trí nếu không dùng `key()`.",
+            "en": "Dropping laziness to dodge the bug. It loses composing only visible rows, and identity still follows position without `key()`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Thêm `contentType`",
+          "en": "Add `contentType`"
+        },
+        "misconception": {
+          "id": "compose-contenttype-is-key",
+          "text": {
+            "vi": "Nhầm `contentType` với `key`. `contentType` giúp tái sử dụng composition giữa các dòng cùng loại; nó không định danh từng item.",
+            "en": "Confusing `contentType` with `key`. `contentType` helps reuse compositions between rows of the same kind; it does not identify each item."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Không có key thì identity của mỗi dòng là vị trí, giống dùng index làm `key` trong React hay `id: \\.offset` trong SwiftUI. Key ổn định giúp state đi theo item, giữ đúng vị trí cuộn khi chèn, và cho phép animation `Modifier.animateItem()`.",
+      "en": "Without a key, each row's identity is its position, like using the index as a React `key` or `id: \\.offset` in SwiftUI. A stable key keeps state with the item, preserves scroll position on insert, and enables `Modifier.animateItem()` animations."
+    }
+  },
+  {
+    "id": "android-compose-005",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`fun ProfileScreen(userId: String, vm: ProfileViewModel)` gọi `LaunchedEffect(Unit) { vm.load(userId) }`. Khi điều hướng từ profile A sang profile B, composable được dùng lại với `userId` mới. Chuyện gì xảy ra?",
+      "en": "`fun ProfileScreen(userId: String, vm: ProfileViewModel)` calls `LaunchedEffect(Unit) { vm.load(userId) }`. When navigating from profile A to profile B, the composable is reused with a new `userId`. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Profile B không được tải, vì key `Unit` không bao giờ đổi nên effect không chạy lại; key phải là `userId`",
+          "en": "Profile B is never loaded, because the `Unit` key never changes so the effect does not restart; the key should be `userId`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Effect chạy lại ở mỗi lần recomposition nên B được tải",
+          "en": "The effect re-runs on every recomposition, so B is loaded"
+        },
+        "misconception": {
+          "id": "compose-effect-every-recomposition",
+          "text": {
+            "vi": "Nghĩ `LaunchedEffect` chạy mỗi lần recompose. Nó chỉ chạy khi vào composition và khi key đổi, giống mảng dependency của `useEffect`.",
+            "en": "Believing `LaunchedEffect` runs on every recomposition. It runs on entering the composition and when a key changes, like `useEffect`'s dependency array."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Nên bỏ `LaunchedEffect` và gọi `vm.load(userId)` thẳng trong thân composable",
+          "en": "Drop `LaunchedEffect` and call `vm.load(userId)` directly in the composable body"
+        },
+        "misconception": {
+          "id": "compose-side-effect-in-body",
+          "text": {
+            "vi": "Đặt side effect vào composition. Thân composable có thể chạy rất nhiều lần, nên request sẽ bị gửi lặp lại.",
+            "en": "Putting a side effect in composition. The composable body can run many times, so the request is sent over and over."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "App crash vì coroutine cũ vẫn giữ `userId` của A",
+          "en": "The app crashes because the old coroutine still holds A's `userId`"
+        },
+        "misconception": {
+          "id": "compose-effect-crash",
+          "text": {
+            "vi": "Nghĩ effect cũ gây crash. Nó chỉ giữ giá trị cũ; lỗi là dữ liệu sai chứ không phải crash.",
+            "en": "Believing the stale effect crashes. It only holds the old value; the bug is wrong data, not a crash."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`LaunchedEffect(userId)` huỷ coroutine cũ và chạy coroutine mới mỗi khi `userId` đổi, giống `useEffect(() => ..., [userId])`. Mọi giá trị effect đọc mà có thể thay đổi đều nên là key, hoặc được đọc qua `rememberUpdatedState`.",
+      "en": "`LaunchedEffect(userId)` cancels the old coroutine and starts a new one whenever `userId` changes, like `useEffect(() => ..., [userId])`. Every changing value the effect reads should be a key, or be read through `rememberUpdatedState`."
+    }
+  },
+  {
+    "id": "android-compose-006",
+    "type": "spot-bug",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 120,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "prompt": {
+      "vi": "Backend thấy hàng chục request profile mỗi lần mở màn hình, và spinner nhấp nháy liên tục. Dòng nào gây lỗi, và vì sao?",
+      "en": "The backend sees dozens of profile requests every time the screen opens, and the spinner flickers nonstop. Which line causes it, and why?"
+    },
+    "code": "@Composable\nfun ProfileScreen(userId: String, viewModel: ProfileViewModel = viewModel()) {\n    val state by viewModel.state.collectAsStateWithLifecycle()\n    viewModel.load(userId)\n\n    when (val s = state) {\n        is ProfileState.Loading -> Spinner()\n        is ProfileState.Loaded -> ProfileContent(s.profile)\n        is ProfileState.Failed -> ErrorView(s.message)\n    }\n}",
+    "answerLine": 4,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "`load` được gọi trong composition, nên chạy ở mỗi lần recomposition; mỗi lần state đổi lại gây thêm một lần load",
+          "en": "`load` is called during composition, so it runs on every recomposition; each state change triggers another load"
+        }
+      },
+      {
+        "text": {
+          "vi": "`collectAsStateWithLifecycle` đăng ký lại và gửi request ở mỗi lần recomposition",
+          "en": "`collectAsStateWithLifecycle` re-subscribes and sends a request on every recomposition"
+        },
+        "misconception": {
+          "id": "compose-collect-resubscribes",
+          "text": {
+            "vi": "Nghĩ việc collect gây request. Nó chỉ đọc StateFlow, được nhớ qua các lần recomposition và không gọi mạng.",
+            "en": "Believing collection triggers requests. It only reads the StateFlow, is remembered across recompositions, and makes no network calls."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`viewModel()` tạo ViewModel mới ở mỗi lần recomposition",
+          "en": "`viewModel()` creates a new ViewModel on every recomposition"
+        },
+        "misconception": {
+          "id": "compose-viewmodel-recreated",
+          "text": {
+            "vi": "Nghĩ `viewModel()` tạo mới mỗi lần. Nó trả về cùng instance từ ViewModelStore của màn hình.",
+            "en": "Believing `viewModel()` creates a new one each time. It returns the same instance from the screen's ViewModelStore."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`when` thiếu nhánh `else`",
+          "en": "The `when` is missing an `else` branch"
+        },
+        "misconception": {
+          "id": "compose-when-needs-else",
+          "text": {
+            "vi": "Nghĩ `when` trên sealed type cần `else`. Khi đã liệt kê đủ subtype thì `when` là exhaustive.",
+            "en": "Believing `when` over a sealed type needs `else`. Listing every subtype makes it exhaustive."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Thân composable phải không có side effect, vì Compose có thể gọi nó bất cứ lúc nào. Ở đây `load` đổi state thành `Loading`, khiến composable recompose, và lần recompose đó lại gọi `load`. Sửa bằng `LaunchedEffect(userId) { viewModel.load(userId) }`, hoặc để ViewModel tự tải dựa trên `SavedStateHandle`.",
+      "en": "A composable body must be free of side effects, because Compose may call it at any time. Here `load` sets state to `Loading`, which recomposes, which calls `load` again. Fix with `LaunchedEffect(userId) { viewModel.load(userId) }`, or let the ViewModel load on its own from `SavedStateHandle`."
+    }
+  },
+  {
+    "id": "android-compose-007",
+    "type": "spot-bug",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "prompt": {
+      "vi": "Bấm \"Thêm vào giỏ\": log cho thấy `add()` được gọi và danh sách đã có item mới, nhưng UI không cập nhật cho tới khi xoay máy. Dòng nào gây lỗi, và vì sao?",
+      "en": "Tapping \"Add to cart\": logs show `add()` runs and the list contains the new item, but the UI does not update until the device rotates. Which line causes it, and why?"
+    },
+    "code": "class CartViewModel : ViewModel() {\n    private val _items = MutableStateFlow(mutableListOf<CartItem>())\n    val items: StateFlow<List<CartItem>> = _items\n\n    fun add(item: CartItem) {\n        _items.value.add(item)\n    }\n}",
+    "answerLine": 6,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "Sửa trực tiếp list bên trong: `value` vẫn là cùng một object nên StateFlow không phát giá trị mới, và Compose không biết có thay đổi",
+          "en": "It mutates the list in place: `value` is still the same object, so StateFlow emits nothing and Compose never learns of the change"
+        }
+      },
+      {
+        "text": {
+          "vi": "StateFlow chỉ phát khi gọi `emit()` trong coroutine",
+          "en": "StateFlow only emits when `emit()` is called in a coroutine"
+        },
+        "misconception": {
+          "id": "flow-needs-emit",
+          "text": {
+            "vi": "Nghĩ phải dùng `emit()`. Gán `value =` (hoặc `update {}`) là cách phát giá trị mới của `MutableStateFlow`, không cần coroutine.",
+            "en": "Believing `emit()` is required. Assigning `value =` (or `update {}`) is how a `MutableStateFlow` emits, with no coroutine needed."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`collectAsState` chỉ đọc giá trị một lần lúc đầu",
+          "en": "`collectAsState` only reads the value once at the start"
+        },
+        "misconception": {
+          "id": "compose-collect-once",
+          "text": {
+            "vi": "Nghĩ collect chỉ đọc một lần. Nó nhận mọi giá trị mới; vấn đề là không có giá trị mới nào được phát ra.",
+            "en": "Believing collection reads once. It receives every new value; the problem is that none is emitted."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Phải dùng `LiveData` vì StateFlow không hỗ trợ list",
+          "en": "It must use `LiveData`, because StateFlow does not support lists"
+        },
+        "misconception": {
+          "id": "flow-no-lists",
+          "text": {
+            "vi": "Đổ lỗi cho công cụ. StateFlow giữ được mọi kiểu; `LiveData` cũng không báo khi bạn sửa list bên trong.",
+            "en": "Blaming the tool. StateFlow holds any type; `LiveData` would not notice an in-place mutation either."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "StateFlow chỉ phát khi giá trị mới khác giá trị cũ theo `equals`. Sửa list tại chỗ thì giá trị cũ và mới là cùng một object, nên không có gì được phát. Đây chính là lỗi mutate state trong React. Sửa: giữ `MutableStateFlow<List<CartItem>>(emptyList())` bất biến và gọi `_items.update { it + item }`. Khi xoay máy, UI đọc lại giá trị hiện tại nên mới thấy item.",
+      "en": "StateFlow only emits when the new value differs from the old one by `equals`. Mutating the list in place leaves the old and new values as the same object, so nothing is emitted. It is the React mutate-state bug. Fix: keep an immutable `MutableStateFlow<List<CartItem>>(emptyList())` and call `_items.update { it + item }`. Rotation re-reads the current value, which is why the item appears then."
+    }
+  },
+  {
+    "id": "android-compose-008",
+    "type": "open",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 300,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "prompt": {
+      "vi": "Màn hình danh sách sản phẩm viết bằng Compose bị giật khi cuộn. Hãy giải thích recomposition hoạt động thế nào, và bạn sẽ tìm rồi sửa vấn đề này ra sao.",
+      "en": "A Compose product list screen janks while scrolling. Explain how recomposition works and how you would find and fix the problem."
+    },
+    "keyPoints": [
+      {
+        "vi": "Recomposition chạy lại composable đã đọc state thay đổi; Compose bỏ qua composable có tham số stable và không đổi",
+        "en": "Recomposition re-runs composables that read changed state; Compose skips composables whose parameters are stable and unchanged"
+      },
+      {
+        "vi": "Đo trước: build release (debug chậm hơn nhiều), Layout Inspector đếm số lần recompose, Perfetto/JankStats",
+        "en": "Measure first: a release build (debug is much slower), Layout Inspector recomposition counts, Perfetto/JankStats"
+      },
+      {
+        "vi": "`LazyColumn` có `key` ổn định và `contentType`",
+        "en": "Give `LazyColumn` stable `key`s and `contentType`"
+      },
+      {
+        "vi": "Tham số stable: data class bất biến, tránh `List` có thể mutable hoặc class từ module khác chưa được đánh dấu; dùng `@Immutable` hoặc collection bất biến",
+        "en": "Stable parameters: immutable data classes, avoid possibly-mutable `List` or unmarked classes from other modules; use `@Immutable` or immutable collections"
+      },
+      {
+        "vi": "Không làm việc nặng trong composition: `remember` các phép tính, format sẵn trong ViewModel",
+        "en": "Keep heavy work out of composition: `remember` calculations, preformat in the ViewModel"
+      },
+      {
+        "vi": "Hoãn việc đọc state cuộn bằng lambda (`Modifier.offset { }`, `graphicsLayer { }`) và `derivedStateOf`",
+        "en": "Defer reading scroll state with lambdas (`Modifier.offset { }`, `graphicsLayer { }`) and `derivedStateOf`"
+      },
+      {
+        "vi": "Ảnh: kích thước cố định và thư viện như Coil; cân nhắc Baseline Profile",
+        "en": "Images: fixed sizes and a library like Coil; consider a Baseline Profile"
+      }
+    ],
+    "modelAnswer": {
+      "vi": "Compose ghi lại state nào được đọc ở đâu. Khi state đổi, nó chạy lại những composable đã đọc state đó, và bỏ qua composable con nếu tham số stable và bằng giá trị cũ. Trước tiên mình đo trên build release, vì build debug chậm hơn nhiều. Sau đó mình dùng Layout Inspector để xem dòng nào recompose quá nhiều. Những lỗi hay gặp: `items` thiếu `key` nên cả danh sách bị coi là mới; tham số kiểu `List` hoặc class từ module khác bị coi là unstable nên không skip được, sửa bằng data class bất biến, `@Immutable` hoặc `kotlinx.collections.immutable`; format giá tiền hay ngày tháng ngay trong composable, sửa bằng cách chuẩn bị sẵn trong ViewModel; đọc `scrollState` trực tiếp, sửa bằng `derivedStateOf` hoặc đọc trong lambda như `Modifier.graphicsLayer { }` để chỉ chạy ở pha draw. Cuối cùng là ảnh có kích thước cố định qua Coil, và Baseline Profile để giảm jank ở những lần chạy đầu.",
+      "en": "Compose records which state is read where. When state changes, it re-runs the composables that read it and skips children whose parameters are stable and equal to before. First I measure on a release build, because debug is much slower. Then I use Layout Inspector to see which rows recompose too often. The usual culprits: `items` without a `key`, so the whole list looks new; `List` parameters or classes from other modules treated as unstable and never skipped, fixed with immutable data classes, `@Immutable` or `kotlinx.collections.immutable`; formatting prices or dates inside composables, fixed by preparing them in the ViewModel; reading `scrollState` directly, fixed with `derivedStateOf` or by reading inside a lambda like `Modifier.graphicsLayer { }` so only the draw phase runs. Finally, fixed-size images through Coil, and a Baseline Profile to cut first-run jank."
+    },
+    "followUps": [
+      {
+        "vi": "Strong skipping mode thay đổi gì?",
+        "en": "What does strong skipping mode change?"
+      },
+      {
+        "vi": "Ba pha của Compose là gì, và vì sao đọc state trong lambda của `Modifier` lại rẻ hơn?",
+        "en": "What are Compose's three phases, and why is reading state inside a `Modifier` lambda cheaper?"
+      }
+    ]
+  }
+]

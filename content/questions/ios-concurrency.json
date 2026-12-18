@@ -1,0 +1,561 @@
+[
+  {
+    "id": "ios-concurrency-001",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Đánh dấu `@MainActor` cho một class view model đảm bảo điều gì?",
+      "en": "What does marking a view model class `@MainActor` guarantee?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Property và method của nó chỉ được truy cập trên main actor, và compiler bắt code ở ngữ cảnh khác phải `await` khi gọi vào",
+          "en": "Its properties and methods are only accessed on the main actor, and the compiler makes code from other contexts `await` to call in"
+        }
+      },
+      {
+        "text": {
+          "vi": "Mọi việc trong class chạy ở background để không chặn UI",
+          "en": "Everything in the class runs in the background so the UI is never blocked"
+        },
+        "misconception": {
+          "id": "concurrency-mainactor-background",
+          "text": {
+            "vi": "Hiểu ngược `@MainActor`. Nó đưa code về main thread; việc nặng phải được đẩy ra hàm không isolated hoặc actor khác.",
+            "en": "Reading `@MainActor` backwards. It puts code on the main thread; heavy work must be moved to a non-isolated function or another actor."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chỉ là gợi ý cho runtime, compiler không kiểm tra",
+          "en": "It is only a hint to the runtime; the compiler does not check it"
+        },
+        "misconception": {
+          "id": "concurrency-mainactor-hint",
+          "text": {
+            "vi": "Nghĩ `@MainActor` không được kiểm tra. Đây là actor isolation, compiler kiểm tra lúc build và báo lỗi khi gọi đồng bộ từ ngữ cảnh khác.",
+            "en": "Believing `@MainActor` is unchecked. It is actor isolation, checked at build time, with errors for synchronous calls from other contexts."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Các lời gọi mạng `await` bên trong sẽ chạy trên main thread và chặn UI",
+          "en": "Network calls `await`ed inside will run on the main thread and block the UI"
+        },
+        "misconception": {
+          "id": "concurrency-await-blocks-main",
+          "text": {
+            "vi": "Nghĩ `await` trên main actor chặn main thread. Trong lúc chờ, main actor được nhả ra cho việc khác; chỉ code đồng bộ chạy dài mới chặn UI.",
+            "en": "Believing `await` on the main actor blocks the main thread. While suspended, the main actor is free for other work; only long synchronous code blocks the UI."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`@MainActor` là global actor gắn với main thread. Đặt lên view model thì mọi cập nhật state cho UI đều an toàn, và compiler chặn việc gọi đồng bộ từ background. `await URLSession...` bên trong không chặn UI, vì main actor được nhả ra trong lúc chờ.",
+      "en": "`@MainActor` is the global actor bound to the main thread. On a view model, every UI state update is safe, and the compiler blocks synchronous calls from the background. An `await URLSession...` inside does not block the UI, because the main actor is released while waiting."
+    }
+  },
+  {
+    "id": "ios-concurrency-002",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 75,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Mỗi lời gọi `api.user()` và `api.orders()` mất khoảng 1 giây và không phụ thuộc nhau. Đoạn `let user = try await api.user()`, tiếp theo là dòng `let orders = try await api.orders()`, mất khoảng bao lâu?",
+      "en": "Each of `api.user()` and `api.orders()` takes about 1 second and they are independent. Roughly how long does `let user = try await api.user()` followed by the line `let orders = try await api.orders()` take?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Khoảng 2 giây: hai `await` chạy lần lượt; dùng `async let` để chạy song song",
+          "en": "About 2 seconds: the two `await`s run one after another; use `async let` to run them in parallel"
+        }
+      },
+      {
+        "text": {
+          "vi": "Khoảng 1 giây, vì `await` tự chạy song song",
+          "en": "About 1 second, because `await` runs things in parallel"
+        },
+        "misconception": {
+          "id": "concurrency-await-parallel",
+          "text": {
+            "vi": "Nghĩ `await` tạo song song. `await` dừng hàm hiện tại cho tới khi có kết quả; muốn song song cần `async let` hoặc task group.",
+            "en": "Believing `await` creates parallelism. `await` suspends the current function until the result arrives; parallelism needs `async let` or a task group."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Deadlock, vì hai lời gọi tranh nhau cùng một thread",
+          "en": "It deadlocks, because both calls compete for the same thread"
+        },
+        "misconception": {
+          "id": "concurrency-await-deadlock",
+          "text": {
+            "vi": "Nghĩ `await` giữ thread. Hàm bị suspend nhả thread ra, nên các lời gọi `await` nối tiếp không deadlock.",
+            "en": "Believing `await` holds the thread. A suspended function gives up its thread, so sequential `await`s do not deadlock."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không đoán được, tuỳ số thread trong thread pool",
+          "en": "It cannot be predicted; it depends on the thread pool size"
+        },
+        "misconception": {
+          "id": "concurrency-depends-threads",
+          "text": {
+            "vi": "Nghĩ thứ tự phụ thuộc thread pool. Code `await` nối tiếp có thứ tự rõ ràng: lời gọi sau chỉ bắt đầu khi lời gọi trước xong.",
+            "en": "Believing ordering depends on the pool. Sequential `await` code has a clear order: the second call only starts after the first finishes."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`await` giống `await` trong JS: đợi xong mới đi tiếp. Muốn chạy song song, viết `async let user = api.user()` và `async let orders = api.orders()`, rồi `try await (user, orders)`. Đây là tương đương của `Promise.all`, và cả hai child task tự bị huỷ nếu hàm cha bị huỷ.",
+      "en": "`await` is like `await` in JS: wait, then continue. To run in parallel, write `async let user = api.user()` and `async let orders = api.orders()`, then `try await (user, orders)`. This is the equivalent of `Promise.all`, and both child tasks are cancelled automatically if the parent is."
+    }
+  },
+  {
+    "id": "ios-concurrency-003",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`actor TokenStore` có `var token: String?` và `func validToken() async throws -> String`. Method này trả về `token` nếu đã có; nếu chưa, nó chạy `let fresh = try await api.refresh()`, gán `token = fresh` rồi trả về. Hai màn hình gọi `validToken()` gần như đồng thời khi `token` đang là `nil`. `api.refresh()` có thể bị gọi bao nhiêu lần?",
+      "en": "`actor TokenStore` has `var token: String?` and `func validToken() async throws -> String`. The method returns `token` if it is set; otherwise it runs `let fresh = try await api.refresh()`, assigns `token = fresh` and returns it. Two screens call `validToken()` almost simultaneously while `token` is `nil`. How many times can `api.refresh()` run?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Hai lần: tại `await`, actor nhả ra cho lời gọi thứ hai, và lời gọi đó cũng thấy `token` là `nil`",
+          "en": "Twice: at the `await` the actor lets the second call in, and it also sees `token` as `nil`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Một lần, vì actor chạy trọn từng method rồi mới tới lời gọi tiếp theo",
+          "en": "Once, because an actor runs each method to completion before the next call"
+        },
+        "misconception": {
+          "id": "concurrency-actor-runs-to-completion",
+          "text": {
+            "vi": "Nghĩ actor khoá suốt cả method. Actor chỉ đảm bảo một đoạn code chạy tại một thời điểm; tại mỗi `await`, lời gọi khác có thể vào (reentrancy), nên state có thể đã đổi sau `await`.",
+            "en": "Believing an actor locks for the whole method. An actor only runs one piece of code at a time; at every `await` another call can enter (reentrancy), so state may have changed after the `await`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không compile được, vì actor không được gọi hàm `async`",
+          "en": "It does not compile, because actors cannot call `async` functions"
+        },
+        "misconception": {
+          "id": "concurrency-actor-no-async",
+          "text": {
+            "vi": "Nghĩ method của actor không được `await`. Method actor có thể là `async` và `await` bất cứ thứ gì.",
+            "en": "Believing actor methods cannot `await`. Actor methods can be `async` and await anything."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Lời gọi thứ hai bị deadlock cho tới khi lời gọi đầu xong",
+          "en": "The second call deadlocks until the first finishes"
+        },
+        "misconception": {
+          "id": "concurrency-actor-deadlock",
+          "text": {
+            "vi": "Nghĩ actor dùng lock có thể deadlock. Actor không chặn thread; lời gọi chờ được suspend và reentrancy tồn tại chính là để tránh deadlock.",
+            "en": "Believing actors use blocking locks that can deadlock. Actors never block threads; waiting calls are suspended, and reentrancy exists precisely to avoid deadlocks."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Đây là actor reentrancy. Kiểm tra `token` rồi `await` tạo ra khe hở cho lời gọi thứ hai. Cách sửa thường dùng: lưu `Task` đang chạy, ví dụ `private var refreshTask: Task<String, Error>?`. Lời gọi sau `await refreshTask.value` thay vì gọi refresh lần nữa.",
+      "en": "This is actor reentrancy. Checking `token` and then `await`ing leaves a gap for the second call. The usual fix is to store the in-flight `Task`, e.g. `private var refreshTask: Task<String, Error>?`, and have later callers `await refreshTask.value` instead of refreshing again."
+    }
+  },
+  {
+    "id": "ios-concurrency-004",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Một task đang chạy vòng lặp xử lý 10.000 ảnh, chỉ toàn code đồng bộ, không có `await`. Bạn gọi `task.cancel()`. Chuyện gì xảy ra?",
+      "en": "A task is running a loop over 10,000 images with synchronous code only, no `await`. You call `task.cancel()`. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Vòng lặp chạy tiếp cho tới hết, trừ khi code tự kiểm tra `Task.isCancelled` hoặc gọi `try Task.checkCancellation()`",
+          "en": "The loop keeps going to the end unless the code checks `Task.isCancelled` or calls `try Task.checkCancellation()`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Task dừng ngay lập tức, giống như kill một thread",
+          "en": "The task stops immediately, like killing a thread"
+        },
+        "misconception": {
+          "id": "concurrency-cancel-kills",
+          "text": {
+            "vi": "Nghĩ cancel là cưỡng chế. Cancellation trong Swift là hợp tác: nó chỉ bật một cờ, và code phải tự kiểm tra cờ đó.",
+            "en": "Believing cancellation is forced. Swift cancellation is cooperative: it only sets a flag, and the code must check it."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`CancellationError` tự được throw ở dòng code kế tiếp",
+          "en": "A `CancellationError` is thrown automatically at the next line"
+        },
+        "misconception": {
+          "id": "concurrency-cancel-auto-throws",
+          "text": {
+            "vi": "Nghĩ runtime tự chèn lỗi. Chỉ những API kiểm tra cancellation (như `Task.sleep`, `URLSession`) mới throw; code đồng bộ của bạn thì không.",
+            "en": "Believing the runtime injects an error. Only cancellation-aware APIs (like `Task.sleep` or `URLSession`) throw; your synchronous code does not."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`cancel()` chỉ ảnh hưởng child task, không ảnh hưởng task hiện tại",
+          "en": "`cancel()` only affects child tasks, not the task itself"
+        },
+        "misconception": {
+          "id": "concurrency-cancel-children-only",
+          "text": {
+            "vi": "Hiểu sai phạm vi. `cancel()` đánh dấu chính task đó, và cờ lan xuống các child task của nó.",
+            "en": "Misreading the scope. `cancel()` marks the task itself, and the flag propagates down to its children."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Cancellation là hợp tác. Với vòng lặp dài, hãy thêm `try Task.checkCancellation()` hoặc `if Task.isCancelled { break }` ở mỗi vòng. Các API async có sẵn như `URLSession.data(from:)` và `Task.sleep` tự kiểm tra và throw `CancellationError`.",
+      "en": "Cancellation is cooperative. In a long loop, add `try Task.checkCancellation()` or `if Task.isCancelled { break }` on each iteration. Built-in async APIs like `URLSession.data(from:)` and `Task.sleep` check for you and throw `CancellationError`."
+    }
+  },
+  {
+    "id": "ios-concurrency-005",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Xcode hiện cảnh báo tím `Publishing changes from background threads is not allowed`. Nó trỏ vào dòng `self.items = decoded` trong completion handler của `URLSession.dataTask`, bên trong một `ObservableObject`. Cách sửa phù hợp nhất với Swift hiện đại là gì?",
+      "en": "Xcode shows the purple warning `Publishing changes from background threads is not allowed`. It points at `self.items = decoded` inside a `URLSession.dataTask` completion handler in an `ObservableObject`. What is the best fix in modern Swift?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Đánh dấu view model `@MainActor` và chuyển sang `let (data, _) = try await URLSession.shared.data(from:)`",
+          "en": "Mark the view model `@MainActor` and switch to `let (data, _) = try await URLSession.shared.data(from:)`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Bọc phép gán trong `DispatchQueue.global().async`",
+          "en": "Wrap the assignment in `DispatchQueue.global().async`"
+        },
+        "misconception": {
+          "id": "concurrency-global-queue-for-ui",
+          "text": {
+            "vi": "Đẩy nhầm hướng. `DispatchQueue.global()` là background; cập nhật UI phải về main.",
+            "en": "Dispatching the wrong way. `DispatchQueue.global()` is a background queue; UI updates must go to main."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Bỏ qua, vì đó chỉ là cảnh báo và UI vẫn cập nhật",
+          "en": "Ignore it; it is only a warning and the UI still updates"
+        },
+        "misconception": {
+          "id": "concurrency-purple-harmless",
+          "text": {
+            "vi": "Nghĩ cảnh báo tím vô hại. Đó là data race thật: có thể gây crash ngẫu nhiên, UI không cập nhật, hoặc lỗi khó tái hiện.",
+            "en": "Believing the purple warning is harmless. It is a real data race: random crashes, UI that never updates, or hard-to-reproduce bugs."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Đổi `@Published` thành property thường để không còn publish",
+          "en": "Change `@Published` to a plain property so nothing is published"
+        },
+        "misconception": {
+          "id": "concurrency-remove-published",
+          "text": {
+            "vi": "Tắt cảnh báo bằng cách làm hỏng tính năng. Không có `@Published` thì view không còn cập nhật, và data race vẫn còn.",
+            "en": "Silencing the warning by breaking the feature. Without `@Published` the view never updates, and the race is still there."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Completion handler của `URLSession` chạy trên background queue. Cách cũ là bọc bằng `DispatchQueue.main.async`. Cách hiện đại là `@MainActor` cho view model cộng `async/await`: phần chờ mạng không chặn UI, và mọi phép gán sau `await` đã ở main actor, được compiler kiểm tra.",
+      "en": "`URLSession` completion handlers run on a background queue. The old fix was `DispatchQueue.main.async`. The modern fix is `@MainActor` on the view model plus `async/await`: waiting on the network does not block the UI, and every assignment after the `await` is on the main actor, checked by the compiler."
+    }
+  },
+  {
+    "id": "ios-concurrency-006",
+    "type": "spot-bug",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 120,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "prompt": {
+      "vi": "Ô tìm kiếm gọi `queryChanged` mỗi khi gõ phím. Gõ nhanh từ \"ca\" thành \"cat\", đôi khi màn hình hiện kết quả của \"ca\" dù ô tìm kiếm ghi \"cat\". Dòng nào gây lỗi, và vì sao?",
+      "en": "The search field calls `queryChanged` on every keystroke. Typing quickly from \"ca\" to \"cat\" sometimes shows results for \"ca\" while the field says \"cat\". Which line causes it, and why?"
+    },
+    "code": "@MainActor\nfinal class SearchModel: ObservableObject {\n    @Published var results: [Item] = []\n    private let api: SearchAPI\n\n    init(api: SearchAPI) { self.api = api }\n\n    func queryChanged(_ text: String) {\n        Task {\n            let found = try? await api.search(text)\n            results = found ?? []\n        }\n    }\n}",
+    "answerLine": 9,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "Mỗi phím gõ tạo một `Task` mới mà không huỷ task cũ, nên response chậm của \"ca\" có thể về sau và ghi đè kết quả",
+          "en": "Each keystroke starts a new `Task` without cancelling the old one, so a slow \"ca\" response can arrive last and overwrite"
+        }
+      },
+      {
+        "text": {
+          "vi": "`@MainActor` chạy các task lần lượt theo thứ tự tạo, nên lỗi phải nằm ở server",
+          "en": "`@MainActor` runs tasks one by one in creation order, so the bug must be on the server"
+        },
+        "misconception": {
+          "id": "concurrency-mainactor-orders-tasks",
+          "text": {
+            "vi": "Nghĩ main actor giữ thứ tự hoàn thành. Nó chỉ đảm bảo không có hai đoạn code chạy cùng lúc; các task xen kẽ tại `await` và xong theo thứ tự response về.",
+            "en": "Believing the main actor preserves completion order. It only ensures no two pieces run at once; tasks interleave at `await` and finish in whatever order responses arrive."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`try?` nuốt lỗi nên kết quả rỗng bị thay bằng dữ liệu cũ",
+          "en": "`try?` swallows errors, so empty results get replaced by old data"
+        },
+        "misconception": {
+          "id": "concurrency-try-optional-stale",
+          "text": {
+            "vi": "Nhầm hành vi của `try?`. Nó biến lỗi thành `nil`, ở đây thành `[]`; nó không tự lấy lại dữ liệu cũ.",
+            "en": "Misreading `try?`. It turns an error into `nil`, here `[]`; it never brings back old data."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`@Published` publish trên background thread nên thứ tự cập nhật bị đảo",
+          "en": "`@Published` publishes on a background thread, so updates arrive out of order"
+        },
+        "misconception": {
+          "id": "concurrency-published-background",
+          "text": {
+            "vi": "Nghĩ `@Published` tự đổi thread. Nó publish trên thread nơi phép gán xảy ra, ở đây là main actor.",
+            "en": "Believing `@Published` changes threads. It publishes on whichever thread the assignment happens, here the main actor."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Đây là race condition kinh điển của search-as-you-type, giống trong React. Giữ `private var searchTask: Task<Void, Never>?`, gọi `searchTask?.cancel()` trước khi tạo task mới, và kiểm tra `Task.isCancelled` trước khi gán `results`. Trong SwiftUI, `.task(id: query)` làm sẵn việc này. Có thể thêm debounce bằng `try await Task.sleep(for: .milliseconds(300))`.",
+      "en": "This is the classic search-as-you-type race, same as in React. Keep `private var searchTask: Task<Void, Never>?`, call `searchTask?.cancel()` before starting a new one, and check `Task.isCancelled` before assigning `results`. In SwiftUI, `.task(id: query)` does this for you. Add a debounce with `try await Task.sleep(for: .milliseconds(300))`."
+    }
+  },
+  {
+    "id": "ios-concurrency-007",
+    "type": "spot-bug",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "prompt": {
+      "vi": "Feed có 30 dòng dùng chung một URL avatar. Dù có `ImageCache` là actor, network log vẫn cho thấy URL đó bị tải 30 lần khi feed mở lần đầu. Dòng nào gây lỗi, và vì sao?",
+      "en": "A feed has 30 rows sharing one avatar URL. Despite the `ImageCache` actor, the network log shows that URL downloaded 30 times when the feed first opens. Which line causes it, and why?"
+    },
+    "code": "actor ImageCache {\n    private var cache: [URL: UIImage] = [:]\n\n    func image(for url: URL) async throws -> UIImage {\n        if let cached = cache[url] { return cached }\n        let (data, _) = try await URLSession.shared.data(from: url)\n        guard let image = UIImage(data: data) else { throw ImageError.decode }\n        cache[url] = image\n        return image\n    }\n}",
+    "answerLine": 6,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "Actor reentrancy: tại `await`, 29 lời gọi khác lần lượt vào, đều thấy cache trống và đều bắt đầu tải",
+          "en": "Actor reentrancy: at the `await`, the other 29 calls enter one by one, all see an empty cache and all start downloading"
+        }
+      },
+      {
+        "text": {
+          "vi": "Actor chạy trọn từng lời gọi, nên lỗi phải là URL khác nhau ở query string",
+          "en": "The actor runs each call to completion, so the URLs must differ in their query strings"
+        },
+        "misconception": {
+          "id": "concurrency-actor-runs-to-completion-cache",
+          "text": {
+            "vi": "Nghĩ actor giữ khoá qua `await`. Actor nhả ra ở mỗi điểm suspend, nên mẫu \"kiểm tra rồi await rồi ghi\" không nguyên tử.",
+            "en": "Believing actors hold a lock across `await`. An actor is released at every suspension point, so \"check, await, then write\" is not atomic."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`URLSession` bỏ qua actor isolation nên ghi vào cache bị mất",
+          "en": "`URLSession` bypasses actor isolation, so cache writes are lost"
+        },
+        "misconception": {
+          "id": "concurrency-urlsession-bypasses-actor",
+          "text": {
+            "vi": "Nghĩ gọi API ngoài phá isolation. Sau `await`, code quay lại actor; `cache[url] = image` vẫn an toàn, chỉ là đã quá muộn.",
+            "en": "Believing outside APIs break isolation. After the `await`, code resumes on the actor; `cache[url] = image` is still safe, just too late."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Dictionary trong actor không thread-safe, nên các phép ghi đè lên nhau",
+          "en": "Dictionaries inside actors are not thread-safe, so writes clobber each other"
+        },
+        "misconception": {
+          "id": "concurrency-actor-dictionary-unsafe",
+          "text": {
+            "vi": "Nghi ngờ nhầm chỗ. Actor đảm bảo chỉ một đoạn code chạm `cache` tại một thời điểm; lỗi là về thời điểm, không phải data race.",
+            "en": "Suspecting the wrong thing. The actor ensures only one piece of code touches `cache` at a time; the bug is about timing, not a data race."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Actor không có data race nhưng vẫn có logic race qua reentrancy. Sửa bằng cách lưu request đang chạy: `private var inFlight: [URL: Task<UIImage, Error>]`. Nếu đã có task cho URL thì `return try await task.value`; nếu chưa thì tạo task, lưu lại trước khi `await`, và xoá khi xong. Đây là câu hỏi senior hay gặp về actor.",
+      "en": "Actors have no data races but can still have logic races through reentrancy. Fix by storing in-flight requests: `private var inFlight: [URL: Task<UIImage, Error>]`. If a task exists for the URL, `return try await task.value`; otherwise create one, store it before the `await`, and remove it when done. A common senior question about actors."
+    }
+  },
+  {
+    "id": "ios-concurrency-008",
+    "type": "open",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 300,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "prompt": {
+      "vi": "Hãy mô tả cách bạn viết một màn hình SwiftUI tải danh sách đơn hàng từ API: code bất đồng bộ chạy ở đâu, cập nhật UI về main thread thế nào, xử lý loading/error ra sao, và chuyện gì xảy ra khi người dùng rời màn hình giữa chừng.",
+      "en": "Describe how you would build a SwiftUI screen that loads a list of orders from an API: where the async work runs, how UI updates reach the main thread, how you handle loading and errors, and what happens if the user leaves mid-request."
+    },
+    "keyPoints": [
+      {
+        "vi": "View model `@MainActor` (`@Observable`), giữ state dạng enum: `loading`, `loaded([Order])`, `failed(Error)`",
+        "en": "An `@MainActor` (`@Observable`) view model holding state as an enum: `loading`, `loaded([Order])`, `failed(Error)`"
+      },
+      {
+        "vi": "Gọi mạng bằng `async/await` với `URLSession` và `Codable`, sau một protocol service để test được",
+        "en": "Network calls with `async/await`, `URLSession` and `Codable`, behind a service protocol for testability"
+      },
+      {
+        "vi": "Khởi động bằng `.task {}` để tự huỷ khi view biến mất; xử lý `CancellationError` mà không hiện lỗi",
+        "en": "Start with `.task {}` so it cancels when the view disappears; handle `CancellationError` without showing an error"
+      },
+      {
+        "vi": "Việc nặng (parse lớn, xử lý ảnh) đưa ra khỏi main actor",
+        "en": "Move heavy work (large parsing, image processing) off the main actor"
+      },
+      {
+        "vi": "Chạy song song các request độc lập bằng `async let` hoặc task group",
+        "en": "Run independent requests in parallel with `async let` or a task group"
+      },
+      {
+        "vi": "Có pull-to-refresh bằng `.refreshable`, chống race khi refresh chồng lên nhau",
+        "en": "Pull-to-refresh with `.refreshable`, guarding against overlapping refreshes"
+      }
+    ],
+    "modelAnswer": {
+      "vi": "Mình tạo `@MainActor @Observable final class OrdersViewModel`. State là một enum `loading`, `loaded([Order])`, `failed(String)`, nên không thể vừa loading vừa error. View model nhận một `OrdersService` protocol để test bằng mock. Hàm `load()` gọi `try await service.fetchOrders()`; service dùng `URLSession.data(from:)` và `JSONDecoder`. Vì view model ở main actor, mọi phép gán state sau `await` đã ở main thread, còn lúc chờ mạng thì UI không bị chặn. Trong view, mình gọi `.task { await model.load() }`. Khi người dùng rời màn hình, task bị huỷ, `URLSession` throw `CancellationError`, và mình bỏ qua lỗi đó thay vì hiện thông báo. Nếu màn hình cần thêm profile, mình dùng `async let` để tải song song. Pull-to-refresh dùng `.refreshable { await model.load() }`. Nếu parse JSON lớn, mình đưa phần đó vào hàm `nonisolated` hoặc một actor riêng.",
+      "en": "I create a `@MainActor @Observable final class OrdersViewModel`. State is an enum, `loading`, `loaded([Order])`, `failed(String)`, so it can never be loading and failed at once. It takes an `OrdersService` protocol so I can test with a mock. `load()` calls `try await service.fetchOrders()`; the service uses `URLSession.data(from:)` and `JSONDecoder`. Because the view model is on the main actor, every state assignment after the `await` is on the main thread, and the UI is not blocked while waiting. The view calls `.task { await model.load() }`. If the user leaves, the task is cancelled, `URLSession` throws `CancellationError`, and I ignore that error instead of showing it. If the screen also needs the profile, I use `async let` to load both in parallel. Pull-to-refresh uses `.refreshable { await model.load() }`. Heavy JSON parsing goes into a `nonisolated` function or a separate actor."
+    },
+    "followUps": [
+      {
+        "vi": "`Sendable` là gì, và Swift 6 strict concurrency thay đổi gì?",
+        "en": "What is `Sendable`, and what does Swift 6 strict concurrency change?"
+      },
+      {
+        "vi": "Bạn test view model này thế nào?",
+        "en": "How would you test this view model?"
+      }
+    ]
+  }
+]

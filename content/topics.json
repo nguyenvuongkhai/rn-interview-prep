@@ -38,5 +38,13 @@
   {"id": "ai/workflow", "title": {"vi": "Làm việc với AI assistant", "en": "Working with AI assistants"}, "parent": "ai", "weight": 2, "group": "ai"},
   {"id": "ai/prompting", "title": {"vi": "Viết prompt cho việc lập trình", "en": "Prompting for coding work"}, "parent": "ai", "weight": 2, "group": "ai"},
   {"id": "workflow", "title": {"vi": "Git và quy trình nhóm", "en": "Git and team workflow"}, "parent": null, "weight": 1, "group": "workflow"},
-  {"id": "workflow/git-agile", "title": {"vi": "Git branching, hotfix và Agile", "en": "Git branching, hotfixes and Agile"}, "parent": "workflow", "weight": 1, "group": "workflow"}
+  {"id": "workflow/git-agile", "title": {"vi": "Git branching, hotfix và Agile", "en": "Git branching, hotfixes and Agile"}, "parent": "workflow", "weight": 1, "group": "workflow"},
+  {"id": "ios", "title": {"vi": "iOS native: Swift và SwiftUI", "en": "Native iOS: Swift and SwiftUI"}, "parent": null, "weight": 3, "group": "ios"},
+  {"id": "ios/swift", "title": {"vi": "Ngôn ngữ Swift: optional, value type, ARC", "en": "The Swift language: optionals, value types, ARC"}, "parent": "ios", "weight": 3, "group": "ios"},
+  {"id": "ios/swiftui", "title": {"vi": "SwiftUI: state và cập nhật view", "en": "SwiftUI: state and view updates"}, "parent": "ios", "weight": 3, "group": "ios"},
+  {"id": "ios/concurrency", "title": {"vi": "Swift concurrency: async/await, actor, MainActor", "en": "Swift concurrency: async/await, actors, MainActor"}, "parent": "ios", "weight": 3, "group": "ios"},
+  {"id": "android", "title": {"vi": "Android native: Kotlin và Compose", "en": "Native Android: Kotlin and Compose"}, "parent": null, "weight": 3, "group": "android"},
+  {"id": "android/kotlin", "title": {"vi": "Ngôn ngữ Kotlin: null safety, data và sealed class", "en": "The Kotlin language: null safety, data and sealed classes"}, "parent": "android", "weight": 3, "group": "android"},
+  {"id": "android/compose", "title": {"vi": "Jetpack Compose: state và recomposition", "en": "Jetpack Compose: state and recomposition"}, "parent": "android", "weight": 3, "group": "android"},
+  {"id": "android/coroutines", "title": {"vi": "Coroutines, Flow và ViewModel", "en": "Coroutines, Flow and ViewModel"}, "parent": "android", "weight": 3, "group": "android"}
 ]

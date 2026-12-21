@@ -51,4 +51,11 @@ describe('backup', () => {
   it('names the file after the local date', () => {
     expect(backupFileName(new Date(2026, 9, 1, 9).getTime())).toBe('rn-interview-prep-2026-10-01.json');
   });
+
+  it('keeps the difficulty and rejects an unknown level', () => {
+    const withLevel: Snapshot = { ...snapshot, settings: [...snapshot.settings, { key: 'difficulty', value: 2 }] };
+    expect(parseBackup(JSON.stringify(toBackup(withLevel, NOW)))).toEqual(withLevel);
+    const bad = toBackup({ ...snapshot, settings: [{ key: 'difficulty', value: 5 }] }, NOW);
+    expect(() => parseBackup(JSON.stringify(bad))).toThrow('settings.0.value');
+  });
 });

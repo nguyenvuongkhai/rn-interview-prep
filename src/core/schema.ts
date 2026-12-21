@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const localized = z.strictObject({ vi: z.string().min(1), en: z.string().min(1) });
 export const kind = z.enum(['core', 'advanced', 'pitfall', 'hard-issue']);
+/** Lessons add one kind items never use: a hands-on lab. */
+export const lessonKind = z.enum(['core', 'advanced', 'pitfall', 'hard-issue', 'lab']);
 const oneToThree = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 export const difficulty = oneToThree;
 
@@ -94,12 +96,71 @@ export const topicsFile = z.array(topic);
 export const lessonMeta = z.strictObject({
   id,
   topic: topicId,
-  kind,
+  kind: lessonKind,
   readMinutes: z.coerce.number().int().positive(),
 });
 
+export const roadmapTrack = z.enum(['rn', 'ios', 'android']);
+export const roadmapLevel = z.enum(['middle', 'senior']);
+export const roadmapArea = z.strictObject({ id, title: localized });
+export const roadmapAreasFile = z.array(roadmapArea);
+export const roadmapItem = z.strictObject({
+  id,
+  track: roadmapTrack,
+  level: roadmapLevel,
+  area: id,
+  title: localized,
+  /** what you must know, 2–4 sentences */
+  know: localized,
+  /** questions to ask yourself */
+  check: z.array(localized).min(2).max(4),
+  topics: z.array(topicId).default([]),
+  lessons: z.array(id).default([]),
+});
+export const roadmapFile = z.array(roadmapItem);
+
+export const mapLayerId = z.enum(['js', 'runtime', 'ios', 'android']);
+export const mapLevelId = z.enum(['junior', 'middle', 'senior']);
+export const mapLayer = z.strictObject({
+  id: mapLayerId,
+  title: localized,
+  body: localized,
+  parts: z.array(localized).default([]),
+});
+/** one concept; the platform cells are API and tool names, so they are not translated */
+export const mapRow = z.strictObject({
+  concept: localized,
+  rn: z.string().min(1),
+  ios: z.string().min(1),
+  android: z.string().min(1),
+});
+/** a self-check question with a short model answer, shown on demand */
+export const mapCheck = z.strictObject({ id, text: localized, answer: localized });
+export const mapLevel = z.strictObject({
+  id: mapLevelId,
+  name: localized,
+  tag: localized,
+  rn: z.array(localized).min(1),
+  ios: z.array(localized).min(1),
+  android: z.array(localized).min(1),
+  checks: z.array(mapCheck).length(4),
+});
+export const mapArch = z.strictObject({ old: z.string().min(1), new: z.string().min(1), change: localized });
+export const mapStep = z.strictObject({ step: localized, where: z.string().min(1) });
+export const mapHabit = z.strictObject({ title: localized, body: localized });
+export const mapFile = z.strictObject({
+  layers: z.array(mapLayer),
+  rows: z.array(mapRow),
+  levels: z.array(mapLevel),
+  arch: z.array(mapArch),
+  trace: z.array(mapStep),
+  habits: z.array(mapHabit),
+});
+
 export type Localized = z.infer<typeof localized>;
+export type Option = z.infer<typeof option>;
 export type Kind = z.infer<typeof kind>;
+export type LessonKind = z.infer<typeof lessonKind>;
 export type Difficulty = z.infer<typeof difficulty>;
 export type Question = z.infer<typeof question>;
 export type Mcq = Extract<Question, { type: 'mcq' }>;
@@ -110,3 +171,13 @@ export type Item = Question | ChallengeMeta;
 export type Topic = z.infer<typeof topic>;
 export type LessonMeta = z.infer<typeof lessonMeta>;
 export type Lesson = LessonMeta & { body: Localized };
+export type RoadmapTrack = z.infer<typeof roadmapTrack>;
+export type RoadmapLevel = z.infer<typeof roadmapLevel>;
+export type RoadmapArea = z.infer<typeof roadmapArea>;
+export type RoadmapItem = z.infer<typeof roadmapItem>;
+export type MapLayerId = z.infer<typeof mapLayerId>;
+export type MapLevelId = z.infer<typeof mapLevelId>;
+export type MapLayer = z.infer<typeof mapLayer>;
+export type MapRow = z.infer<typeof mapRow>;
+export type MapLevel = z.infer<typeof mapLevel>;
+export type KnowledgeMap = z.infer<typeof mapFile>;

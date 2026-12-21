@@ -1,0 +1,797 @@
+[
+  {
+    "id": "android-coroutines-001",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Coroutine khởi chạy bằng `viewModelScope.launch` bị huỷ khi nào?",
+      "en": "When is a coroutine started with `viewModelScope.launch` cancelled?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Khi ViewModel bị clear (`onCleared`), tức là màn hình sở hữu nó bị đóng hẳn, không phải khi xoay máy",
+          "en": "When the ViewModel is cleared (`onCleared`), meaning its owning screen is gone for good, not on rotation"
+        }
+      },
+      {
+        "text": {
+          "vi": "Mỗi lần xoay máy",
+          "en": "On every rotation"
+        },
+        "misconception": {
+          "id": "coroutines-cancel-on-rotation",
+          "text": {
+            "vi": "Nghĩ ViewModel chết khi xoay máy. ViewModel sống qua thay đổi cấu hình, nên coroutine của nó cũng sống.",
+            "en": "Believing the ViewModel dies on rotation. It survives configuration changes, and so do its coroutines."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không bao giờ, phải tự huỷ thủ công",
+          "en": "Never; you must cancel it manually"
+        },
+        "misconception": {
+          "id": "coroutines-manual-cancel",
+          "text": {
+            "vi": "Không biết structured concurrency. `viewModelScope` tự huỷ mọi coroutine con khi ViewModel bị clear.",
+            "en": "Not knowing structured concurrency. `viewModelScope` cancels all child coroutines when the ViewModel is cleared."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Khi app chuyển xuống background",
+          "en": "When the app goes to the background"
+        },
+        "misconception": {
+          "id": "coroutines-cancel-on-background",
+          "text": {
+            "vi": "Nhầm với scope gắn lifecycle. `viewModelScope` không quan tâm foreground hay background; `repeatOnLifecycle` mới làm vậy.",
+            "en": "Confusing it with lifecycle-bound collection. `viewModelScope` ignores foreground and background; `repeatOnLifecycle` is what reacts to them."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`viewModelScope` gắn với vòng đời ViewModel: sống qua thay đổi cấu hình và bị huỷ trong `onCleared()`. Vì vậy nó phù hợp cho việc tải dữ liệu của màn hình mà không bị tải lại khi xoay máy.",
+      "en": "`viewModelScope` follows the ViewModel's lifetime: it survives configuration changes and is cancelled in `onCleared()`. That makes it right for a screen's data loading without reloading on rotation."
+    }
+  },
+  {
+    "id": "android-coroutines-002",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Bạn cần đọc một file JSON 20 MB từ disk bằng API blocking. Nên chạy trên dispatcher nào?",
+      "en": "You need to read a 20 MB JSON file from disk with a blocking API. Which dispatcher should run it?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`Dispatchers.IO`, qua `withContext(Dispatchers.IO) { ... }`",
+          "en": "`Dispatchers.IO`, via `withContext(Dispatchers.IO) { ... }`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Dispatchers.Main`, vì kết quả sẽ hiển thị lên UI",
+          "en": "`Dispatchers.Main`, because the result will be shown in the UI"
+        },
+        "misconception": {
+          "id": "coroutines-io-on-main",
+          "text": {
+            "vi": "Chạy I/O blocking trên main. Main thread bị chặn sẽ làm UI đứng và có thể gây ANR; chỉ phần cập nhật UI cần ở main.",
+            "en": "Running blocking I/O on main. A blocked main thread freezes the UI and can cause an ANR; only the UI update needs main."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`Dispatchers.Default`, vì nó dành cho mọi việc nền",
+          "en": "`Dispatchers.Default`, because it is for all background work"
+        },
+        "misconception": {
+          "id": "coroutines-default-for-io",
+          "text": {
+            "vi": "Nhầm Default với IO. Default có số thread bằng số nhân CPU, dành cho việc tính toán; chặn nó bằng I/O sẽ làm đói các việc tính toán khác.",
+            "en": "Confusing Default with IO. Default has as many threads as CPU cores and is meant for computation; blocking it with I/O starves other CPU work."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`Dispatchers.Unconfined`, để chạy nhanh nhất",
+          "en": "`Dispatchers.Unconfined`, to run fastest"
+        },
+        "misconception": {
+          "id": "coroutines-unconfined-fast",
+          "text": {
+            "vi": "Nghĩ Unconfined nhanh hơn. Nó chạy trên thread nào đang gọi nó, có thể là main, và hiếm khi dùng trong code app.",
+            "en": "Believing Unconfined is faster. It runs on whatever thread calls it, possibly main, and is rarely used in app code."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "IO cho việc chờ blocking (disk, mạng blocking, database), Default cho việc tốn CPU (parse, sort lớn), Main cho UI. Tốt nhất là repository tự `withContext(Dispatchers.IO)` để hàm suspend của nó gọi an toàn từ main (main-safe).",
+      "en": "IO for blocking waits (disk, blocking network, databases), Default for CPU-heavy work (parsing, large sorts), Main for UI. Ideally the repository does `withContext(Dispatchers.IO)` itself so its suspend functions are main-safe."
+    }
+  },
+  {
+    "id": "android-coroutines-003",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "ViewModel lưu sự kiện \"hiện snackbar Đã lưu\" trong một `StateFlow<String?>`. Sau khi xoay máy, snackbar hiện lại lần nữa. Phát biểu nào giải thích đúng?",
+      "en": "A ViewModel stores a \"show the Saved snackbar\" event in a `StateFlow<String?>`. After rotation, the snackbar shows again. Which statement explains it?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "StateFlow luôn giữ và phát lại giá trị hiện tại cho collector mới, nên UI mới sau khi xoay nhận lại sự kiện cũ",
+          "en": "StateFlow always holds and replays its current value to new collectors, so the new UI after rotation receives the old event again"
+        }
+      },
+      {
+        "text": {
+          "vi": "StateFlow chỉ phát thay đổi, nên lỗi phải ở chỗ khác",
+          "en": "StateFlow only emits changes, so the bug must be elsewhere"
+        },
+        "misconception": {
+          "id": "flow-stateflow-no-replay",
+          "text": {
+            "vi": "Nghĩ StateFlow không phát lại. Collector mới luôn nhận ngay giá trị hiện tại; đó chính là điều làm nó hợp với state.",
+            "en": "Believing StateFlow does not replay. A new collector always gets the current value at once; that is what makes it right for state."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Mặc định `SharedFlow` cũng giữ giá trị cuối, nên đổi sang nó không giúp gì",
+          "en": "A `SharedFlow` keeps the last value by default too, so switching does not help"
+        },
+        "misconception": {
+          "id": "flow-sharedflow-replays",
+          "text": {
+            "vi": "Không biết mặc định của SharedFlow. `MutableSharedFlow()` có `replay = 0`, nên collector mới không nhận lại sự kiện cũ.",
+            "en": "Not knowing SharedFlow's default. `MutableSharedFlow()` has `replay = 0`, so new collectors do not get old events."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Xoay máy tạo ViewModel mới, và ViewModel mới phát lại sự kiện",
+          "en": "Rotation creates a new ViewModel, which re-sends the event"
+        },
+        "misconception": {
+          "id": "coroutines-viewmodel-recreated-rotation",
+          "text": {
+            "vi": "Nghĩ ViewModel bị tạo lại khi xoay. Vẫn là ViewModel cũ; chỉ UI là mới và collect lại.",
+            "en": "Believing the ViewModel is recreated on rotation. It is the same ViewModel; only the UI is new and collects again."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "StateFlow dành cho state, thứ UI luôn cần biết giá trị mới nhất. Sự kiện một lần cần cách khác. Có thể dùng `Channel`/`SharedFlow` không replay. Hoặc làm theo hướng dẫn của Google: đưa sự kiện vào UI state, rồi để UI báo \"đã hiển thị\" để ViewModel xoá nó đi.",
+      "en": "StateFlow is for state, where the UI always needs the latest value. One-off events need something else. You can use a `Channel`/`SharedFlow` without replay. Or follow Google's guidance: put the event into UI state and have the UI report \"shown\" so the ViewModel clears it."
+    }
+  },
+  {
+    "id": "android-coroutines-004",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Trong `viewModelScope.launch { coroutineScope { launch { loadProfile() }; launch { loadOrders() } } }`, hàm `loadOrders()` ném exception. Chuyện gì xảy ra với `loadProfile()`?",
+      "en": "In `viewModelScope.launch { coroutineScope { launch { loadProfile() }; launch { loadOrders() } } }`, `loadOrders()` throws. What happens to `loadProfile()`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Bị huỷ: lỗi của một child huỷ scope cha và các anh em của nó; muốn chúng độc lập thì dùng `supervisorScope` hoặc bắt lỗi trong từng child",
+          "en": "It is cancelled: a failing child cancels its parent scope and siblings; for independent loads use `supervisorScope` or catch inside each child"
+        }
+      },
+      {
+        "text": {
+          "vi": "Chạy tiếp bình thường, vì các `launch` độc lập với nhau",
+          "en": "It keeps running, because `launch`es are independent"
+        },
+        "misconception": {
+          "id": "coroutines-siblings-independent",
+          "text": {
+            "vi": "Nghĩ các coroutine anh em độc lập. Trong structured concurrency, một child lỗi sẽ huỷ cả nhóm, trừ khi dùng supervisor.",
+            "en": "Believing sibling coroutines are independent. In structured concurrency, a failing child cancels the group unless you use a supervisor."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chạy tiếp, vì `viewModelScope` dùng `SupervisorJob` nên lỗi bị nuốt",
+          "en": "It keeps running, because `viewModelScope` uses a `SupervisorJob`, so the error is swallowed"
+        },
+        "misconception": {
+          "id": "coroutines-supervisor-swallows",
+          "text": {
+            "vi": "Hiểu sai SupervisorJob. Nó chỉ ngăn lỗi lan giữa các coroutine con trực tiếp của scope; bên trong `coroutineScope` các anh em vẫn bị huỷ, và lỗi không bắt vẫn làm crash app.",
+            "en": "Misreading SupervisorJob. It only stops failures spreading between the scope's direct children; inside `coroutineScope` siblings are still cancelled, and an uncaught error still crashes the app."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Cả hai được tự động thử lại một lần",
+          "en": "Both are retried once automatically"
+        },
+        "misconception": {
+          "id": "coroutines-auto-retry",
+          "text": {
+            "vi": "Nghĩ coroutine có retry sẵn. Không có retry tự động; muốn retry thì tự viết hoặc dùng `retry` của Flow.",
+            "en": "Believing coroutines retry on their own. There is no automatic retry; write it yourself or use Flow's `retry`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`coroutineScope` dùng Job thường: một child lỗi sẽ huỷ các child khác rồi ném lỗi lên trên. Lỗi lên tới `viewModelScope.launch` mà không được bắt thì đi tới uncaught exception handler và làm crash app. Với các phần tải độc lập trên một màn hình, hãy dùng `supervisorScope` và `try/catch` trong từng phần.",
+      "en": "`coroutineScope` uses a regular Job: one failing child cancels the others and rethrows. If the error reaches `viewModelScope.launch` uncaught, it goes to the uncaught exception handler and crashes the app. For independent loads on one screen, use `supervisorScope` and `try/catch` in each part."
+    }
+  },
+  {
+    "id": "android-coroutines-005",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Một Activity (không dùng Compose) collect vị trí GPS bằng `lifecycleScope.launch { viewModel.location.collect { render(it) } }` trong `onCreate`. Pin hao nhanh vì GPS vẫn chạy khi app ở background. Cách sửa đúng là gì?",
+      "en": "An Activity (no Compose) collects GPS updates with `lifecycleScope.launch { viewModel.location.collect { render(it) } }` in `onCreate`. Battery drains because GPS keeps running in the background. What is the right fix?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Bọc trong `repeatOnLifecycle(Lifecycle.State.STARTED) { ... }` để dừng collect khi ở dưới STARTED và collect lại khi quay về",
+          "en": "Wrap it in `repeatOnLifecycle(Lifecycle.State.STARTED) { ... }` so collection stops below STARTED and restarts on return"
+        }
+      },
+      {
+        "text": {
+          "vi": "Đổi sang `lifecycleScope.launchWhenStarted`",
+          "en": "Switch to `lifecycleScope.launchWhenStarted`"
+        },
+        "misconception": {
+          "id": "coroutines-launchwhenstarted",
+          "text": {
+            "vi": "Dùng API cũ đã bị deprecate. `launchWhenStarted` chỉ tạm dừng coroutine, nên upstream Flow (GPS) vẫn hoạt động.",
+            "en": "Using the deprecated API. `launchWhenStarted` only suspends the coroutine, so the upstream Flow (GPS) stays active."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Dùng `GlobalScope.launch` để không phụ thuộc Activity",
+          "en": "Use `GlobalScope.launch` so it does not depend on the Activity"
+        },
+        "misconception": {
+          "id": "coroutines-globalscope",
+          "text": {
+            "vi": "Đi ngược hướng. `GlobalScope` không bao giờ bị huỷ, nên GPS chạy mãi và còn leak Activity.",
+            "en": "Going the wrong way. `GlobalScope` is never cancelled, so GPS runs forever and the Activity leaks."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không cần sửa: `lifecycleScope` tự dừng collect khi vào background",
+          "en": "No fix needed: `lifecycleScope` stops collecting in the background"
+        },
+        "misconception": {
+          "id": "coroutines-lifecyclescope-pauses",
+          "text": {
+            "vi": "Nghĩ `lifecycleScope` dừng ở background. Nó chỉ bị huỷ ở `onDestroy`; ở background coroutine vẫn chạy.",
+            "en": "Believing `lifecycleScope` pauses in the background. It is only cancelled at `onDestroy`; in the background the coroutine keeps running."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`repeatOnLifecycle(STARTED)` huỷ việc collect khi app ở background và chạy lại khi quay về, nên upstream (GPS) cũng dừng nếu Flow được viết đúng (ví dụ `callbackFlow` có `awaitClose`). Trong Compose, tương đương là `collectAsStateWithLifecycle()`.",
+      "en": "`repeatOnLifecycle(STARTED)` cancels collection in the background and restarts it on return, so the upstream (GPS) stops too if the Flow is written properly (e.g. `callbackFlow` with `awaitClose`). In Compose, the equivalent is `collectAsStateWithLifecycle()`."
+    }
+  },
+  {
+    "id": "android-coroutines-006",
+    "type": "spot-bug",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 120,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "prompt": {
+      "vi": "Bấm \"Xuất CSV\" làm UI đứng khoảng 4 giây, spinner không bao giờ hiện, và thỉnh thoảng có ANR. Dòng nào gây lỗi, và vì sao?",
+      "en": "Tapping \"Export CSV\" freezes the UI for about 4 seconds, the spinner never shows, and sometimes there is an ANR. Which line causes it, and why?"
+    },
+    "code": "class ReportViewModel(private val repo: ReportRepository) : ViewModel() {\n    val state = MutableStateFlow<ReportState>(ReportState.Idle)\n\n    fun export() {\n        viewModelScope.launch {\n            state.value = ReportState.Working\n            val csv = repo.buildCsvBlocking()   // reads 50k rows from SQLite\n            state.value = ReportState.Done(csv)\n        }\n    }\n}",
+    "answerLine": 7,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "`viewModelScope` chạy trên `Dispatchers.Main`, nên lời gọi blocking chặn main thread",
+          "en": "`viewModelScope` runs on `Dispatchers.Main`, so the blocking call blocks the main thread"
+        }
+      },
+      {
+        "text": {
+          "vi": "`launch` luôn chạy trên background thread, nên lỗi nằm ở `state.value`",
+          "en": "`launch` always runs on a background thread, so the bug is in `state.value`"
+        },
+        "misconception": {
+          "id": "coroutines-launch-is-background",
+          "text": {
+            "vi": "Nghĩ coroutine tự chạy ở background. Coroutine chạy trên dispatcher của scope; `viewModelScope` mặc định là `Dispatchers.Main.immediate`.",
+            "en": "Believing coroutines run in the background by default. A coroutine runs on its scope's dispatcher; `viewModelScope` defaults to `Dispatchers.Main.immediate`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Phải dùng `state.emit()` thay vì gán `value`",
+          "en": "It must use `state.emit()` instead of assigning `value`"
+        },
+        "misconception": {
+          "id": "flow-needs-emit-export",
+          "text": {
+            "vi": "Nghĩ gán `value` làm chậm UI. Gán `value` là cách chuẩn và rẻ; thứ chặn UI là lời gọi blocking.",
+            "en": "Believing assigning `value` slows the UI. Assigning `value` is the standard, cheap way; the blocking call is what freezes the UI."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "StateFlow phát quá nhiều lần nên Compose bị quá tải",
+          "en": "StateFlow emits too often, overloading Compose"
+        },
+        "misconception": {
+          "id": "flow-too-many-emissions",
+          "text": {
+            "vi": "Nghi ngờ nhầm chỗ. Chỉ có hai lần gán; spinner không hiện vì main thread bị chặn trước khi kịp vẽ.",
+            "en": "Suspecting the wrong thing. There are only two assignments; the spinner never shows because main is blocked before it can draw."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Coroutine không tự chuyển thread. Ở đây việc đọc 50 nghìn dòng chạy trên main, nên frame có `Working` không bao giờ được vẽ. Sửa bằng `val csv = withContext(Dispatchers.IO) { repo.buildCsvBlocking() }`, hoặc tốt hơn là để repository tự làm main-safe.",
+      "en": "Coroutines do not switch threads on their own. Here the 50k-row read runs on main, so the `Working` frame is never drawn. Fix with `val csv = withContext(Dispatchers.IO) { repo.buildCsvBlocking() }`, or better, make the repository main-safe itself."
+    }
+  },
+  {
+    "id": "android-coroutines-007",
+    "type": "spot-bug",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "prompt": {
+      "vi": "Sau khi người dùng rời màn hình (ViewModel đã bị clear), log cho thấy vòng polling vẫn quay liên tục với lỗi \"Job was cancelled\", và CPU tăng cao. Dòng nào gây lỗi, và vì sao?",
+      "en": "After the user leaves the screen (the ViewModel is cleared), logs show the polling loop spinning nonstop with \"Job was cancelled\" errors, and CPU usage spikes. Which line causes it, and why?"
+    },
+    "code": "fun startPolling() {\n    viewModelScope.launch {\n        while (true) {\n            try {\n                val status = api.fetchStatus()\n                _status.value = status\n                delay(5_000)\n            } catch (e: Exception) {\n                _error.value = e.message\n            }\n        }\n    }\n}",
+    "answerLine": 8,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "`catch (e: Exception)` bắt luôn `CancellationException`, nên coroutine không dừng; `delay` sau đó ném lỗi ngay lập tức, tạo vòng lặp nóng",
+          "en": "`catch (e: Exception)` also catches `CancellationException`, so the coroutine never stops; the next `delay` throws at once, making a hot loop"
+        }
+      },
+      {
+        "text": {
+          "vi": "`while (true)` trong coroutine không bao giờ dừng được, dù có huỷ",
+          "en": "`while (true)` in a coroutine can never be stopped, cancellation or not"
+        },
+        "misconception": {
+          "id": "coroutines-while-true-unstoppable",
+          "text": {
+            "vi": "Nghĩ vòng lặp vô hạn không huỷ được. Nếu cancellation được phép lan ra, `delay` ném lỗi và thoát vòng lặp; `while (isActive)` cũng dừng được.",
+            "en": "Believing an infinite loop cannot be cancelled. If cancellation is allowed to propagate, `delay` throws and exits the loop; `while (isActive)` also stops it."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`viewModelScope` không bị huỷ ở `onCleared`",
+          "en": "`viewModelScope` is not cancelled in `onCleared`"
+        },
+        "misconception": {
+          "id": "coroutines-viewmodelscope-not-cancelled",
+          "text": {
+            "vi": "Nghi ngờ scope. Scope đã bị huỷ, đó là lý do có lỗi \"Job was cancelled\"; code chỉ nuốt mất lỗi đó.",
+            "en": "Suspecting the scope. It was cancelled, which is why \"Job was cancelled\" appears; the code just swallows it."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`delay` chặn thread nên các coroutine khác không chạy được",
+          "en": "`delay` blocks the thread, so other coroutines cannot run"
+        },
+        "misconception": {
+          "id": "coroutines-delay-blocks",
+          "text": {
+            "vi": "Nhầm `delay` với `Thread.sleep`. `delay` suspend mà không chặn thread, và nó kiểm tra cancellation.",
+            "en": "Confusing `delay` with `Thread.sleep`. `delay` suspends without blocking and checks for cancellation."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Cancellation được truyền bằng `CancellationException`. Bắt `Exception` chung chung là nuốt mất tín hiệu dừng. Sửa: `catch (e: CancellationException) { throw e }` đặt trước nhánh chung, hoặc gọi `ensureActive()` trong `catch`, hoặc chỉ bắt lỗi cụ thể như `IOException`. Thêm `while (isActive)` cho rõ ý. Đây cũng là lý do không nên dùng `runCatching` quanh hàm suspend.",
+      "en": "Cancellation travels as a `CancellationException`. Catching a generic `Exception` swallows the stop signal. Fix: put `catch (e: CancellationException) { throw e }` before the generic branch, call `ensureActive()` in the `catch`, or catch only specific errors like `IOException`. Add `while (isActive)` for clarity. It is also why `runCatching` around suspend calls is risky."
+    }
+  },
+  {
+    "id": "android-coroutines-008",
+    "type": "open",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 300,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "prompt": {
+      "vi": "Hãy giải thích một màn hình dùng ViewModel, StateFlow và Compose giữ dữ liệu thế nào qua xoay máy và qua process death. Mỗi loại state nên nằm ở đâu?",
+      "en": "Explain how a screen built with ViewModel, StateFlow and Compose keeps its data across rotation and across process death. Where should each kind of state live?"
+    },
+    "keyPoints": [
+      {
+        "vi": "ViewModel nằm trong ViewModelStore, sống qua thay đổi cấu hình nhưng không sống qua process death",
+        "en": "The ViewModel lives in a ViewModelStore and survives configuration changes, but not process death"
+      },
+      {
+        "vi": "UI state là một `StateFlow` trong ViewModel, collect bằng `collectAsStateWithLifecycle()`",
+        "en": "UI state is one `StateFlow` in the ViewModel, collected with `collectAsStateWithLifecycle()`"
+      },
+      {
+        "vi": "Process death: lưu dữ liệu nhỏ, cần để dựng lại (id, bộ lọc, query) trong `SavedStateHandle`; dữ liệu lớn lấy lại từ repository hoặc Room",
+        "en": "Process death: keep small, needed-to-rebuild data (ids, filters, query) in `SavedStateHandle`; reload large data from the repository or Room"
+      },
+      {
+        "vi": "State thuần UI (vị trí cuộn, ô nhập, tab) dùng `rememberSaveable`",
+        "en": "Pure UI state (scroll position, field text, tab) uses `rememberSaveable`"
+      },
+      {
+        "vi": "Database hoặc repository là nguồn sự thật cho dữ liệu, không phải ViewModel",
+        "en": "The database or repository is the source of truth for data, not the ViewModel"
+      },
+      {
+        "vi": "Cách test: \"Don't keep activities\" và `adb shell am kill` khi app ở background",
+        "en": "How to test: \"Don't keep activities\" and `adb shell am kill` while the app is backgrounded"
+      }
+    ],
+    "modelAnswer": {
+      "vi": "Khi xoay máy, Activity bị tạo lại nhưng ViewModel nằm trong ViewModelStore nên vẫn sống. UI mới collect lại `StateFlow` và nhận ngay state hiện tại, không cần gọi API lại. Process death thì khác: hệ thống giết process khi app ở background, nên ViewModel mất hết, chỉ còn Bundle của saved state. Vì vậy mình chia state làm ba loại. Dữ liệu thật như đơn hàng nằm ở repository, có Room làm cache, và đó là nguồn sự thật. ViewModel giữ UI state dạng `StateFlow<UiState>`, và lưu vào `SavedStateHandle` những gì nhỏ nhưng cần để dựng lại, như `orderId`, query hay bộ lọc, để sau process death nó tự tải lại. State thuần UI như ô nhập hay vị trí cuộn dùng `rememberSaveable`. Mình test bằng tuỳ chọn \"Don't keep activities\" và `adb shell am kill <package>` khi app đang ở background.",
+      "en": "On rotation, the Activity is recreated but the ViewModel lives in the ViewModelStore and survives. The new UI re-collects the `StateFlow` and immediately gets the current state, with no new API call. Process death is different: the system kills the process while the app is in the background, so the ViewModel is gone and only the saved-state Bundle remains. So I split state three ways. Real data like orders lives in the repository, with Room as a cache, as the source of truth. The ViewModel holds UI state as a `StateFlow<UiState>` and keeps in `SavedStateHandle` whatever is small but needed to rebuild, like the `orderId`, query or filters, so it reloads itself after process death. Pure UI state like field text or scroll position uses `rememberSaveable`. I test with the \"Don't keep activities\" developer option and `adb shell am kill <package>` while the app is backgrounded."
+    },
+    "followUps": [
+      {
+        "vi": "Vì sao không nên lưu cả danh sách lớn vào `SavedStateHandle`?",
+        "en": "Why should you not put a large list into `SavedStateHandle`?"
+      },
+      {
+        "vi": "React Native xử lý process death thế nào so với app native?",
+        "en": "How does React Native deal with process death compared with a native app?"
+      }
+    ]
+  },
+  {
+    "id": "android-coroutines-009",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Chỉ riêng việc đánh dấu một hàm là `suspend` thì có tác dụng gì?",
+      "en": "On its own, what does marking a function `suspend` do?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Cho phép hàm tạm dừng mà không chặn thread, và chỉ gọi được từ coroutine hoặc hàm `suspend` khác",
+          "en": "It lets the function pause without blocking a thread, and it can only be called from a coroutine or another `suspend` function"
+        }
+      },
+      {
+        "text": {
+          "vi": "Tự chuyển hàm sang chạy trên background thread",
+          "en": "It moves the function onto a background thread"
+        },
+        "misconception": {
+          "id": "kotlin-suspend-background",
+          "text": {
+            "vi": "Nghĩ rằng `suspend` tự chạy ở background. Hàm `suspend` chạy trên dispatcher của coroutine gọi nó; muốn đổi thread thì dùng `withContext`.",
+            "en": "Believing `suspend` runs code in the background. A `suspend` function runs on the caller's dispatcher; use `withContext` to switch threads."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Làm hàm chạy song song với code gọi nó",
+          "en": "It makes the function run in parallel with its caller"
+        },
+        "misconception": {
+          "id": "kotlin-suspend-parallel",
+          "text": {
+            "vi": "Nghĩ rằng gọi hàm `suspend` là chạy song song. Lời gọi vẫn tuần tự: code gọi chờ hàm xong rồi mới chạy tiếp.",
+            "en": "Believing calling a `suspend` function runs it in parallel. The call is still sequential: the caller waits for it to finish before going on."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`suspend` chỉ đánh dấu hàm có thể tạm dừng (ví dụ ở `delay` hay lời gọi mạng) và nhường thread trong lúc chờ. Nó không đổi thread, không tạo song song. Song song cần `launch`/`async`, đổi thread cần `withContext`.",
+      "en": "`suspend` only marks a function that can pause (at `delay` or a network call, say) and give up the thread while waiting. It doesn't switch threads or add parallelism: parallelism needs `launch`/`async`, switching threads needs `withContext`."
+    }
+  },
+  {
+    "id": "android-coroutines-010",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cần chạy một việc trong coroutine và lấy kết quả của nó. Nên dùng gì?",
+      "en": "You need to run work in a coroutine and get its result. What should you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`async { }`, rồi gọi `await()` trên `Deferred` nó trả về",
+          "en": "`async { }`, then call `await()` on the `Deferred` it returns"
+        }
+      },
+      {
+        "text": {
+          "vi": "`launch { }`, vì nó trả về giá trị của khối lệnh",
+          "en": "`launch { }`, because it returns the block's value"
+        },
+        "misconception": {
+          "id": "kotlin-launch-returns",
+          "text": {
+            "vi": "Nghĩ rằng `launch` trả về kết quả. `launch` trả về `Job`, chỉ dùng để chờ hoặc huỷ, không mang giá trị.",
+            "en": "Believing `launch` returns a result. `launch` returns a `Job`, for waiting or cancelling only; it carries no value."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`async { }`; kết quả có ngay khi `async` trả về",
+          "en": "`async { }`; the result is ready as soon as `async` returns"
+        },
+        "misconception": {
+          "id": "kotlin-async-immediate",
+          "text": {
+            "vi": "Nghĩ rằng `async` trả về kết quả ngay. Nó trả về `Deferred` ngay lập tức; giá trị chỉ có khi gọi `await()`.",
+            "en": "Believing `async` hands back the result immediately. It returns a `Deferred` right away; the value is only available through `await()`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`launch` cho việc \"chạy rồi quên\" và trả về `Job`. `async` trả về `Deferred<T>`; `await()` tạm dừng tới khi có kết quả. Lỗi trong `async` được ném ra lúc `await()`.",
+      "en": "`launch` is for fire-and-forget work and returns a `Job`. `async` returns a `Deferred<T>`, and `await()` suspends until the result is ready. An error inside `async` is thrown at `await()`."
+    }
+  },
+  {
+    "id": "android-coroutines-011",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Dòng `val text = withContext(Dispatchers.IO) { file.readText() }` làm gì?",
+      "en": "What does `val text = withContext(Dispatchers.IO) { file.readText() }` do?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Chạy khối lệnh trên `Dispatchers.IO`, tạm dừng coroutine hiện tại tới khi xong rồi trả về kết quả",
+          "en": "It runs the block on `Dispatchers.IO`, suspends the current coroutine until it finishes, and returns the result"
+        }
+      },
+      {
+        "text": {
+          "vi": "Khởi động một coroutine song song và trả về ngay",
+          "en": "It starts a parallel coroutine and returns immediately"
+        },
+        "misconception": {
+          "id": "kotlin-withcontext-fire-forget",
+          "text": {
+            "vi": "Nhầm `withContext` với `launch`. `withContext` chờ khối lệnh xong và trả về giá trị của nó; code phía sau chạy sau khi có `text`.",
+            "en": "Mixing up `withContext` with `launch`. `withContext` waits for its block and returns its value; the code after it runs once `text` is ready."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chặn main thread cho tới khi đọc file xong",
+          "en": "It blocks the main thread until the file is read"
+        },
+        "misconception": {
+          "id": "kotlin-withcontext-blocks",
+          "text": {
+            "vi": "Nghĩ rằng chờ `withContext` là chặn thread gọi. Coroutine gọi bị tạm dừng; main thread vẫn rảnh trong lúc IO thread đọc file.",
+            "en": "Believing waiting on `withContext` blocks the calling thread. The calling coroutine is suspended; the main thread stays free while an IO thread reads the file."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`withContext` đổi dispatcher cho một đoạn code và trả kết quả về. Đây là cách chuẩn để làm một hàm \"main-safe\": gọi từ main thread vẫn an toàn vì phần chặn chạy trên IO.",
+      "en": "`withContext` switches the dispatcher for a block and returns its result. It's the standard way to make a function main-safe: calling it from the main thread is fine because the blocking part runs on IO."
+    }
+  },
+  {
+    "id": "android-coroutines-012",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Trong coroutine chạy trên `Dispatchers.Main`, cần chờ 1 giây trước khi thử lại. Nên viết gì?",
+      "en": "In a coroutine on `Dispatchers.Main`, you need to wait 1 second before retrying. What should you write?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`delay(1000)`",
+          "en": "`delay(1000)`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Thread.sleep(1000)`",
+          "en": "`Thread.sleep(1000)`"
+        },
+        "misconception": {
+          "id": "kotlin-thread-sleep-coroutine",
+          "text": {
+            "vi": "Nghĩ rằng `Thread.sleep` ổn trong coroutine. Nó chặn main thread 1 giây, làm UI đứng và có thể gây ANR.",
+            "en": "Believing `Thread.sleep` is fine in a coroutine. It blocks the main thread for a second, freezing the UI and risking an ANR."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`Thread.sleep(1000)`, vì trong coroutine nó tự thành không chặn",
+          "en": "`Thread.sleep(1000)`, because inside a coroutine it becomes non-blocking"
+        },
+        "misconception": {
+          "id": "kotlin-coroutine-makes-nonblocking",
+          "text": {
+            "vi": "Nghĩ rằng coroutine biến mọi lời gọi thành không chặn. Chỉ hàm `suspend` như `delay` mới nhường thread; `Thread.sleep` vẫn chặn.",
+            "en": "Believing a coroutine makes every call non-blocking. Only `suspend` functions such as `delay` give up the thread; `Thread.sleep` still blocks."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`delay` là hàm `suspend`: coroutine tạm dừng 1 giây trong khi main thread tiếp tục vẽ UI. `delay` cũng dừng sớm nếu coroutine bị huỷ.",
+      "en": "`delay` is a `suspend` function: the coroutine pauses for a second while the main thread keeps drawing the UI. `delay` also stops early if the coroutine is cancelled."
+    }
+  }
+]

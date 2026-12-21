@@ -1,0 +1,850 @@
+[
+  {
+    "id": "ios-swift-001",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cho `struct Address { let city: String }` và `struct User { let address: Address? }`. Biểu thức `user?.address?.city` (với `user: User?`) có kiểu gì?",
+      "en": "Given `struct Address { let city: String }` and `struct User { let address: Address? }`, what type does `user?.address?.city` have (with `user: User?`)?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`String?`: chuỗi optional chaining gộp lại thành một lớp optional",
+          "en": "`String?`: an optional chain collapses into a single level of optional"
+        }
+      },
+      {
+        "text": {
+          "vi": "`String`: optional chaining tự unwrap khi tới property cuối",
+          "en": "`String`: optional chaining unwraps once it reaches the last property"
+        },
+        "misconception": {
+          "id": "swift-chaining-unwraps",
+          "text": {
+            "vi": "Nghĩ rằng optional chaining trả về giá trị đã unwrap. Kết quả của một chuỗi `?.` luôn là optional, vì bất kỳ mắt xích nào cũng có thể là `nil`.",
+            "en": "Believing optional chaining returns an unwrapped value. The result of a `?.` chain is always optional, because any link can be `nil`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`String??`: mỗi dấu `?` thêm một lớp optional",
+          "en": "`String??`: each `?` adds another level of optional"
+        },
+        "misconception": {
+          "id": "swift-chaining-nests",
+          "text": {
+            "vi": "Nghĩ rằng mỗi `?.` lồng thêm một lớp optional. Optional chaining làm phẳng kết quả: dù chuỗi dài bao nhiêu, kiểu vẫn chỉ là `T?`.",
+            "en": "Believing each `?.` nests another optional. Optional chaining flattens the result: however long the chain, the type is just `T?`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không compile được, phải unwrap `user` bằng `if let` trước",
+          "en": "It does not compile; `user` must be unwrapped with `if let` first"
+        },
+        "misconception": {
+          "id": "swift-chaining-needs-unwrap",
+          "text": {
+            "vi": "Nghĩ rằng phải unwrap trước khi truy cập. Optional chaining chính là cách truy cập an toàn mà không cần `if let`.",
+            "en": "Believing you must unwrap before accessing. Optional chaining is exactly the safe way to access without `if let`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Optional chaining dừng ở mắt xích `nil` đầu tiên và trả về `nil`. Nếu không có mắt xích nào `nil` thì trả về giá trị cuối. Vì vậy kết quả là `String?`, chỉ một lớp. Muốn có `String` thì dùng `?? \"\"` hoặc `if let`.",
+      "en": "Optional chaining stops at the first `nil` link and returns `nil`; otherwise it returns the final value. So the result is `String?`, a single level. To get a `String`, use `?? \"\"` or `if let`."
+    }
+  },
+  {
+    "id": "ios-swift-002",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Với `struct Counter { var value = 0 }`, đoạn `var a = Counter(); var b = a; b.value = 5; print(a.value)` in ra gì?",
+      "en": "Given `struct Counter { var value = 0 }`, what does `var a = Counter(); var b = a; b.value = 5; print(a.value)` print?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`0`, vì struct là value type và `b` là một bản sao",
+          "en": "`0`, because a struct is a value type and `b` is a copy"
+        }
+      },
+      {
+        "text": {
+          "vi": "`5`, vì `a` và `b` trỏ tới cùng một object",
+          "en": "`5`, because `a` and `b` point to the same object"
+        },
+        "misconception": {
+          "id": "swift-struct-shared",
+          "text": {
+            "vi": "Nghĩ struct giống object trong JavaScript. Gán một struct là copy giá trị; chỉ `class` mới được chia sẻ qua reference.",
+            "en": "Thinking structs behave like JavaScript objects. Assigning a struct copies the value; only a `class` is shared by reference."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Lỗi compile, vì struct không thể sửa sau khi tạo",
+          "en": "A compile error, because structs cannot be changed after creation"
+        },
+        "misconception": {
+          "id": "swift-struct-immutable",
+          "text": {
+            "vi": "Nghĩ struct luôn bất biến. Struct khai báo bằng `var` với property `var` thì sửa được; chỉ `let` mới khoá toàn bộ giá trị.",
+            "en": "Believing structs are always immutable. A struct held in a `var` with `var` properties can change; only `let` freezes the whole value."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không xác định, tuỳ copy-on-write có kích hoạt hay không",
+          "en": "It is undefined; it depends on whether copy-on-write kicks in"
+        },
+        "misconception": {
+          "id": "swift-cow-visible",
+          "text": {
+            "vi": "Nghĩ copy-on-write ảnh hưởng tới kết quả. Copy-on-write chỉ là tối ưu bên trong; về mặt ngữ nghĩa, value type luôn hành xử như bản sao độc lập.",
+            "en": "Believing copy-on-write changes the result. Copy-on-write is an internal optimisation; semantically a value type always behaves as an independent copy."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`var b = a` tạo bản sao của struct, nên sửa `b` không đụng tới `a`. Nếu đổi `struct` thành `class`, kết quả sẽ là `5`. Đây là lý do SwiftUI và các model thường dùng struct: state dễ đoán, không bị sửa ngầm từ chỗ khác.",
+      "en": "`var b = a` copies the struct, so changing `b` does not touch `a`. Change `struct` to `class` and it prints `5`. This is why SwiftUI and models favour structs: state is predictable and cannot be changed behind your back."
+    }
+  },
+  {
+    "id": "ios-swift-003",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Phát biểu nào về `weak` và `unowned` là đúng?",
+      "en": "Which statement about `weak` and `unowned` is true?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`weak` phải là `var` optional và tự thành `nil` khi object bị giải phóng; truy cập `unowned` sau khi object đã giải phóng sẽ crash",
+          "en": "`weak` must be an optional `var` and becomes `nil` when the object is freed; accessing `unowned` after the object is freed crashes"
+        }
+      },
+      {
+        "text": {
+          "vi": "`unowned` an toàn hơn `weak` vì nó không bao giờ là `nil`",
+          "en": "`unowned` is safer than `weak` because it is never `nil`"
+        },
+        "misconception": {
+          "id": "swift-unowned-safer",
+          "text": {
+            "vi": "Nghĩ `unowned` an toàn hơn. `unowned` chỉ bỏ được dấu `?`; nếu object đã bị giải phóng thì truy cập sẽ crash. Chỉ dùng khi chắc chắn object sống lâu hơn tham chiếu.",
+            "en": "Believing `unowned` is safer. `unowned` only removes the `?`; if the object is gone, access crashes. Use it only when the object is guaranteed to outlive the reference."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`weak` vẫn tăng reference count nhưng được giải phóng trước",
+          "en": "`weak` still increases the reference count but is released first"
+        },
+        "misconception": {
+          "id": "swift-weak-counts",
+          "text": {
+            "vi": "Nghĩ `weak` vẫn giữ object. Cả `weak` và `unowned` đều không tăng strong reference count, nên chúng không giữ object sống.",
+            "en": "Believing `weak` still retains. Neither `weak` nor `unowned` increases the strong reference count, so neither keeps the object alive."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`weak` chỉ dùng được với struct",
+          "en": "`weak` only works with structs"
+        },
+        "misconception": {
+          "id": "swift-weak-structs",
+          "text": {
+            "vi": "Nhầm phạm vi của ARC. ARC và `weak` chỉ áp dụng cho reference type (class, actor, closure); struct không có reference count.",
+            "en": "Confusing what ARC covers. ARC and `weak` apply only to reference types (classes, actors, closures); structs have no reference count."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Cả hai đều phá retain cycle vì không giữ strong reference. Khác biệt nằm ở khi object biến mất: `weak` thành `nil` một cách an toàn, còn `unowned` trỏ vào vùng nhớ đã giải phóng và crash khi bạn đọc nó. Mặc định nên dùng `[weak self]`.",
+      "en": "Both break retain cycles because neither holds a strong reference. The difference is what happens when the object goes away: `weak` safely becomes `nil`, while `unowned` points at freed memory and crashes when read. Default to `[weak self]`."
+    }
+  },
+  {
+    "id": "ios-swift-004",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": true,
+    "prompt": {
+      "vi": "Trong một `final class FeedViewModel`, những đoạn nào tạo ra retain cycle? (Chọn tất cả đáp án đúng)",
+      "en": "Inside a `final class FeedViewModel`, which snippets create a retain cycle? (Select all that apply)"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`self.onUpdate = { self.reload() }`, với `onUpdate` là property kiểu closure của chính view model",
+          "en": "`self.onUpdate = { self.reload() }`, where `onUpdate` is a closure property of the view model itself"
+        }
+      },
+      {
+        "text": {
+          "vi": "`DispatchQueue.main.async { self.reload() }`",
+          "en": "`DispatchQueue.main.async { self.reload() }`"
+        },
+        "misconception": {
+          "id": "swift-every-self-capture-leaks",
+          "text": {
+            "vi": "Nghĩ mọi closure bắt `self` đều gây leak. Closure chỉ giữ `self` tạm thời cho tới khi chạy xong; cycle chỉ xảy ra khi `self` cũng giữ closure đó, trực tiếp hoặc gián tiếp.",
+            "en": "Believing every closure that captures `self` leaks. The closure holds `self` only until it runs; a cycle needs `self` to hold that closure too, directly or indirectly."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`self.timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in self.tick() }`",
+          "en": "`self.timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in self.tick() }`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`let titles = items.map { self.format($0) }`",
+          "en": "`let titles = items.map { self.format($0) }`"
+        },
+        "misconception": {
+          "id": "swift-nonescaping-leaks",
+          "text": {
+            "vi": "Nghĩ closure non-escaping có thể gây leak. Closure truyền vào `map` chạy xong ngay trong lời gọi và không được lưu lại, nên không thể tạo cycle.",
+            "en": "Believing a non-escaping closure can leak. The closure passed to `map` finishes inside the call and is never stored, so it cannot form a cycle."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": {
+      "vi": "Cycle cần một vòng tham chiếu mạnh khép kín. Ở đáp án 1, `self` giữ closure và closure giữ `self`. Ở đáp án 3, `self` giữ timer, timer giữ closure, closure giữ `self`; repeating timer còn được run loop giữ nên không bao giờ tự dừng. `DispatchQueue.main.async` và `map` chỉ giữ closure trong thời gian ngắn. Sửa bằng `[weak self]` và `timer.invalidate()`.",
+      "en": "A cycle needs a closed loop of strong references. In option 1, `self` holds the closure and the closure holds `self`. In option 3, `self` holds the timer, the timer holds the closure, and the closure holds `self`; a repeating timer is also retained by the run loop, so it never stops on its own. `DispatchQueue.main.async` and `map` hold the closure only briefly. Fix with `[weak self]` and `timer.invalidate()`."
+    }
+  },
+  {
+    "id": "ios-swift-005",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Chuyện gì xảy ra với hàm `func load(id: String?) { guard let id else { print(\"missing id\") }; fetch(id) }`?",
+      "en": "What happens with `func load(id: String?) { guard let id else { print(\"missing id\") }; fetch(id) }`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Lỗi compile: nhánh `else` của `guard` phải thoát khỏi scope (`return`, `throw`, `break`...)",
+          "en": "A compile error: a `guard`'s `else` must exit the scope (`return`, `throw`, `break`...)"
+        }
+      },
+      {
+        "text": {
+          "vi": "In \"missing id\" rồi gọi `fetch` với `nil`",
+          "en": "It prints \"missing id\", then calls `fetch` with `nil`"
+        },
+        "misconception": {
+          "id": "swift-guard-falls-through",
+          "text": {
+            "vi": "Nghĩ `guard` giống `if` ngược. Compiler bắt buộc nhánh `else` phải thoát, nên code phía sau luôn có `id` đã unwrap.",
+            "en": "Thinking `guard` is just an inverted `if`. The compiler requires the `else` to exit, so code after it always has an unwrapped `id`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Crash lúc chạy khi `id` là `nil`",
+          "en": "It crashes at runtime when `id` is `nil`"
+        },
+        "misconception": {
+          "id": "swift-guard-runtime",
+          "text": {
+            "vi": "Nghĩ lỗi của `guard` chỉ lộ ra lúc chạy. Yêu cầu thoát scope được kiểm tra lúc compile.",
+            "en": "Believing the `guard` problem only shows at runtime. The exit requirement is checked at compile time."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chạy bình thường; `guard let id` không có `= id` là cú pháp không hợp lệ nên Swift bỏ qua",
+          "en": "It runs fine; `guard let id` without `= id` is ignored as invalid syntax"
+        },
+        "misconception": {
+          "id": "swift-shorthand-invalid",
+          "text": {
+            "vi": "Không biết cú pháp rút gọn. Từ Swift 5.7, `guard let id` là viết tắt hợp lệ của `guard let id = id`.",
+            "en": "Not knowing the shorthand. Since Swift 5.7, `guard let id` is valid shorthand for `guard let id = id`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`guard` đảm bảo điều kiện đúng cho phần còn lại của scope, nên compiler bắt nhánh `else` phải thoát. Ở đây thiếu `return`, nên code không compile. Đây là lý do `guard` hợp với early-exit: sau nó, `id` đã là `String`.",
+      "en": "`guard` guarantees its condition for the rest of the scope, so the compiler requires the `else` to exit. The `return` is missing here, so it does not compile. That is why `guard` suits early exits: after it, `id` is a plain `String`."
+    }
+  },
+  {
+    "id": "ios-swift-006",
+    "type": "spot-bug",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 105,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "prompt": {
+      "vi": "Sau khi ra mắt, Crashlytics báo `Fatal error: Unexpectedly found nil while unwrapping an Optional value` trên màn hình profile, chỉ với người dùng mới. Dòng nào gây crash, và vì sao?",
+      "en": "After launch, Crashlytics reports `Fatal error: Unexpectedly found nil while unwrapping an Optional value` on the profile screen, only for new users. Which line crashes, and why?"
+    },
+    "code": "struct Profile: Decodable {\n    let name: String\n    let avatarPath: String?\n}\n\nfunc avatarURL(for profile: Profile) -> URL {\n    let base = \"https://cdn.example.com/\"\n    return URL(string: base + profile.avatarPath!)!\n}",
+    "answerLine": 8,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "Người dùng mới chưa có avatar nên `avatarPath` là `nil`, và `!` unwrap nó gây crash",
+          "en": "New users have no avatar yet, so `avatarPath` is `nil`, and the `!` crashes on it"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Decodable` throw khi JSON thiếu key `avatarPath`, kể cả khi property là optional",
+          "en": "`Decodable` throws when the JSON lacks `avatarPath`, even for an optional property"
+        },
+        "misconception": {
+          "id": "swift-decodable-missing-optional",
+          "text": {
+            "vi": "Nghĩ Decodable bắt buộc key cho property optional. Code tự sinh dùng `decodeIfPresent` cho optional, nên key thiếu chỉ cho ra `nil`.",
+            "en": "Believing Decodable requires keys for optional properties. The synthesised code uses `decodeIfPresent` for optionals, so a missing key just gives `nil`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Nối chuỗi với `nil` tạo ra chữ \"nil\", nên `URL(string:)` trả về `nil`",
+          "en": "Concatenating `nil` produces the text \"nil\", so `URL(string:)` returns `nil`"
+        },
+        "misconception": {
+          "id": "swift-nil-concat",
+          "text": {
+            "vi": "Nghĩ Swift nối `nil` thành chuỗi như JavaScript. Swift không cho cộng `String` với `String?`; ở đây `!` đã crash trước khi kịp nối.",
+            "en": "Believing Swift stringifies `nil` like JavaScript. Swift does not let you add `String` and `String?`; here the `!` crashes before any concatenation."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`let base` là hằng nên không thể dùng trong biểu thức",
+          "en": "`let base` is a constant, so it cannot be used in an expression"
+        },
+        "misconception": {
+          "id": "swift-let-unusable",
+          "text": {
+            "vi": "Nhầm `let` với giá trị không đọc được. `let` chỉ cấm gán lại; đọc và dùng trong biểu thức là bình thường.",
+            "en": "Confusing `let` with unreadable. `let` only forbids reassignment; reading it in expressions is normal."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "`avatarPath` là optional vì backend không gửi nó cho người chưa có avatar. Force unwrap biến một trường hợp dữ liệu hợp lệ thành crash. Cách sửa: trả về `URL?` và dùng `guard let path = profile.avatarPath else { return nil }`, rồi để UI hiện avatar mặc định.",
+      "en": "`avatarPath` is optional because the backend omits it for users without an avatar. Force-unwrapping turns a valid data case into a crash. Fix: return `URL?` with `guard let path = profile.avatarPath else { return nil }`, and let the UI show a placeholder."
+    }
+  },
+  {
+    "id": "ios-swift-007",
+    "type": "spot-bug",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "prompt": {
+      "vi": "Memory Graph Debugger cho thấy mỗi lần mở rồi đóng màn hình profile lại còn sót một `ProfileViewModel`. `deinit` không bao giờ in ra. Dòng nào gây leak, và vì sao?",
+      "en": "The Memory Graph Debugger shows one more `ProfileViewModel` left behind every time the profile screen is opened and closed. `deinit` never prints. Which line causes the leak, and why?"
+    },
+    "code": "final class ProfileViewModel {\n    private let service: ProfileService\n    var onChange: (() -> Void)?\n    private(set) var name = \"\"\n\n    init(service: ProfileService) {\n        self.service = service\n        service.onUpdate = { profile in\n            self.name = profile.name\n            self.onChange?()\n        }\n    }\n\n    deinit { print(\"ProfileViewModel deinit\") }\n}",
+    "answerLine": 8,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "View model giữ `service`, `service` giữ closure, và closure bắt `self` mạnh: một vòng tham chiếu khép kín",
+          "en": "The view model holds `service`, `service` holds the closure, and the closure captures `self` strongly: a closed loop"
+        }
+      },
+      {
+        "text": {
+          "vi": "`self.onChange?()` giữ view model sống vì gọi qua optional chaining",
+          "en": "`self.onChange?()` keeps the view model alive because it calls through optional chaining"
+        },
+        "misconception": {
+          "id": "swift-chaining-retains",
+          "text": {
+            "vi": "Nghĩ optional chaining giữ object. `?.` chỉ là cách gọi an toàn; thứ giữ object là closure bắt `self` mạnh.",
+            "en": "Believing optional chaining retains. `?.` is only a safe call; what retains is the closure capturing `self` strongly."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`final class` không được ARC giải phóng cho tới khi app tắt",
+          "en": "A `final class` is not freed by ARC until the app quits"
+        },
+        "misconception": {
+          "id": "swift-final-not-freed",
+          "text": {
+            "vi": "Nhầm ý nghĩa của `final`. `final` chỉ cấm subclass; nó không liên quan gì tới vòng đời hay ARC.",
+            "en": "Misreading `final`. It only forbids subclassing; it has nothing to do with lifetime or ARC."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Leak nằm ở `private let service`; phải đổi thành `weak var service` để sửa",
+          "en": "The leak is `private let service`; it must become `weak var service`"
+        },
+        "misconception": {
+          "id": "swift-weak-wrong-side",
+          "text": {
+            "vi": "Phá cycle ở sai chỗ. Nếu không ai khác giữ `service`, khai báo `weak` làm nó bị giải phóng ngay. Chỗ đúng là capture list của closure: `{ [weak self] profile in ... }`.",
+            "en": "Breaking the cycle on the wrong side. If nothing else holds `service`, making it `weak` frees it at once. The right place is the closure's capture list: `{ [weak self] profile in ... }`."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Vòng tham chiếu là `ProfileViewModel → service → onUpdate closure → self`. Không mắt xích nào yếu, nên reference count không bao giờ về 0. Sửa bằng `service.onUpdate = { [weak self] profile in guard let self else { return } ... }`. Đây là kiểu leak hay gặp nhất khi một service sống lâu hơn màn hình giữ callback.",
+      "en": "The loop is `ProfileViewModel → service → onUpdate closure → self`. No link is weak, so the count never reaches zero. Fix with `service.onUpdate = { [weak self] profile in guard let self else { return } ... }`. It is the most common leak when a long-lived service holds a screen's callback."
+    }
+  },
+  {
+    "id": "ios-swift-008",
+    "type": "open",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 300,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "prompt": {
+      "vi": "Người phỏng vấn hỏi: \"Trong app iOS, khi nào bạn dùng `struct`, khi nào dùng `class`?\" Hãy trả lời như trong buổi phỏng vấn, kèm ví dụ cụ thể.",
+      "en": "The interviewer asks: \"In an iOS app, when do you use a `struct` and when a `class`?\" Answer as you would in the interview, with concrete examples."
+    },
+    "keyPoints": [
+      {
+        "vi": "Struct là value type (copy khi gán), class là reference type (chia sẻ, quản lý bằng ARC)",
+        "en": "Structs are value types (copied on assignment); classes are reference types (shared, managed by ARC)"
+      },
+      {
+        "vi": "Mặc định dùng struct cho model, DTO `Codable` và SwiftUI view, vì state dễ đoán và an toàn khi dùng đa luồng",
+        "en": "Default to structs for models, `Codable` DTOs and SwiftUI views, because state is predictable and safer across threads"
+      },
+      {
+        "vi": "Dùng class khi cần identity chung hoặc state được chia sẻ: view model, service, cache, hoặc khi cần kế thừa từ UIKit",
+        "en": "Use a class for shared identity or state: view models, services, caches, or when subclassing UIKit"
+      },
+      {
+        "vi": "Nhắc tới chi phí của class: retain cycle, cần `[weak self]`",
+        "en": "Mention the cost of classes: retain cycles and the need for `[weak self]`"
+      },
+      {
+        "vi": "Biết copy-on-write giúp copy collection lớn vẫn rẻ",
+        "en": "Know that copy-on-write keeps copying large collections cheap"
+      },
+      {
+        "vi": "So sánh với JavaScript, nơi mọi object đều là reference",
+        "en": "Compare with JavaScript, where every object is a reference"
+      }
+    ],
+    "modelAnswer": {
+      "vi": "Struct là value type: gán hay truyền đi là có bản sao, nên không ai sửa ngầm dữ liệu của mình. Mình mặc định dùng struct cho model, response `Codable` và mọi SwiftUI view. Class là reference type, được chia sẻ và quản lý bằng ARC. Mình dùng class khi thật sự cần một instance chung: view model `@Observable`, service mạng, cache, hoặc khi subclass `UIViewController`. Cái giá phải trả là phải để ý retain cycle, thường bằng `[weak self]` trong closure. Collection như `Array` dùng copy-on-write nên copy struct lớn vẫn rẻ. Từ góc nhìn React Native: trong JS mọi object là reference, nên mình phải tự giữ bất biến bằng spread; trong Swift, struct cho mình điều đó miễn phí.",
+      "en": "A struct is a value type: assigning or passing it makes a copy, so nobody mutates my data behind my back. I default to structs for models, `Codable` responses and every SwiftUI view. A class is a reference type, shared and managed by ARC. I use one when I truly need a single shared instance: an `@Observable` view model, a network service, a cache, or when subclassing `UIViewController`. The price is watching for retain cycles, usually with `[weak self]` in closures. Collections like `Array` use copy-on-write, so copying a large struct stays cheap. Coming from React Native: in JS every object is a reference, so I enforce immutability with spreads; in Swift, structs give me that for free."
+    },
+    "followUps": [
+      {
+        "vi": "Vì sao SwiftUI view là struct mà vẫn giữ được state?",
+        "en": "Why are SwiftUI views structs yet still keep state?"
+      },
+      {
+        "vi": "Actor khác class thế nào?",
+        "en": "How does an actor differ from a class?"
+      }
+    ]
+  },
+  {
+    "id": "ios-swift-009",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Đoạn `let numbers = [1, 2]` rồi `numbers.append(3)` cho kết quả gì?",
+      "en": "What happens with `let numbers = [1, 2]` followed by `numbers.append(3)`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Lỗi biên dịch: mảng khai báo bằng `let` không đổi được",
+          "en": "A compile error: an array declared with `let` cannot change"
+        }
+      },
+      {
+        "text": {
+          "vi": "Chạy được, `let` chỉ khoá biến chứ không khoá nội dung mảng",
+          "en": "It works; `let` only fixes the variable, not the array's contents"
+        },
+        "misconception": {
+          "id": "swift-let-shallow",
+          "text": {
+            "vi": "Nghĩ rằng `let` chỉ khoá tham chiếu như `final` trong Java. Array trong Swift là value type, nên `let` khoá toàn bộ giá trị, kể cả các phần tử.",
+            "en": "Believing `let` only fixes a reference, like Java's `final`. Swift arrays are value types, so `let` makes the whole value immutable, elements included."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Biên dịch được nhưng crash khi chạy",
+          "en": "It compiles but crashes at runtime"
+        },
+        "misconception": {
+          "id": "swift-let-runtime",
+          "text": {
+            "vi": "Nghĩ rằng vi phạm `let` bị phát hiện lúc chạy. Swift kiểm tra tính bất biến lúc biên dịch.",
+            "en": "Believing a `let` violation is caught at runtime. Swift checks immutability at compile time."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Array, String, Dictionary trong Swift là struct. Với value type, `let` nghĩa là cả giá trị không đổi, nên gọi hàm `mutating` như `append` là lỗi biên dịch. Muốn thêm phần tử thì khai báo `var`.",
+      "en": "Array, String and Dictionary are structs in Swift. For a value type, `let` means the whole value is constant, so calling a `mutating` method like `append` is a compile error. Declare it with `var` to add elements."
+    }
+  },
+  {
+    "id": "ios-swift-010",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Sau dòng `guard let name = user.name else { return }`, biến `name` dùng được ở đâu và có kiểu gì?",
+      "en": "After `guard let name = user.name else { return }`, where can `name` be used and what type is it?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Ở phần còn lại của hàm, kiểu `String` không optional",
+          "en": "In the rest of the function, as a non-optional `String`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Chỉ bên trong cặp ngoặc của `guard`",
+          "en": "Only inside the `guard` braces"
+        },
+        "misconception": {
+          "id": "swift-guard-scope",
+          "text": {
+            "vi": "Nhầm `guard let` với `if let`. Biến của `if let` chỉ sống trong khối `if`; biến của `guard let` sống ở phần code phía sau `guard`.",
+            "en": "Mixing up `guard let` with `if let`. An `if let` binding lives inside the `if` block; a `guard let` binding lives in the code after the `guard`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Ở phần còn lại của hàm, nhưng vẫn là `String?`",
+          "en": "In the rest of the function, but still a `String?`"
+        },
+        "misconception": {
+          "id": "swift-guard-still-optional",
+          "text": {
+            "vi": "Nghĩ rằng `guard let` chỉ kiểm tra mà không unwrap. Nó vừa kiểm tra vừa gắn giá trị đã unwrap vào tên mới.",
+            "en": "Believing `guard let` checks without unwrapping. It both checks and binds the unwrapped value to the new name."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`guard let` thoát sớm khi giá trị là `nil` (khối `else` bắt buộc phải `return`, `throw`...). Qua được `guard` thì `name` là `String` và dùng được tới hết phạm vi. Vì vậy `guard` hay dùng để kiểm tra đầu vào ở đầu hàm.",
+      "en": "`guard let` exits early when the value is `nil` (its `else` must `return`, `throw` and so on). Past the `guard`, `name` is a `String` for the rest of the scope, which is why `guard` is the usual way to check inputs at the top of a function."
+    }
+  },
+  {
+    "id": "ios-swift-011",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Dòng `let n = Int(\"abc\")!` làm gì khi chạy?",
+      "en": "What does `let n = Int(\"abc\")!` do at runtime?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Crash, vì `Int(\"abc\")` trả về `nil` và `!` ép unwrap `nil`",
+          "en": "It crashes, because `Int(\"abc\")` returns `nil` and `!` force-unwraps `nil`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Gán `n = 0`",
+          "en": "It sets `n = 0`"
+        },
+        "misconception": {
+          "id": "swift-force-unwrap-default",
+          "text": {
+            "vi": "Nghĩ rằng ép unwrap `nil` cho ra giá trị mặc định. Không có mặc định nào: chương trình dừng với lỗi. Muốn mặc định thì dùng `?? 0`.",
+            "en": "Believing force-unwrapping `nil` gives a default value. There is no default: the program traps. Use `?? 0` for a default."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không biên dịch được vì trình biên dịch biết `\"abc\"` không phải số",
+          "en": "It doesn't compile, because the compiler knows `\"abc\"` isn't a number"
+        },
+        "misconception": {
+          "id": "swift-compiler-knows-nil",
+          "text": {
+            "vi": "Nghĩ rằng trình biên dịch phát hiện được giá trị `nil` cụ thể. Nó chỉ biết kiểu là `Int?`; việc chuỗi có parse được hay không chỉ biết lúc chạy.",
+            "en": "Believing the compiler can spot a specific `nil`. It only knows the type is `Int?`; whether the string parses is only known at runtime."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`Int(String)` trả về `Int?` vì chuỗi có thể không phải số. `!` nói với Swift \"chắc chắn có giá trị\"; nếu sai thì app crash. Trong code thật nên dùng `if let`, `guard let` hoặc `??`.",
+      "en": "`Int(String)` returns `Int?` because the string may not be a number. `!` tells Swift \"there is definitely a value\"; if that's wrong, the app crashes. Real code should use `if let`, `guard let` or `??`."
+    }
+  },
+  {
+    "id": "ios-swift-012",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cần lưu các tag không trùng nhau và kiểm tra rất nhiều lần `tags.contains(x)`, thứ tự không quan trọng. Nên dùng kiểu nào?",
+      "en": "You need to store tags with no duplicates and call `tags.contains(x)` very often; order doesn't matter. Which type fits?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`Set<String>`",
+          "en": "`Set<String>`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`[String]`, vì `contains` trên mảng cũng nhanh như vậy",
+          "en": "`[String]`, because `contains` on an array is just as fast"
+        },
+        "misconception": {
+          "id": "swift-array-contains-fast",
+          "text": {
+            "vi": "Nghĩ rằng `contains` trên mảng nhanh như trên Set. Mảng phải duyệt từng phần tử (O(n)); Set dùng hash nên trung bình O(1).",
+            "en": "Believing `contains` on an array is as fast as on a Set. An array checks every element (O(n)); a Set uses hashing, O(1) on average."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`[String]`, vì Swift tự bỏ phần tử trùng khi `append`",
+          "en": "`[String]`, because Swift drops duplicates on `append`"
+        },
+        "misconception": {
+          "id": "swift-array-dedupes",
+          "text": {
+            "vi": "Nghĩ rằng mảng tự loại phần tử trùng. Mảng giữ mọi phần tử theo thứ tự thêm vào, kể cả trùng; chỉ Set đảm bảo duy nhất.",
+            "en": "Believing arrays drop duplicates. An array keeps every element in insertion order, duplicates included; only a Set guarantees uniqueness."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Set không có thứ tự, không chứa phần tử trùng và tra cứu theo hash, nên `contains` nhanh. Phần tử phải là `Hashable` (như `String`). Mảng hợp khi cần thứ tự hoặc cho phép trùng.",
+      "en": "A Set is unordered, holds no duplicates and looks elements up by hash, so `contains` is fast. Its elements must be `Hashable` (as `String` is). Use an array when you need order or duplicates."
+    }
+  },
+  {
+    "id": "ios-swift-013",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cho `struct User { var name: String }` và `var users = [User(name: \"An\")]`. Sau `var u = users[0]; u.name = \"Bình\"`, `users[0].name` là gì?",
+      "en": "Given `struct User { var name: String }` and `var users = [User(name: \"An\")]`, what is `users[0].name` after `var u = users[0]; u.name = \"Binh\"`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Vẫn là `\"An\"`, vì `u` là một bản sao",
+          "en": "Still `\"An\"`, because `u` is a copy"
+        }
+      },
+      {
+        "text": {
+          "vi": "Thành tên mới, vì `u` trỏ tới phần tử trong mảng",
+          "en": "The new name, because `u` points to the element in the array"
+        },
+        "misconception": {
+          "id": "swift-struct-element-reference",
+          "text": {
+            "vi": "Nghĩ rằng lấy phần tử struct từ mảng là lấy tham chiếu. Struct được sao chép khi gán; muốn sửa trong mảng thì viết `users[0].name = ...`.",
+            "en": "Believing reading a struct element from an array gives a reference. Structs are copied on assignment; to change the array, write `users[0].name = ...`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Lỗi biên dịch, vì phần tử của mảng không sửa được",
+          "en": "A compile error, because array elements can't be changed"
+        },
+        "misconception": {
+          "id": "swift-array-elements-frozen",
+          "text": {
+            "vi": "Nghĩ rằng phần tử mảng không sửa được. Mảng khai báo `var` sửa được trực tiếp, ví dụ `users[0].name = \"Bình\"`.",
+            "en": "Believing array elements can't change. An array declared with `var` can be changed in place, for example `users[0].name = \"Binh\"`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Struct là value type: `var u = users[0]` tạo một bản sao độc lập. Sửa `u` không ảnh hưởng mảng. Nếu `User` là class thì cả hai cùng trỏ tới một đối tượng và mảng sẽ thấy tên mới. Đây là câu hỏi nối tiếp hay gặp sau câu struct và class.",
+      "en": "Structs are value types: `var u = users[0]` makes an independent copy, so changing `u` leaves the array alone. If `User` were a class, both would point to one object and the array would see the new name. It's a common follow-up to the struct-versus-class question."
+    }
+  }
+]

@@ -1,0 +1,797 @@
+[
+  {
+    "id": "ios-swiftui-001",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "View con `MuteToggle` phải bật tắt cờ `isMuted` do view cha sở hữu, và view cha phải thấy thay đổi ngay. View con nên khai báo thế nào?",
+      "en": "A child view `MuteToggle` must flip an `isMuted` flag owned by its parent, and the parent must see the change at once. How should the child declare it?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`@Binding var isMuted: Bool`, cha truyền `$isMuted`",
+          "en": "`@Binding var isMuted: Bool`, with the parent passing `$isMuted`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`@State var isMuted: Bool`",
+          "en": "`@State var isMuted: Bool`"
+        },
+        "misconception": {
+          "id": "swiftui-state-in-child",
+          "text": {
+            "vi": "Nghĩ `@State` ở view con dùng chung với cha. `@State` tạo nguồn sự thật riêng của view con; cha truyền vào chỉ là giá trị khởi tạo, thay đổi sau đó không quay về cha.",
+            "en": "Believing `@State` in the child is shared with the parent. `@State` creates the child's own source of truth; what the parent passes is only an initial value, and later changes never reach the parent."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`let isMuted: Bool`",
+          "en": "`let isMuted: Bool`"
+        },
+        "misconception": {
+          "id": "swiftui-let-writable",
+          "text": {
+            "vi": "Nghĩ property thường có thể ghi ngược lên cha. `let` chỉ đọc; cần binding (hoặc callback) để thay đổi state của cha.",
+            "en": "Believing a plain property can write back to the parent. `let` is read-only; you need a binding (or a callback) to change parent state."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`@Environment(\\.isMuted) var isMuted`",
+          "en": "`@Environment(\\.isMuted) var isMuted`"
+        },
+        "misconception": {
+          "id": "swiftui-environment-writable",
+          "text": {
+            "vi": "Dùng Environment cho state cục bộ hai chiều. Environment hợp với giá trị truyền xuống nhiều tầng; giá trị đọc từ nó không ghi ngược lên được.",
+            "en": "Using the environment for local two-way state. The environment suits values passed down many levels; values read from it cannot be written back."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`@Binding` là tham chiếu hai chiều tới state mà người khác sở hữu, tương đương truyền `value` và `setValue` làm props trong React. Cha giữ `@State private var isMuted` và truyền `$isMuted` xuống.",
+      "en": "`@Binding` is a two-way reference to state someone else owns, like passing `value` and `setValue` as props in React. The parent keeps `@State private var isMuted` and passes `$isMuted` down."
+    }
+  },
+  {
+    "id": "ios-swiftui-002",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 75,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Trên iOS 16 (chưa có `@Observable`), một view tự tạo `SearchModel: ObservableObject` của riêng nó. Nên khai báo property đó thế nào?",
+      "en": "On iOS 16 (no `@Observable` yet), a view creates its own `SearchModel: ObservableObject`. How should it declare that property?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`@StateObject private var model = SearchModel()`",
+          "en": "`@StateObject private var model = SearchModel()`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`@ObservedObject var model = SearchModel()`",
+          "en": "`@ObservedObject var model = SearchModel()`"
+        },
+        "misconception": {
+          "id": "swiftui-observedobject-owns",
+          "text": {
+            "vi": "Nghĩ `@ObservedObject` sở hữu object. Nó chỉ quan sát; mỗi lần view cha dựng lại struct, `SearchModel()` được tạo mới và state bị reset.",
+            "en": "Believing `@ObservedObject` owns the object. It only observes; every time the parent rebuilds the struct, a new `SearchModel()` is created and state resets."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`@State private var model = SearchModel()`",
+          "en": "`@State private var model = SearchModel()`"
+        },
+        "misconception": {
+          "id": "swiftui-state-observableobject",
+          "text": {
+            "vi": "Nghĩ `@State` theo dõi được `ObservableObject`. Với class `ObservableObject`, `@State` chỉ giữ reference mà không lắng nghe `@Published`, nên view không cập nhật. (Với `@Observable` trên iOS 17 thì `@State` lại là cách đúng.)",
+            "en": "Believing `@State` observes an `ObservableObject`. With an `ObservableObject` class, `@State` only keeps the reference without listening to `@Published`, so the view never updates. (With `@Observable` on iOS 17, `@State` is the right choice.)"
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`let model = SearchModel()`",
+          "en": "`let model = SearchModel()`"
+        },
+        "misconception": {
+          "id": "swiftui-let-observes",
+          "text": {
+            "vi": "Nghĩ SwiftUI tự theo dõi mọi class. Không có property wrapper thì view không đăng ký nhận thay đổi, và object còn bị tạo lại mỗi lần struct dựng lại.",
+            "en": "Believing SwiftUI tracks any class. Without a property wrapper the view never subscribes to changes, and the object is recreated whenever the struct is rebuilt."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`@StateObject` tạo object một lần cho mỗi identity của view và giữ nó qua các lần dựng lại struct. `@ObservedObject` dành cho object được truyền vào từ bên ngoài. Từ iOS 17, cặp tương đương là `@Observable` cộng `@State`.",
+      "en": "`@StateObject` creates the object once per view identity and keeps it across struct rebuilds. `@ObservedObject` is for objects passed in from outside. From iOS 17, the equivalent pair is `@Observable` plus `@State`."
+    }
+  },
+  {
+    "id": "ios-swiftui-003",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Với `@Observable final class Cart { var items: [Item] = []; var promoCode = \"\" }`, view `CartBadge` chỉ đọc `cart.items.count` trong `body`. Khi `promoCode` thay đổi, chuyện gì xảy ra với `CartBadge`?",
+      "en": "With `@Observable final class Cart { var items: [Item] = []; var promoCode = \"\" }`, the `CartBadge` view reads only `cart.items.count` in its `body`. When `promoCode` changes, what happens to `CartBadge`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Không có gì: Observation chỉ cập nhật view đã đọc đúng property thay đổi",
+          "en": "Nothing: Observation only updates views that read the property that changed"
+        }
+      },
+      {
+        "text": {
+          "vi": "`body` chạy lại, vì mọi thay đổi của object đều báo cho mọi view dùng nó",
+          "en": "Its `body` runs again, because any change to the object notifies every view using it"
+        },
+        "misconception": {
+          "id": "swiftui-observable-whole-object",
+          "text": {
+            "vi": "Hiểu `@Observable` giống `ObservableObject`. `objectWillChange` báo cho mọi người quan sát khi bất kỳ `@Published` nào đổi; Observation theo dõi từng property mà `body` thực sự đọc.",
+            "en": "Treating `@Observable` like `ObservableObject`. `objectWillChange` notifies every observer when any `@Published` changes; Observation tracks the individual properties `body` actually reads."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không cập nhật gì cả, kể cả khi `items` đổi, vì thiếu `@Published`",
+          "en": "It never updates, even when `items` changes, because `@Published` is missing"
+        },
+        "misconception": {
+          "id": "swiftui-observable-needs-published",
+          "text": {
+            "vi": "Nghĩ `@Observable` vẫn cần `@Published`. Macro tự theo dõi mọi stored property; `@Published` chỉ dùng với `ObservableObject`.",
+            "en": "Believing `@Observable` still needs `@Published`. The macro tracks every stored property itself; `@Published` belongs to `ObservableObject`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`body` chạy lại trừ khi `Cart` conform `Equatable`",
+          "en": "Its `body` runs again unless `Cart` conforms to `Equatable`"
+        },
+        "misconception": {
+          "id": "swiftui-equatable-skips",
+          "text": {
+            "vi": "Nghĩ `Equatable` quyết định việc theo dõi. Observation dựa trên việc đọc property, không so sánh bằng `==`.",
+            "en": "Believing `Equatable` drives tracking. Observation is based on property reads, not on `==` comparisons."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Khi `body` chạy, Observation ghi lại các property được đọc. Chỉ thay đổi ở đúng những property đó mới làm view cập nhật. Đây là lợi thế lớn so với `ObservableObject`, nơi một `@Published` bất kỳ đổi là mọi view quan sát đều chạy lại `body`.",
+      "en": "While `body` runs, Observation records which properties are read. Only changes to those properties update the view. This is the big win over `ObservableObject`, where any `@Published` change re-runs `body` for every observing view."
+    }
+  },
+  {
+    "id": "ios-swiftui-004",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Khác biệt chính giữa `.task { await model.load() }` và `.onAppear { Task { await model.load() } }` là gì?",
+      "en": "What is the main difference between `.task { await model.load() }` and `.onAppear { Task { await model.load() } }`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`.task` gắn task với vòng đời của view và tự huỷ nó khi view biến mất; `Task` trong `onAppear` vẫn chạy tiếp",
+          "en": "`.task` ties the task to the view's lifetime and cancels it when the view disappears; the `Task` in `onAppear` keeps running"
+        }
+      },
+      {
+        "text": {
+          "vi": "Không khác gì, `.task` chỉ là cách viết ngắn hơn",
+          "en": "No difference; `.task` is just shorter syntax"
+        },
+        "misconception": {
+          "id": "swiftui-task-sugar",
+          "text": {
+            "vi": "Nghĩ `.task` chỉ là cú pháp rút gọn. Nó còn quản lý cancellation và có biến thể `.task(id:)` tự huỷ rồi chạy lại khi `id` đổi.",
+            "en": "Believing `.task` is mere sugar. It also manages cancellation, and `.task(id:)` cancels and restarts when the `id` changes."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`.task` chạy trên background thread nên không được cập nhật UI trong đó",
+          "en": "`.task` runs on a background thread, so it must not update UI"
+        },
+        "misconception": {
+          "id": "swiftui-task-background",
+          "text": {
+            "vi": "Nghĩ `.task` chạy ở background. Closure của nó kế thừa main actor từ view, nên cập nhật state trong đó là an toàn; chỉ phần `await` mới tạm nhường luồng.",
+            "en": "Believing `.task` runs in the background. Its closure inherits the view's main actor, so updating state there is safe; only the `await`ed work yields the thread."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`onAppear` chỉ chạy một lần trong đời view, còn `.task` chạy mỗi lần view xuất hiện",
+          "en": "`onAppear` runs once per view lifetime, while `.task` runs every time the view appears"
+        },
+        "misconception": {
+          "id": "swiftui-onappear-once",
+          "text": {
+            "vi": "Nghĩ `onAppear` chỉ chạy một lần. Nó có thể chạy nhiều lần, ví dụ khi quay lại từ màn hình khác trong `NavigationStack` hoặc chuyển tab.",
+            "en": "Believing `onAppear` runs once. It can run many times, for example when coming back from a pushed screen in a `NavigationStack` or switching tabs."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`.task` khởi động khi view xuất hiện và huỷ task khi view biến mất, giống cleanup function của `useEffect`. Một `Task {}` tự tạo là unstructured: không ai huỷ nó, nên request vẫn chạy và có thể ghi kết quả vào màn hình đã đóng. Dùng `.task(id: query)` để tự huỷ và chạy lại khi input đổi.",
+      "en": "`.task` starts when the view appears and cancels when it disappears, like a `useEffect` cleanup. A hand-made `Task {}` is unstructured: nobody cancels it, so the request keeps running and may write results into a screen that is gone. Use `.task(id: query)` to cancel and restart when the input changes."
+    }
+  },
+  {
+    "id": "ios-swiftui-005",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Danh sách todo dùng `ForEach(Array(todos.enumerated()), id: \\.offset) { ... }`, mỗi dòng có một `@State var isExpanded`. Sau khi xoá dòng đầu tiên, trạng thái mở rộng nhảy sang dòng khác. Nguyên nhân là gì?",
+      "en": "A todo list uses `ForEach(Array(todos.enumerated()), id: \\.offset) { ... }`, and each row has a `@State var isExpanded`. After deleting the first row, the expanded state jumps to another row. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Identity của mỗi dòng là vị trí, nên sau khi xoá, state của vị trí 0 gắn vào todo đang đứng ở vị trí 0",
+          "en": "Each row's identity is its position, so after the delete, position 0's state attaches to whichever todo now sits at position 0"
+        }
+      },
+      {
+        "text": {
+          "vi": "Thiếu `.animation`, nên SwiftUI không kịp cập nhật state",
+          "en": "`.animation` is missing, so SwiftUI does not update state in time"
+        },
+        "misconception": {
+          "id": "swiftui-animation-fixes-identity",
+          "text": {
+            "vi": "Nghĩ animation ảnh hưởng tới việc gắn state. State đi theo identity; animation chỉ quyết định cách chuyển cảnh.",
+            "en": "Believing animation affects which state goes where. State follows identity; animation only controls the transition."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`ForEach` copy mảng một lần nên không thấy thay đổi sau khi xoá",
+          "en": "`ForEach` copies the array once, so it never sees the delete"
+        },
+        "misconception": {
+          "id": "swiftui-foreach-snapshot",
+          "text": {
+            "vi": "Nghĩ `ForEach` giữ snapshot cũ. Nó đọc lại dữ liệu mỗi lần `body` chạy; vấn đề là cách nó nhận diện từng dòng.",
+            "en": "Believing `ForEach` keeps an old snapshot. It re-reads the data whenever `body` runs; the problem is how it identifies each row."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Phải đổi sang `List` vì `ForEach` không hỗ trợ xoá",
+          "en": "It must use `List`, because `ForEach` does not support deletion"
+        },
+        "misconception": {
+          "id": "swiftui-list-fixes-identity",
+          "text": {
+            "vi": "Đổi container thay vì sửa identity. `List` cũng dựa vào cùng `id`; với `id: \\.offset` lỗi vẫn y nguyên.",
+            "en": "Swapping the container instead of fixing identity. `List` relies on the same `id`; with `id: \\.offset` the bug stays."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "SwiftUI gắn `@State` theo identity. Dùng index làm id thì sau khi xoá, mọi dòng phía sau đổi id, và state đi theo vị trí chứ không theo dữ liệu. Giống dùng index làm `key` trong React. Sửa bằng `ForEach(todos) { ... }` với `Todo: Identifiable` có id ổn định.",
+      "en": "SwiftUI attaches `@State` by identity. With the index as id, every later row changes id after a delete, so state follows the position instead of the data. It is the same bug as using the index as a React `key`. Fix with `ForEach(todos) { ... }` and a stable id on `Todo: Identifiable`."
+    }
+  },
+  {
+    "id": "ios-swiftui-006",
+    "type": "spot-bug",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 120,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "prompt": {
+      "vi": "Màn hình giỏ hàng tải lại dữ liệu từ server rồi truyền `initial` mới vào `QuantityStepper`, nhưng stepper vẫn hiện số lượng cũ. Dòng nào gây lỗi, và vì sao?",
+      "en": "The cart screen reloads from the server and passes a new `initial` into `QuantityStepper`, but the stepper keeps showing the old quantity. Which line causes it, and why?"
+    },
+    "code": "struct QuantityStepper: View {\n    let initial: Int\n    @State private var count: Int\n\n    init(initial: Int) {\n        self.initial = initial\n        _count = State(initialValue: initial)\n    }\n\n    var body: some View {\n        Stepper(\"Qty: \\(count)\", value: $count)\n    }\n}",
+    "answerLine": 7,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "Giá trị khởi tạo của `@State` chỉ được dùng lần đầu view có identity đó; các lần `init` sau bị bỏ qua",
+          "en": "A `@State` initial value is used only the first time the view gets its identity; later `init` calls are ignored"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Stepper` tự cache giá trị riêng nên không đọc lại `count`",
+          "en": "`Stepper` caches its own value and does not re-read `count`"
+        },
+        "misconception": {
+          "id": "swiftui-control-caches",
+          "text": {
+            "vi": "Đổ lỗi cho control. `Stepper` hiển thị đúng thứ binding đưa cho nó; chính `count` không đổi.",
+            "en": "Blaming the control. `Stepper` shows exactly what its binding provides; it is `count` that never changes."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`body` không chạy lại khi một property `let` đổi",
+          "en": "`body` does not re-run when a `let` property changes"
+        },
+        "misconception": {
+          "id": "swiftui-let-no-update",
+          "text": {
+            "vi": "Nghĩ view bỏ qua property thường. Cha truyền `initial` mới thì `init` và `body` đều chạy lại; chỉ có storage của `@State` là được giữ nguyên.",
+            "en": "Believing views ignore plain properties. A new `initial` from the parent re-runs both `init` and `body`; only the `@State` storage is kept."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Phải đánh dấu `count` là `@Published` để nhận giá trị mới",
+          "en": "`count` must be `@Published` to receive new values"
+        },
+        "misconception": {
+          "id": "swiftui-published-in-view",
+          "text": {
+            "vi": "Dùng nhầm công cụ. `@Published` chỉ có nghĩa trong class `ObservableObject`, không dùng trong struct `View`.",
+            "en": "Using the wrong tool. `@Published` only means something inside an `ObservableObject` class, not inside a `View` struct."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "SwiftUI giữ storage của `@State` theo identity của view. Lần đầu nó lấy `initialValue`; các lần cha dựng lại struct, `init` vẫn chạy nhưng giá trị mới bị bỏ qua. Cách sửa: để cha sở hữu số lượng và truyền `@Binding var count: Int`, hoặc đổi identity bằng `.id(item.version)` khi thực sự muốn reset.",
+      "en": "SwiftUI keeps `@State` storage per view identity. It uses `initialValue` the first time; when the parent rebuilds the struct, `init` runs again but the new value is ignored. Fix: let the parent own the quantity and pass `@Binding var count: Int`, or change identity with `.id(item.version)` when you really want a reset."
+    }
+  },
+  {
+    "id": "ios-swiftui-007",
+    "type": "spot-bug",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "prompt": {
+      "vi": "Trong app iOS 16, mỗi khi badge số thông báo trên tab bar thay đổi, ô tìm kiếm và kết quả trên `SearchScreen` bị xoá trắng. Gõ chữ hay bấm nút trong chính màn hình thì không sao. Dòng nào gây lỗi, và vì sao?",
+      "en": "In an iOS 16 app, whenever the notification badge on the tab bar changes, the search field and results on `SearchScreen` are wiped. Typing or tapping inside the screen itself is fine. Which line causes it, and why?"
+    },
+    "code": "struct SearchScreen: View {\n    @ObservedObject var model = SearchModel()\n    @State private var showFilters = false\n\n    var body: some View {\n        VStack {\n            TextField(\"Search\", text: $model.query)\n            Button(\"Filters\") { showFilters.toggle() }\n            ResultsList(results: model.results)\n        }\n    }\n}",
+    "answerLine": 2,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "`@ObservedObject` không sở hữu object: khi view cha dựng lại `SearchScreen`, một `SearchModel` mới được tạo",
+          "en": "`@ObservedObject` does not own the object: when the parent rebuilds `SearchScreen`, a new `SearchModel` is created"
+        }
+      },
+      {
+        "text": {
+          "vi": "`@State showFilters` thay đổi làm `init` chạy lại và tạo model mới",
+          "en": "Changing `@State showFilters` re-runs `init` and creates a new model"
+        },
+        "misconception": {
+          "id": "swiftui-own-state-reinits",
+          "text": {
+            "vi": "Nghĩ state của chính view làm struct bị tạo lại. State nội bộ đổi chỉ làm `body` chạy lại; struct chỉ được tạo lại khi `body` của cha chạy. Vì vậy bấm nút trong màn hình không gây lỗi.",
+            "en": "Believing a view's own state recreates its struct. Internal state only re-runs `body`; the struct is rebuilt only when the parent's `body` runs. That is why tapping inside the screen is fine."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`TextField` reset binding mỗi lần gõ phím",
+          "en": "`TextField` resets its binding on every keystroke"
+        },
+        "misconception": {
+          "id": "swiftui-textfield-resets",
+          "text": {
+            "vi": "Đổ lỗi cho control. `TextField` ghi qua binding và giữ giá trị; dữ liệu mất vì chính object chứa nó bị thay.",
+            "en": "Blaming the control. `TextField` writes through its binding and keeps the value; the data is lost because the object holding it is replaced."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`SearchModel` phải là struct thì SwiftUI mới giữ được",
+          "en": "`SearchModel` must be a struct for SwiftUI to keep it"
+        },
+        "misconception": {
+          "id": "swiftui-model-must-be-struct",
+          "text": {
+            "vi": "Nghĩ chỉ struct mới được giữ. `ObservableObject` bắt buộc là class; vấn đề là ai sở hữu nó.",
+            "en": "Believing only structs are kept. `ObservableObject` must be a class; the problem is who owns it."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Badge đổi làm `body` của view cha chạy lại, tạo struct `SearchScreen` mới, và biểu thức `SearchModel()` chạy lại. `@ObservedObject` nhận ngay object mới, trống trơn. Sửa bằng `@StateObject private var model = SearchModel()` (hoặc `@State` với `@Observable` trên iOS 17), hoặc để cha tạo model và truyền vào.",
+      "en": "The badge change re-runs the parent's `body`, which builds a new `SearchScreen` struct and evaluates `SearchModel()` again. `@ObservedObject` picks up the fresh, empty object. Fix with `@StateObject private var model = SearchModel()` (or `@State` with `@Observable` on iOS 17), or let the parent create the model and pass it in."
+    }
+  },
+  {
+    "id": "ios-swiftui-008",
+    "type": "open",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 300,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "prompt": {
+      "vi": "Người phỏng vấn biết bạn làm React Native và hỏi: \"State trong SwiftUI chảy thế nào so với React?\" Hãy giải thích bằng ví dụ màn hình giỏ hàng: số lượng từng dòng, tổng tiền, và giỏ hàng dùng chung cho nhiều màn hình.",
+      "en": "The interviewer knows you do React Native and asks: \"How does state flow in SwiftUI compared with React?\" Explain with a cart screen example: per-row quantity, the total, and a cart shared by several screens."
+    },
+    "keyPoints": [
+      {
+        "vi": "View là struct nhẹ, được dựng lại liên tục; state sống ngoài struct, trong storage SwiftUI quản lý theo identity",
+        "en": "Views are lightweight structs rebuilt constantly; state lives outside the struct, in storage SwiftUI keeps per identity"
+      },
+      {
+        "vi": "`@State` cho state cục bộ (giống `useState`), `@Binding` để view con sửa state của cha",
+        "en": "`@State` for local state (like `useState`), `@Binding` for a child to edit parent state"
+      },
+      {
+        "vi": "Model dùng chung là class `@Observable` (hoặc `ObservableObject`), giữ bằng `@State`/`@StateObject` ở nơi sở hữu",
+        "en": "A shared model is an `@Observable` (or `ObservableObject`) class, held with `@State`/`@StateObject` by its owner"
+      },
+      {
+        "vi": "Truyền xuống nhiều tầng bằng `@Environment`, tương tự React Context",
+        "en": "Pass down many levels with `@Environment`, similar to React Context"
+      },
+      {
+        "vi": "Giá trị suy ra (tổng tiền) là computed property, không lưu thành state riêng",
+        "en": "Derived values (the total) are computed properties, not separate state"
+      },
+      {
+        "vi": "Observation chỉ cập nhật view đọc đúng property đổi, khác với React re-render cả cây con",
+        "en": "Observation updates only views that read the changed property, unlike React re-rendering a whole subtree"
+      }
+    ],
+    "modelAnswer": {
+      "vi": "Mô hình khá giống React: UI là hàm của state, dữ liệu chảy một chiều. Khác biệt là view SwiftUI là struct rẻ, dựng lại liên tục, còn state được SwiftUI giữ bên ngoài theo identity. Với giỏ hàng: mình tạo `@Observable final class Cart` chứa `items`, và `total` là computed property chứ không phải state riêng. Màn hình gốc giữ nó bằng `@State private var cart = Cart()` rồi đưa xuống bằng `.environment(cart)`, giống Context. Dòng sản phẩm nhận `@Binding var quantity: Int` để sửa trực tiếp số lượng của cha. State thuần UI như một sheet đang mở thì là `@State` cục bộ. Điểm hay so với React: Observation ghi lại property nào được đọc, nên đổi `promoCode` không làm badge số lượng chạy lại, mà không cần `memo`.",
+      "en": "The model is close to React: UI is a function of state and data flows one way. The difference is that SwiftUI views are cheap structs rebuilt all the time, while SwiftUI keeps state outside them by identity. For the cart: I make an `@Observable final class Cart` with `items`, and `total` is a computed property, not separate state. The root screen holds it with `@State private var cart = Cart()` and passes it down with `.environment(cart)`, like Context. A row takes `@Binding var quantity: Int` to edit the parent's quantity directly. Pure UI state, like an open sheet, is local `@State`. The nice part compared with React: Observation records which properties are read, so changing `promoCode` does not re-run the quantity badge, with no `memo` needed."
+    },
+    "followUps": [
+      {
+        "vi": "Khi nào bạn vẫn dùng `ObservableObject` thay vì `@Observable`?",
+        "en": "When would you still use `ObservableObject` instead of `@Observable`?"
+      },
+      {
+        "vi": "Identity của view được quyết định thế nào, và `.id()` dùng để làm gì?",
+        "en": "How is a view's identity decided, and what is `.id()` for?"
+      }
+    ]
+  },
+  {
+    "id": "ios-swiftui-009",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Một view có `@State private var count = 0` và `Button(\"+\") { count += 1 }`, cùng `Text(\"\\(count)\")`. Bấm nút thì sao?",
+      "en": "A view has `@State private var count = 0`, `Button(\"+\") { count += 1 }` and `Text(\"\\(count)\")`. What happens on tap?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`count` tăng, SwiftUI tính lại `body` và `Text` hiện số mới",
+          "en": "`count` goes up, SwiftUI recomputes `body`, and the `Text` shows the new number"
+        }
+      },
+      {
+        "text": {
+          "vi": "`count` tăng nhưng màn hình không đổi cho tới khi view được tạo lại",
+          "en": "`count` goes up but the screen doesn't change until the view is recreated"
+        },
+        "misconception": {
+          "id": "swiftui-state-no-refresh",
+          "text": {
+            "vi": "Nghĩ rằng thay đổi `@State` không làm UI cập nhật. Mỗi lần giá trị `@State` đổi, SwiftUI tự gọi lại `body` của view đó.",
+            "en": "Believing a `@State` change doesn't refresh the UI. Whenever a `@State` value changes, SwiftUI calls that view's `body` again."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Lỗi biên dịch, vì view là struct nên không sửa được thuộc tính",
+          "en": "A compile error, because a view is a struct and can't change its properties"
+        },
+        "misconception": {
+          "id": "swiftui-state-immutable",
+          "text": {
+            "vi": "Nghĩ rằng `@State` cũng bất biến như thuộc tính thường của struct. `@State` lưu giá trị ở bộ nhớ do SwiftUI quản lý, nên sửa được từ trong `body`.",
+            "en": "Believing `@State` is as immutable as a plain struct property. `@State` keeps its value in storage SwiftUI manages, so it can be changed from inside `body`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`@State` là nguồn dữ liệu riêng của view. SwiftUI giữ giá trị bên ngoài struct, và khi nó đổi thì vẽ lại view. Đánh dấu `private` vì state này chỉ view đó sở hữu.",
+      "en": "`@State` is a view's own source of truth. SwiftUI keeps the value outside the struct and redraws the view when it changes. It's marked `private` because only that view owns it."
+    }
+  },
+  {
+    "id": "ios-swiftui-010",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Muốn viết `List(items) { item in Text(item.title) }` mà không truyền `id:`, kiểu `Item` cần tuân theo protocol nào?",
+      "en": "For `List(items) { item in Text(item.title) }` to compile without an `id:` argument, what must `Item` conform to?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`Identifiable`",
+          "en": "`Identifiable`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Hashable`",
+          "en": "`Hashable`"
+        },
+        "misconception": {
+          "id": "swiftui-list-hashable",
+          "text": {
+            "vi": "Nhầm hai cách cấp danh tính. `Hashable` cần khi viết `id: \\.self`; không truyền `id:` thì phần tử phải là `Identifiable` (có thuộc tính `id`).",
+            "en": "Mixing up two ways to give identity. `Hashable` is needed for `id: \\.self`; without `id:`, elements must be `Identifiable` (have an `id` property)."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`Codable`",
+          "en": "`Codable`"
+        },
+        "misconception": {
+          "id": "swiftui-list-codable",
+          "text": {
+            "vi": "Nghĩ rằng List cần dữ liệu mã hoá được. `Codable` dùng để chuyển sang/từ JSON, không liên quan tới danh tính của dòng trong danh sách.",
+            "en": "Believing a List needs encodable data. `Codable` is for converting to and from JSON; it has nothing to do with row identity."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "SwiftUI cần biết dòng nào là dòng nào để thêm, xoá và animate đúng. `Identifiable` yêu cầu một thuộc tính `id` ổn định. Không có thì phải truyền `id:` (ví dụ `id: \\.self` khi phần tử `Hashable` và không trùng).",
+      "en": "SwiftUI needs to know which row is which to insert, delete and animate correctly. `Identifiable` requires a stable `id` property. Without it, pass `id:` (for example `id: \\.self` when elements are `Hashable` and unique)."
+    }
+  },
+  {
+    "id": "ios-swiftui-011",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "So sánh `Text(\"Hi\").padding().background(.blue)` với `Text(\"Hi\").background(.blue).padding()`. Khác nhau thế nào?",
+      "en": "Compare `Text(\"Hi\").padding().background(.blue)` with `Text(\"Hi\").background(.blue).padding()`. What's the difference?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Cách đầu tô xanh cả phần padding; cách sau chỉ tô sát chữ",
+          "en": "The first colors the padding too; the second colors only right behind the text"
+        }
+      },
+      {
+        "text": {
+          "vi": "Giống hệt nhau, thứ tự modifier không quan trọng",
+          "en": "They're identical; modifier order doesn't matter"
+        },
+        "misconception": {
+          "id": "swiftui-modifier-order",
+          "text": {
+            "vi": "Nghĩ rằng thứ tự modifier không ảnh hưởng. Mỗi modifier bọc view trước đó thành view mới, nên đổi thứ tự là đổi kết quả.",
+            "en": "Believing modifier order has no effect. Each modifier wraps the view before it in a new view, so changing the order changes the result."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Cách đầu chỉ tô sát chữ; cách sau tô cả padding",
+          "en": "The first colors only behind the text; the second colors the padding too"
+        },
+        "misconception": {
+          "id": "swiftui-modifier-reversed",
+          "text": {
+            "vi": "Đọc modifier từ ngoài vào trong. Modifier áp dụng từ trên xuống: `padding()` trước thì nền tô lên view đã có padding.",
+            "en": "Reading modifiers from the outside in. Modifiers apply top to bottom: with `padding()` first, the background is drawn on the already padded view."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Mỗi modifier trả về một view mới bọc view cũ. `padding().background()` làm view to ra rồi mới tô nền; `background().padding()` tô nền sát chữ rồi mới thêm khoảng trống trong suốt bên ngoài.",
+      "en": "Each modifier returns a new view wrapping the old one. `padding().background()` grows the view and then paints it; `background().padding()` paints tight to the text and then adds clear space outside."
+    }
+  },
+  {
+    "id": "ios-swiftui-012",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Một view có `var count = 0` (không có `@State`) và `Button(\"+\") { count += 1 }`. Chuyện gì xảy ra?",
+      "en": "A view has `var count = 0` (no `@State`) and `Button(\"+\") { count += 1 }`. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Lỗi biên dịch: không thể sửa thuộc tính vì `self` bất biến",
+          "en": "A compile error: the property can't change because `self` is immutable"
+        }
+      },
+      {
+        "text": {
+          "vi": "Biên dịch được, `count` tăng nhưng UI không cập nhật",
+          "en": "It compiles; `count` goes up but the UI doesn't update"
+        },
+        "misconception": {
+          "id": "swiftui-plain-var-mutates",
+          "text": {
+            "vi": "Nghĩ rằng thuộc tính thường của view sửa được, chỉ là không vẽ lại. Trong `body`, `self` của struct là bất biến, nên trình biên dịch từ chối luôn.",
+            "en": "Believing a plain view property can change, just without a redraw. Inside `body` the struct's `self` is immutable, so the compiler rejects it outright."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chạy bình thường như `@State`",
+          "en": "It works just like `@State`"
+        },
+        "misconception": {
+          "id": "swiftui-var-is-state",
+          "text": {
+            "vi": "Nghĩ rằng `var` trong view tự là state. Chỉ property wrapper như `@State` mới cho SwiftUI lưu và theo dõi giá trị.",
+            "en": "Believing a `var` in a view is state by itself. Only a property wrapper such as `@State` lets SwiftUI store and track the value."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "View là struct và `body` chạy trên một bản bất biến. Muốn có giá trị thay đổi được và làm UI vẽ lại thì dùng `@State` (hoặc `@Binding`, model `@Observable`).",
+      "en": "A view is a struct and `body` runs on an immutable copy. For a value that can change and redraw the UI, use `@State` (or `@Binding`, or an `@Observable` model)."
+    }
+  }
+]

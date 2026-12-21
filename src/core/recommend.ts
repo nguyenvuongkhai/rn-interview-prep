@@ -1,5 +1,5 @@
 import type { Item, LessonMeta, Topic } from './schema';
-import type { Attempt } from './types';
+import { DAY_MS, type Attempt } from './types';
 import { attemptsForTopic, masteryOf, type Mastery } from './mastery';
 import { PASS_SCORE } from './scheduler';
 import { leafTopics } from './topics';
@@ -22,6 +22,7 @@ export const RULES = {
   minExplain: 1,
   minCorrect: 3,
   minRepeat: 2,
+  windowDays: 30,
 } as const;
 
 const isCore = (i: Item) => i.kind === 'core';
@@ -68,7 +69,9 @@ export function diagnose(topics: Topic[], attempts: Attempt[], itemsById: Map<st
 
   const categoryFailures = new Map<string, number>();
   const misconceptions = new Map<string, number>();
+  const since = now - RULES.windowDays * DAY_MS;
   for (const a of attempts) {
+    if (a.at < since) continue;
     // each counts once per attempt
     countBy(new Set((a.testResults ?? []).filter((r) => !r.pass).map((r) => r.category)), categoryFailures);
     countBy(new Set(a.misconceptionIds), misconceptions);
@@ -123,7 +126,10 @@ function latestScoreByItem(attempts: Attempt[]): Map<string, number> {
 
 function planFor(topicId: string, items: Item[], lessons: LessonMeta[], latest: Map<string, number>): PlanStep[] {
   const steps: PlanStep[] = [];
-  const lesson = lessons.filter((l) => l.topic === topicId).sort((a, b) => a.id.localeCompare(b.id))[0];
+  // a lab is a hands-on follow-up, so a gap starts with the topic's ordinary lesson
+  const lesson = lessons
+    .filter((l) => l.topic === topicId)
+    .sort((a, b) => Number(a.kind === 'lab') - Number(b.kind === 'lab') || a.id.localeCompare(b.id))[0];
   if (lesson) steps.push({ kind: 'read', lessonId: lesson.id, minutes: lesson.readMinutes });
 
   // unattempted (-1) first, then lowest latest score

@@ -23,6 +23,7 @@ describe('router', () => {
     expect(parseRoute('#/map')).toEqual({ name: 'map' });
     expect(parseRoute('#/progress')).toEqual({ name: 'progress' });
     expect(parseRoute('#/settings')).toEqual({ name: 'settings' });
+    expect(parseRoute('#/guide')).toEqual({ name: 'guide' });
   });
 
   it('href round-trips through parseRoute', () => {
@@ -36,6 +37,7 @@ describe('router', () => {
       { name: 'map' },
       { name: 'progress' },
       { name: 'settings' },
+      { name: 'guide' },
     ];
     for (const r of routes) expect(parseRoute(href(r))).toEqual(r);
   });

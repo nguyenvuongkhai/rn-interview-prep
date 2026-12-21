@@ -9,7 +9,8 @@ export type Route =
   | { name: 'roadmap' }
   | { name: 'map' }
   | { name: 'progress' }
-  | { name: 'settings' };
+  | { name: 'settings' }
+  | { name: 'guide' };
 
 const TODAY: Route = { name: 'today' };
 
@@ -37,6 +38,7 @@ export function parseRoute(hash: string): Route {
     case 'map':
     case 'progress':
     case 'settings':
+    case 'guide':
       return { name };
     default:
       return TODAY;

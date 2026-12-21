@@ -19,6 +19,7 @@ const roadmapFiles = import.meta.glob(['/content/roadmap/*.json', '!/content/roa
   import: 'default',
 });
 const mapFiles = import.meta.glob('/content/map/map.json', { eager: true, import: 'default' });
+const guideFiles = import.meta.glob<string>('/content/guide/guide.*.md', { eager: true, query: '?raw', import: 'default' });
 
 /** Validated at import time: a broken content file fails `npm run check` and the build. */
 export const content = loadContent({
@@ -30,4 +31,5 @@ export const content = loadContent({
   roadmapAreas: roadmapAreas['/content/roadmap/areas.json'],
   roadmapFiles,
   map: mapFiles['/content/map/map.json'],
+  guideFiles,
 });

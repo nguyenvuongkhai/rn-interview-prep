@@ -36,6 +36,8 @@ export interface RawContent {
   roadmapFiles?: Record<string, unknown>;
   /** parsed content/map/map.json; absent when there is no map */
   map?: unknown;
+  /** path → raw markdown of content/guide/guide.<lang>.md; absent when there is no guide */
+  guideFiles?: Record<string, string>;
 }
 
 export interface Content {
@@ -45,6 +47,7 @@ export interface Content {
   challenges: Record<string, ChallengeFiles>;
   roadmap: { areas: RoadmapArea[]; items: RoadmapItem[] };
   map: KnowledgeMap;
+  guide: Localized;
 }
 
 export interface ChallengeFiles {
@@ -55,6 +58,7 @@ export interface ChallengeFiles {
 }
 
 export const EMPTY_MAP: KnowledgeMap = { layers: [], rows: [], levels: [], arch: [], trace: [], habits: [] };
+export const EMPTY_GUIDE: Localized = { vi: '', en: '' };
 
 export class ContentError extends Error {
   constructor(public readonly issues: string[]) {
@@ -158,9 +162,19 @@ export function loadContent(raw: RawContent): Content {
   const map: KnowledgeMap =
     raw.map === undefined ? EMPTY_MAP : (parse(mapFile, raw.map, '/content/map/map.json') ?? EMPTY_MAP);
 
+  let guide = EMPTY_GUIDE;
+  if (raw.guideFiles !== undefined) {
+    const files = Object.entries(raw.guideFiles);
+    const text = (lang: Lang) => files.find(([path]) => path.endsWith(`/guide.${lang}.md`))?.[1];
+    const vi = text('vi');
+    const en = text('en');
+    if (vi === undefined || en === undefined) issues.push(`guide: missing ${vi === undefined ? 'vi' : 'en'} version`);
+    else guide = { vi, en };
+  }
+
   issues.push(...checkIntegrity(topics, items, lessons));
   issues.push(...checkRoadmap(areas, roadmapItems, topics, lessons));
   issues.push(...checkMap(map));
   if (issues.length > 0) throw new ContentError(issues);
-  return { topics, items, lessons, challenges, roadmap: { areas, items: roadmapItems }, map };
+  return { topics, items, lessons, challenges, roadmap: { areas, items: roadmapItems }, map, guide };
 }

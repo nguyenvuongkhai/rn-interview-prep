@@ -49,3 +49,16 @@ export function parseMarkdown(source: string): Block[] {
   }
   return blocks;
 }
+
+const RELATED = /^(related|liên quan)$/i;
+
+/** Marks each block that sits under a "Related" / "Liên quan" heading, up to the next heading of the same or a higher level. */
+export function relatedFlags(blocks: Block[]): boolean[] {
+  let level: number | null = null;
+  return blocks.map((block) => {
+    if (block.kind !== 'heading') return level !== null;
+    if (RELATED.test(block.text)) level = block.level;
+    else if (level !== null && block.level <= level) level = null;
+    return false;
+  });
+}

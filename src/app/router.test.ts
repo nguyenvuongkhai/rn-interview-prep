@@ -17,6 +17,7 @@ describe('router', () => {
 
   it('parses the library, lesson, progress and settings routes', () => {
     expect(parseRoute('#/library')).toEqual({ name: 'library' });
+    expect(parseRoute('#/library/render%2Fmemo')).toEqual({ name: 'library', topicId: 'render/memo' });
     expect(parseRoute('#/lesson/render-memo-pitfalls')).toEqual({ name: 'lesson', lessonId: 'render-memo-pitfalls' });
     expect(parseRoute('#/lesson')).toEqual({ name: 'today' });
     expect(parseRoute('#/roadmap')).toEqual({ name: 'roadmap' });
@@ -32,6 +33,7 @@ describe('router', () => {
       { name: 'test', sessionId: 'x/y' },
       { name: 'result', sessionId: 'id-1' },
       { name: 'library' },
+      { name: 'library', topicId: 'state/async' },
       { name: 'lesson', lessonId: 'l-1' },
       { name: 'roadmap' },
       { name: 'map' },

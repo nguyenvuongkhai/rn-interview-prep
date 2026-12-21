@@ -119,7 +119,7 @@ export function App() {
         {route.name === 'today' ? <TodayScreen service={service} content={content} /> : null}
         {route.name === 'test' ? <TestScreen key={route.sessionId} service={service} content={content} sessionId={route.sessionId} /> : null}
         {route.name === 'result' ? <ResultScreen key={route.sessionId} service={service} content={content} sessionId={route.sessionId} /> : null}
-        {route.name === 'library' ? <LibraryScreen service={service} content={content} /> : null}
+        {route.name === 'library' ? <LibraryScreen service={service} content={content} topicId={route.topicId} /> : null}
         {route.name === 'roadmap' ? <RoadmapScreen service={service} content={content} checked={boot.roadmap} onChecked={(id) => toggleTicks('roadmap', id)} /> : null}
         {route.name === 'map' ? <MapScreen content={content} checked={boot.map} onChecked={(id) => toggleTicks('map', id)} /> : null}
         {route.name === 'lesson' ? <LessonScreen key={route.lessonId} service={service} content={content} lessonId={route.lessonId} learned={boot.learned} onToggleLearned={toggleLesson} /> : null}

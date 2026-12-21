@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseMarkdown } from './parseMarkdown';
+import { parseMarkdown, relatedFlags } from './parseMarkdown';
 
 describe('parseMarkdown', () => {
   it('reads headings and joins paragraph lines', () => {
@@ -30,5 +30,25 @@ describe('parseMarkdown', () => {
 
   it('runs an unclosed fence to the end', () => {
     expect(parseMarkdown('```\nx')).toEqual([{ kind: 'code', lang: '', text: 'x' }]);
+  });
+});
+
+describe('relatedFlags', () => {
+  it('marks the blocks under a Related heading', () => {
+    const blocks = parseMarkdown('## TL;DR\ntext\n\n## Related\n`a`, `b`\n\n- `c`');
+    expect(relatedFlags(blocks)).toEqual([false, false, false, true, true]);
+  });
+
+  it('accepts the Vietnamese heading in any case', () => {
+    expect(relatedFlags(parseMarkdown('## LIÊN QUAN\n`a`'))).toEqual([false, true]);
+  });
+
+  it('stops at the next heading of the same or a higher level', () => {
+    const blocks = parseMarkdown('## Related\n`a`\n### Sub\n`b`\n## Next\n`c`');
+    expect(relatedFlags(blocks)).toEqual([false, true, false, true, false, false]);
+  });
+
+  it('marks nothing without a Related heading', () => {
+    expect(relatedFlags(parseMarkdown('## Related work\n`a`'))).toEqual([false, false]);
   });
 });

@@ -1,10 +1,15 @@
+import type { ReactNode } from 'react';
 import { Rich } from './components';
-import { parseMarkdown } from './parseMarkdown';
+import { parseMarkdown, relatedFlags } from './parseMarkdown';
 
-export function Markdown({ source }: { source: string }) {
+/** `related` renders an inline-code span under a "Related" / "Liên quan" heading, or returns null to keep it as code. */
+export function Markdown({ source, related }: { source: string; related?: (span: string) => ReactNode | null }) {
+  const blocks = parseMarkdown(source);
+  const flags = related ? relatedFlags(blocks) : [];
   return (
     <div className="md">
-      {parseMarkdown(source).map((block, i) => {
+      {blocks.map((block, i) => {
+        const code = flags[i] ? related : undefined;
         switch (block.kind) {
           case 'heading':
             return block.level === 1 ? <h3 key={i}><Rich text={block.text} /></h3> : <h4 key={i}><Rich text={block.text} /></h4>;
@@ -14,12 +19,12 @@ export function Markdown({ source }: { source: string }) {
             return (
               <ul key={i}>
                 {block.items.map((item, j) => (
-                  <li key={j}><Rich text={item} /></li>
+                  <li key={j}><Rich text={item} code={code} /></li>
                 ))}
               </ul>
             );
           case 'paragraph':
-            return <p key={i}><Rich text={block.text} /></p>;
+            return <p key={i}><Rich text={block.text} code={code} /></p>;
         }
       })}
     </div>

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Fragment, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import type { Level } from '../core/mastery';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
@@ -11,9 +11,16 @@ export function Chip({ children, mono = false }: { children: ReactNode; mono?: b
   return <span className={mono ? 'chip num' : 'chip'}>{children}</span>;
 }
 
-/** Renders `backtick` spans in content copy as inline code. */
-export function Rich({ text }: { text: string }) {
-  return <>{text.split(/`([^`]+)`/).map((part, i) => (i % 2 === 1 ? <code key={i} className="code-inline">{part}</code> : part))}</>;
+/** Renders `backtick` spans in content copy as inline code; `code` may render a span differently, or return null to keep it as code. */
+export function Rich({ text, code }: { text: string; code?: (span: string) => ReactNode | null }) {
+  return (
+    <>
+      {text.split(/`([^`]+)`/).map((part, i) => {
+        if (i % 2 === 0) return part;
+        return <Fragment key={i}>{code?.(part) ?? <code className="code-inline">{part}</code>}</Fragment>;
+      })}
+    </>
+  );
 }
 
 const FILL: Record<Level, string> = { insufficient: 'fill-none', weak: 'fill-weak', learning: 'fill-learning', solid: 'fill-solid' };

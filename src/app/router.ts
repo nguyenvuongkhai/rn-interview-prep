@@ -4,7 +4,7 @@ export type Route =
   | { name: 'today' }
   | { name: 'test'; sessionId: string }
   | { name: 'result'; sessionId: string }
-  | { name: 'library' }
+  | { name: 'library'; topicId?: string }
   | { name: 'lesson'; lessonId: string }
   | { name: 'roadmap' }
   | { name: 'map' }
@@ -34,6 +34,7 @@ export function parseRoute(hash: string): Route {
     case 'lesson':
       return id ? { name, lessonId: id } : TODAY;
     case 'library':
+      return id ? { name, topicId: id } : { name };
     case 'roadmap':
     case 'map':
     case 'progress':
@@ -54,6 +55,8 @@ export function href(route: Route): string {
       return `#/${route.name}/${encodeURIComponent(route.sessionId)}`;
     case 'lesson':
       return `#/lesson/${encodeURIComponent(route.lessonId)}`;
+    case 'library':
+      return route.topicId ? `#/library/${encodeURIComponent(route.topicId)}` : '#/library';
     default:
       return `#/${route.name}`;
   }

@@ -10,7 +10,7 @@ import type { UiKey } from '../i18n/strings';
 import { Button, MasteryBar } from '../ui/components';
 import { formatScore } from '../ui/format';
 
-export function LibraryScreen({ service, content }: { service: SessionService; content: Content }) {
+export function LibraryScreen({ service, content, topicId }: { service: SessionService; content: Content; topicId?: string }) {
   const { t, pick } = useLang();
   const [mastery, setMastery] = useState<Map<string, Mastery>>(() => new Map());
   const [busy, setBusy] = useState(false);
@@ -31,6 +31,11 @@ export function LibraryScreen({ service, content }: { service: SessionService; c
       live = false;
     };
   }, [service]);
+
+  // a lesson's Related link lands on its topic's card
+  useEffect(() => {
+    if (topicId) document.getElementById(topicAnchor(topicId))?.scrollIntoView({ block: 'center' });
+  }, [topicId]);
 
   const labs = content.lessons.filter((l) => l.kind === 'lab');
   const topicTitle = (id: string) => {
@@ -81,7 +86,12 @@ export function LibraryScreen({ service, content }: { service: SessionService; c
               const lessons = content.lessons.filter((l) => l.topic === topic.id);
               const known = m !== undefined && m.value !== null && m.level !== 'insufficient';
               return (
-                <article key={topic.id} className="panel stack" style={{ gap: 'var(--space-2)' }}>
+                <article
+                  key={topic.id}
+                  id={topicAnchor(topic.id)}
+                  className={topic.id === topicId ? 'panel stack panel-target' : 'panel stack'}
+                  style={{ gap: 'var(--space-2)' }}
+                >
                   <div className="row between">
                     <span style={{ fontWeight: 600 }}>{pick(topic.title)}</span>
                     <span className="num muted">{known && m.value !== null ? formatScore(m.value) : t('notEnough')}</span>
@@ -110,3 +120,5 @@ export function LibraryScreen({ service, content }: { service: SessionService; c
     </main>
   );
 }
+
+const topicAnchor = (id: string) => `topic-${id}`;

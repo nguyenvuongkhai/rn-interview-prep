@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_GUIDE, EMPTY_MAP, type Content } from '../content/load';
-import { NOW, challenge, mcq, open, topic } from '../core/testFixtures';
+import { NOW, attempt, challenge, mcq, open, topic } from '../core/testFixtures';
 import { DAY_MS } from '../core/types';
 import { createMemoryRepo } from '../storage/repo';
 import { parseBackup } from './backup';
@@ -182,5 +182,54 @@ describe('session service', () => {
     expect(session.itemIds.every((id) => id.startsWith('i'))).toBe(true);
     await repo.setSetting('track', 'web');
     expect(await service.getTrack()).toBe('all');
+  });
+
+  describe('weak spots follow the track', () => {
+    const tracked: Content = {
+      ...content,
+      topics: [...content.topics, topic('ios'), topic('ios/swift', 'ios')],
+      items: [
+        ...Array.from({ length: 6 }, (_, i) => mcq(`r${i}`)),
+        ...Array.from({ length: 6 }, (_, i) => mcq(`i${i}`, { topics: ['ios/swift'] })),
+      ],
+    };
+
+    /** Three wrong answers each on render/memo (RN) and ios/swift, each picking a track's own misconception. */
+    async function weakEverywhere() {
+      const repo = createMemoryRepo();
+      for (let i = 0; i < 3; i += 1) {
+        await repo.addAttempt(attempt(`r${i}`, { score: 0, misconceptionIds: ['m-rn'] }));
+        await repo.addAttempt(attempt(`i${i}`, { score: 0, misconceptionIds: ['m-ios'] }));
+      }
+      return createSessionService(repo, tracked);
+    }
+
+    it('lists only the track’s gaps, with plans from the track', async () => {
+      const service = await weakEverywhere();
+      await service.setTrack('ios');
+      const { gaps } = await service.overview(15, NOW);
+      expect(gaps.map((g) => g.topicId)).toEqual(['ios/swift']);
+      const ids = gaps.flatMap((g) => g.plan.flatMap((s) => (s.kind === 'practice' ? s.itemIds : [])));
+      expect(ids.length).toBeGreaterThan(0);
+      expect(ids.every((id) => id.startsWith('i'))).toBe(true);
+    });
+
+    it('lists only the track’s misconceptions', async () => {
+      const service = await weakEverywhere();
+      await service.setTrack('ios');
+      expect((await service.overview(15, NOW)).misconceptions.map((m) => m.id)).toEqual(['m-ios']);
+      await service.setTrack('rn');
+      const rn = await service.overview(15, NOW);
+      expect(rn.misconceptions.map((m) => m.id)).toEqual(['m-rn']);
+      expect(rn.gaps.map((g) => g.topicId)).toEqual(['render/memo']);
+    });
+
+    it('keeps every gap and misconception on the all track', async () => {
+      const service = await weakEverywhere();
+      const overview = await service.overview(15, NOW);
+      expect(overview.track).toBe('all');
+      expect(overview.gaps.map((g) => g.topicId)).toEqual(expect.arrayContaining(['render/memo', 'ios/swift']));
+      expect(overview.misconceptions.map((m) => m.id).sort()).toEqual(['m-ios', 'm-rn']);
+    });
   });
 });

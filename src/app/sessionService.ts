@@ -5,12 +5,13 @@ import { diagnose, topGaps, type Gap } from '../core/recommend';
 import { nextReview } from '../core/scheduler';
 import type { Difficulty, Item } from '../core/schema';
 import { buildSession, byLevel, type Duration, type SessionPlan } from '../core/sessionBuilder';
+import { leafTopics } from '../core/topics';
 import type { Attempt, Confidence, Lang, Picked, ReviewState } from '../core/types';
 import type { Repo, SessionRecord, Snapshot } from '../storage/repo';
 import { toBackup, type Backup } from './backup';
 import { localDate } from './dates';
 import { DIFFICULTY_SETTING, readDifficulty, toLevel, type DifficultyPref } from './difficulty';
-import { TRACK_SETTING, filterByTrack, readTrack, type Track } from './track';
+import { TRACK_SETTING, filterByTrack, groupTrack, readTrack, type Track } from './track';
 
 export { localDate };
 
@@ -115,8 +116,12 @@ export function createSessionService(repo: Repo, content: Content) {
       const [{ daily, seed }, h, pref, t] = await Promise.all([today(now), history(now), difficulty(), track()]);
       const level = toLevel(pref);
       const items = filterByTrack(content.items, content.topics, t);
-      const gaps = topGaps({ topics: content.topics, mastery: h.mastery, items: content.items, lessons: content.lessons, attempts: h.attempts });
-      const misconceptions = diagnose(content.topics, h.attempts, byId, now).flatMap((d) =>
+      // weak spots follow the track too: only its leaf topics, and attempts on its items; 'all' keeps the whole bank
+      const inTrack = new Set(items.map((i) => i.id));
+      const topics = t === 'all' ? content.topics : leafTopics(content.topics).filter((x) => groupTrack(x.group) === t);
+      const attempts = t === 'all' ? h.attempts : h.attempts.filter((a) => inTrack.has(a.itemId));
+      const gaps = topGaps({ topics, mastery: h.mastery, items, lessons: content.lessons, attempts });
+      const misconceptions = diagnose(topics, attempts, byId, now).flatMap((d) =>
         d.code === 'misconception' ? [{ id: d.misconceptionId, occurrences: d.occurrences }] : [],
       );
       return { daily, plan: plan(duration, seed, now, h, level, items), gaps, misconceptions, level, track: t };

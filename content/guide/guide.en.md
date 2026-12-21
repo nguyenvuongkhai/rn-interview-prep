@@ -5,7 +5,7 @@ The app runs on one loop: take a test, see your gaps, fill them, and let the rev
 ## Your first day
 - Open the Roadmap, pick the track and level you are aiming for, and skim it to see the scope.
 - Open the Map to place terms in the right layer: JS, runtime, iOS, Android.
-- In Settings, choose a test track (All, React Native, iOS, Android) and a difficulty if you want them. Leave them on All and Auto if you are unsure.
+- In Settings, choose a test track (All, React Native, iOS, Android) and a difficulty if you want them. The track also narrows the weak spots and misconceptions shown on Today. Leave them on All and Auto if you are unsure.
 - Take your first Daily. With no data yet, the app spreads it across topics.
 
 ## Every day

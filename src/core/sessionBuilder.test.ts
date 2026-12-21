@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { masteryByTopic } from './mastery';
-import { buildSession, type BuildInput, type Duration } from './sessionBuilder';
+import { buildSession, byLevel, type BuildInput, type Duration, type SessionPlan } from './sessionBuilder';
 import { NOW, attempt, challenge, indexById, mcq, open, spotBug, topic } from './testFixtures';
 import type { Item } from './schema';
 import { DAY_MS } from './types';
@@ -90,5 +90,61 @@ describe('buildSession', () => {
     expect(ids).toContain('q0');
     const recentNotDue = ids.filter((id) => id !== 'q0' && bank.slice(0, 50).some((i) => i.id === id));
     expect(recentNotDue).toEqual([]);
+  });
+});
+
+describe('byLevel', () => {
+  it('orders by distance from the level and keeps the order among equals', () => {
+    const items = [mcq('a', { difficulty: 1 }), mcq('b', { difficulty: 3 }), mcq('c', { difficulty: 2 }), mcq('d', { difficulty: 3 })];
+    expect(byLevel(items, 3).map((i) => i.id)).toEqual(['b', 'd', 'c', 'a']);
+    expect(byLevel(items, undefined)).toBe(items);
+  });
+});
+
+describe('buildSession with a difficulty level', () => {
+  // in `bank`, q0, q3, q6… are level 1, q1, q4… level 2 and q2, q5… level 3
+  const quickDifficulties = (plan: SessionPlan) =>
+    plan.itemIds
+      .map((id) => byId.get(id)!)
+      .filter((i) => i.type === 'mcq' || i.type === 'spot-bug')
+      .map((i) => i.difficulty);
+
+  it('Mid keeps quick questions at level 1, with level 2 only as stretch or fill', () => {
+    const d = quickDifficulties(buildSession(input({ level: 1 })));
+    expect(d).not.toContain(3);
+    expect(d.filter((x) => x === 1).length).toBeGreaterThanOrEqual(d.length - 2);
+  });
+
+  it('Staff prefers level 3 and never picks level 1 while higher levels remain', () => {
+    const d = quickDifficulties(buildSession(input({ level: 3 })));
+    expect(d).not.toContain(1);
+    expect(d.filter((x) => x === 3).length).toBeGreaterThan(d.length / 2);
+  });
+
+  it('keeps due reviews whatever the level', () => {
+    expect(byId.get('q2')!.difficulty).toBe(3);
+    const reviews = [{ itemId: 'q2', box: 1, dueAt: NOW - DAY_MS }];
+    expect(buildSession(input({ level: 1, reviews })).itemIds).toContain('q2');
+  });
+
+  it('prefers the challenge closest to the level', () => {
+    const challenges = (level: 1 | 3) => buildSession(input({ level })).itemIds.filter((id) => typeOf(id) === 'challenge');
+    expect(challenges(1)).toEqual(['ch-small']);
+    expect(challenges(3)).toEqual(['ch-mid']);
+  });
+
+  it('fills the budget from the nearest level when the chosen level runs short', () => {
+    const hardOnly: Item[] = [
+      ...Array.from({ length: 30 }, (_, i) => mcq(`h${i}`, { difficulty: 3, estSeconds: 60 })),
+      challenge('ch-small', { difficulty: 1, estSeconds: 300 }),
+    ];
+    const plan = buildSession({
+      ...input({ duration: 15 }),
+      items: hardOnly,
+      mastery: masteryByTopic(topics, [], indexById(hardOnly), NOW),
+      level: 1,
+    });
+    expect(plan.estSeconds).toBeGreaterThanOrEqual(15 * 60 * 0.9);
+    expect(plan.estSeconds).toBeLessThanOrEqual(15 * 60 * 1.1);
   });
 });

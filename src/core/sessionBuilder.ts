@@ -43,6 +43,8 @@ export interface BuildInput {
   attempts: Attempt[];
   reviews: ReviewState[];
   mastery: Map<string, Mastery>;
+  /** target difficulty; undefined means Auto and keeps the default mix */
+  level?: Difficulty;
 }
 
 export interface SessionPlan {
@@ -53,8 +55,14 @@ export interface SessionPlan {
 
 const isQuick = (i: Item) => i.type === 'mcq' || i.type === 'spot-bug';
 
+/** Items ordered by distance from `level`, keeping the given order among equals; the same array when level is undefined. */
+export function byLevel<T extends Item>(items: T[], level: Difficulty | undefined): T[] {
+  if (level === undefined) return items;
+  return [...items].sort((a, b) => Math.abs(a.difficulty - level) - Math.abs(b.difficulty - level));
+}
+
 export function buildSession(input: BuildInput): SessionPlan {
-  const { duration, date, now, items, attempts, reviews, mastery } = input;
+  const { duration, date, now, items, attempts, reviews, mastery, level } = input;
   const rng = mulberry32(hashString(`${date}:${duration}`));
   const mix = MIX[duration];
   const budget = duration * 60;
@@ -71,6 +79,8 @@ export function buildSession(input: BuildInput): SessionPlan {
   // stable sort keeps the seeded shuffle order among equal values
   const weakestFirst = (pool: Item[]) =>
     shuffle(pool, rng).sort((a, b) => (topicValue(a) ?? 1) - (topicValue(b) ?? 1));
+  // with a level, weak and unexplored picks stay at the level or one below it
+  const inBand = (i: Item) => level === undefined || i.difficulty === level || i.difficulty === level - 1;
 
   const dueIds = new Set(dueItemIds(reviews, now));
   const due = dueItemIds(reviews, now)
@@ -80,11 +90,16 @@ export function buildSession(input: BuildInput): SessionPlan {
   const quickItems = items.filter(isQuick);
   const pools: Record<(typeof BUCKETS)[number][0], Item[]> = {
     due,
-    weak: weakestFirst(quickItems.filter(isWeak)),
-    unexplored: shuffle(quickItems.filter((i) => !seenTopics.has(i.topics[0])), rng),
-    stretch: shuffle(quickItems.filter((i) => i.difficulty === 3 && (topicValue(i) ?? 0) >= 0.5), rng),
+    weak: byLevel(weakestFirst(quickItems.filter((i) => isWeak(i) && inBand(i))), level),
+    unexplored: byLevel(shuffle(quickItems.filter((i) => !seenTopics.has(i.topics[0]) && inBand(i)), rng), level),
+    stretch: shuffle(
+      quickItems.filter((i) =>
+        level === undefined ? i.difficulty === 3 && (topicValue(i) ?? 0) >= 0.5 : i.difficulty === Math.min(level + 1, 3),
+      ),
+      rng,
+    ),
   };
-  const rest = shuffle(quickItems, rng);
+  const rest = byLevel(shuffle(quickItems, rng), level);
 
   const available = (i: Item) => !picked.has(i.id) && (dueIds.has(i.id) || !recent.has(i.id));
   const take = (pool: Item[], n: number): Item[] => {
@@ -113,7 +128,7 @@ export function buildSession(input: BuildInput): SessionPlan {
   quick.push(...take(rest, carry));
 
   // open and challenge: weak topic → unexplored topic → anything
-  const pickOne = (candidates: Item[]): Item | undefined => {
+  const pickFrom = (candidates: Item[]): Item | undefined => {
     const preference = [
       weakestFirst(candidates.filter(isWeak)),
       shuffle(candidates.filter((i) => !seenTopics.has(i.topics[0])), rng),
@@ -121,6 +136,17 @@ export function buildSession(input: BuildInput): SessionPlan {
     ];
     for (const pool of preference) {
       const [hit] = take(pool, 1);
+      if (hit) return hit;
+    }
+    return undefined;
+  };
+  // with a level, try the closest difficulty first
+  const pickOne = (candidates: Item[]): Item | undefined => {
+    if (level === undefined) return pickFrom(candidates);
+    for (const distance of [0, 1, 2]) {
+      const tier = candidates.filter((i) => Math.abs(i.difficulty - level) === distance);
+      if (tier.length === 0) continue;
+      const hit = pickFrom(tier);
       if (hit) return hit;
     }
     return undefined;

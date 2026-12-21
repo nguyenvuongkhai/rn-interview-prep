@@ -5,6 +5,7 @@ import { DIFFICULTY_SETTING, isDifficultyPref } from './difficulty';
 import { LESSONS_SETTING, isLearnedRecords } from './lessons';
 import { MAP_SETTING } from './map';
 import { ROADMAP_SETTING, isStringArray } from './roadmap';
+import { TRACK_SETTING, isTrack } from './track';
 
 export const BACKUP_APP = 'rn-interview-prep';
 export const BACKUP_VERSION = 1;
@@ -40,6 +41,7 @@ const KNOWN_SETTINGS: Record<string, (value: unknown) => boolean> = {
   [ROADMAP_SETTING]: isStringArray,
   [MAP_SETTING]: isStringArray,
   [DIFFICULTY_SETTING]: isDifficultyPref,
+  [TRACK_SETTING]: isTrack,
   [LESSONS_SETTING]: isLearnedRecords,
 };
 const setting = z

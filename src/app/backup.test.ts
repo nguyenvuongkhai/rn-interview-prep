@@ -59,6 +59,13 @@ describe('backup', () => {
     expect(() => parseBackup(JSON.stringify(bad))).toThrow('settings.0.value');
   });
 
+  it('keeps the track and rejects an unknown one', () => {
+    const withTrack: Snapshot = { ...snapshot, settings: [...snapshot.settings, { key: 'track', value: 'ios' }] };
+    expect(parseBackup(JSON.stringify(toBackup(withTrack, NOW)))).toEqual(withTrack);
+    const bad = toBackup({ ...snapshot, settings: [{ key: 'track', value: 'web' }] }, NOW);
+    expect(() => parseBackup(JSON.stringify(bad))).toThrow('settings.0.value');
+  });
+
   it('keeps learned lessons and rejects malformed records', () => {
     const value = [{ lessonId: 'ios-swift-core', date: '2026-12-21' }];
     const withLearned: Snapshot = { ...snapshot, settings: [...snapshot.settings, { key: 'lessons-learned', value }] };

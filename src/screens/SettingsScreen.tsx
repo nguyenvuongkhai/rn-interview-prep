@@ -3,6 +3,7 @@ import { backupFileName, parseBackup } from '../app/backup';
 import { DIFFICULTY_PREFS, type DifficultyPref } from '../app/difficulty';
 import { href } from '../app/router';
 import type { SessionService } from '../app/sessionService';
+import { TRACKS, type Track } from '../app/track';
 import type { Lang } from '../core/types';
 import { useLang } from '../i18n/LangProvider';
 import type { UiKey } from '../i18n/strings';
@@ -24,6 +25,8 @@ export function SettingsScreen({ service, persistent }: { service: SessionServic
   const [savedCurrent, setSavedCurrent] = useState(false);
   const [difficulty, setDifficulty] = useState<DifficultyPref>();
   const [difficultyFailed, setDifficultyFailed] = useState(false);
+  const [track, setTrack] = useState<Track>();
+  const [trackFailed, setTrackFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -39,6 +42,31 @@ export function SettingsScreen({ service, persistent }: { service: SessionServic
       live = false;
     };
   }, [service]);
+
+  useEffect(() => {
+    let live = true;
+    service.getTrack().then(
+      (v) => {
+        if (live) setTrack(v);
+      },
+      () => {
+        if (live) setTrack('all');
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [service]);
+
+  function chooseTrack(next: Track) {
+    const before = track;
+    setTrack(next);
+    setTrackFailed(false);
+    service.setTrack(next).catch(() => {
+      setTrack(before);
+      setTrackFailed(true);
+    });
+  }
 
   function chooseDifficulty(next: DifficultyPref) {
     const before = difficulty;
@@ -127,6 +155,27 @@ export function SettingsScreen({ service, persistent }: { service: SessionServic
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="stack">
+        <h2 className="title">{t('trackTitle')}</h2>
+        <p className="lead">{t('trackHelp')}</p>
+        <div role="radiogroup" aria-label={t('trackTitle')} className="row" style={{ gap: 'var(--space-2)' }}>
+          {TRACKS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              role="radio"
+              aria-checked={track === p}
+              className="pill"
+              disabled={track === undefined}
+              onClick={() => chooseTrack(p)}
+            >
+              {t(`track_${p}` as UiKey)}
+            </button>
+          ))}
+        </div>
+        {trackFailed ? <p role="alert" className="muted down">{t('saveFailed')}</p> : null}
       </section>
 
       <section className="stack">

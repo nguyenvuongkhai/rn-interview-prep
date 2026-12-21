@@ -4,12 +4,13 @@ import type { UiKey } from '../i18n/strings';
 import { Button } from './components';
 import { otherLang } from './format';
 
-const NAV: { name: 'today' | 'library' | 'roadmap' | 'map' | 'progress' | 'settings'; label: UiKey }[] = [
+const NAV: { name: 'today' | 'library' | 'roadmap' | 'map' | 'progress' | 'guide' | 'settings'; label: UiKey }[] = [
   { name: 'today', label: 'today' },
   { name: 'library', label: 'library' },
   { name: 'roadmap', label: 'roadmap' },
   { name: 'map', label: 'map' },
   { name: 'progress', label: 'progress' },
+  { name: 'guide', label: 'guide' },
   { name: 'settings', label: 'settings' },
 ];
 

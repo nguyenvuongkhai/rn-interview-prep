@@ -124,6 +124,7 @@ export const UI = {
   library: { vi: 'Thư viện', en: 'Library' },
   progress: { vi: 'Tiến độ', en: 'Progress' },
   settings: { vi: 'Cài đặt', en: 'Settings' },
+  guide: { vi: 'Hướng dẫn', en: 'Guide' },
   libraryTitle: { vi: 'Thư viện chủ đề', en: 'Topic library' },
   labsTitle: { vi: 'Lab: kiểm chứng bằng công cụ thật', en: 'Labs: prove it with real tools' },
   labsSub: {

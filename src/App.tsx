@@ -8,6 +8,7 @@ import { createSessionService, type SessionService } from './app/sessionService'
 import { content } from './content';
 import type { Lang } from './core/types';
 import { LangProvider } from './i18n/LangProvider';
+import { GuideScreen } from './screens/GuideScreen';
 import { LessonScreen } from './screens/LessonScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { MapScreen } from './screens/MapScreen';
@@ -123,6 +124,7 @@ export function App() {
         {route.name === 'map' ? <MapScreen content={content} checked={boot.map} onChecked={(id) => toggleTicks('map', id)} /> : null}
         {route.name === 'lesson' ? <LessonScreen key={route.lessonId} service={service} content={content} lessonId={route.lessonId} learned={boot.learned} onToggleLearned={toggleLesson} /> : null}
         {route.name === 'progress' ? <ProgressScreen service={service} content={content} learned={boot.learned} /> : null}
+        {route.name === 'guide' ? <GuideScreen content={content} /> : null}
         {route.name === 'settings' ? <SettingsScreen service={service} persistent={boot.persistent} /> : null}
       </LangProvider>
     </ThemeProvider>

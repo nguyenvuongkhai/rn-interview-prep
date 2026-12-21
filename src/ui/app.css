@@ -96,6 +96,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .pill[aria-checked="true"] { border: 2px solid var(--accent-ink); color: var(--accent-ink); font-weight: 600; }
 .card { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface-raised); }
 .panel { padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--line); }
+.panel-target { border-color: var(--accent-ink); }
 
 /* Mastery */
 .bar { height: 6px; border-radius: var(--radius-sm); background: var(--mastery-none); overflow: hidden; }
@@ -238,6 +239,15 @@ details + details { padding-top: var(--space-3); border-top: 1px solid var(--lin
   .brand { font-size: 18px; }
   .nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: var(--space-4); padding-bottom: 2px; }
   .nav::-webkit-scrollbar { display: none; }
+  /* fade whichever edge still has links past it; the mask works on alpha, so it fits both themes,
+     and the scroll padding keeps the current link clear of the fade when it is scrolled into view */
+  .nav { scroll-padding-inline: 32px; }
+  .nav.fade-start { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px); mask-image: linear-gradient(to right, transparent, #000 32px); }
+  .nav.fade-end { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .nav.fade-start.fade-end {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
   .nav a { white-space: nowrap; padding: 6px 0; }
   .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: var(--space-3); }
 }

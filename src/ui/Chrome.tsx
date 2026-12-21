@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { href, type Route } from '../app/router';
 import { useLang } from '../i18n/LangProvider';
 import type { UiKey } from '../i18n/strings';
@@ -23,10 +23,28 @@ export function TopBar({ route }: { route: Route }) {
   useEffect(() => {
     nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [section]);
+  // which ends of the nav still have links past them; the phone CSS fades those edges
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const update = () => {
+      const start = el.scrollLeft > 1;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setEdges((e) => (e.start === start && e.end === end ? e : { start, end }));
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [lang]);
   return (
     <header className="topbar">
       <a className="brand" href={href({ name: 'today' })}>Daily Practice</a>
-      <nav ref={nav} className="nav">
+      <nav ref={nav} className={`nav${edges.start ? ' fade-start' : ''}${edges.end ? ' fade-end' : ''}`}>
         {NAV.map((n) => (
           <a key={n.name} href={href({ name: n.name })} aria-current={section === n.name ? 'page' : undefined}>
             {t(n.label)}

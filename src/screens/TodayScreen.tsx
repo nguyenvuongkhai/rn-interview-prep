@@ -112,10 +112,12 @@ export function TodayScreen({ service, content }: { service: SessionService; con
               <span className="count">{opens}</span>
               <span className="muted">{t('countOpen')}</span>
             </div>
-            <div className="stack" style={{ gap: 2 }}>
-              <span className="count">{challenges}</span>
-              <span className="muted">{t('countChallenge')}</span>
-            </div>
+            {challenges > 0 ? (
+              <div className="stack" style={{ gap: 2 }}>
+                <span className="count">{challenges}</span>
+                <span className="muted">{t('countChallenge')}</span>
+              </div>
+            ) : null}
           </div>
         </div>
 

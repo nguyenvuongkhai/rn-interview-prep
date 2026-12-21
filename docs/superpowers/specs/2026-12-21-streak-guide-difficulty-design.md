@@ -102,3 +102,17 @@ Ngân hàng câu hiện có 85 câu quick độ khó 1, 182 câu độ khó 2 v�
 3. Hướng dẫn: route, loader, màn hình, nội dung song ngữ.
 
 Ba phần không phụ thuộc nhau, chỉ cùng sửa `strings.ts`, `backup.ts` và `App.tsx`.
+
+## Bổ sung: chọn track cho bài test
+
+Yêu cầu thêm sau khi duyệt spec: bài 30 phút đang trộn mọi nhóm, cần chọn riêng một track, kết hợp với độ khó đã có (ví dụ iOS + Mid).
+
+- **Setting** `track` = `'all' | 'rn' | 'ios' | 'android'`, mặc định `all` (giữ nguyên hành vi hiện tại). Giá trị lạ đọc thành `all`. Có validator trong `KNOWN_SETTINGS`.
+- **Track của một câu** = nhóm (`group`) của topic đầu tiên: `ios` → iOS, `android` → Android, mọi nhóm khác → React Native.
+- **Lọc ở service:** `overview` và `start` lọc `content.items` theo track trước khi gọi `buildSession`. Builder không đổi. Câu đến hạn ôn thuộc track khác sẽ chờ tới bài dùng track của nó (hoặc `all`).
+- **Không bù từ track khác:** nếu track ít câu, bài có thể ngắn hơn thời lượng đã chọn; iOS và Android chưa có challenge nên không có challenge. Today vẫn hiện thời gian ước tính thật như hiện nay.
+- **Không đổi:** luyện topic (đã theo topic), lỗ hổng và hiểu sai trên Today (vẫn tính toàn bộ), streak Daily.
+- **Settings:** mục "Phạm vi bài test" (Tất cả, React Native, iOS, Android) đặt trước mục độ khó, cùng kiểu radiogroup, có câu giải thích về bài ngắn hơn.
+- **Today:** dòng cấp độ thành "Phạm vi: iOS · Cấp độ: Mid", bấm vào mở Cài đặt.
+- **Không làm:** cấp độ Fresher (chưa có câu dưới Mid), chọn nhiều nhóm.
+- **Test:** `track.test.ts` (validate, đọc, lọc theo nhóm), service (lưu track, bài chỉ chứa câu của track), backup (giữ track hợp lệ, từ chối giá trị lạ).

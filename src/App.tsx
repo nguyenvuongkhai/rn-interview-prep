@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { localDate } from './app/dates';
+import { LESSONS_SETTING, readLearned, toggleLearned, type LearnedRecord } from './app/lessons';
 import { MAP_SETTING } from './app/map';
 import { ROADMAP_SETTING, readChecked, toggleChecked } from './app/roadmap';
 import { useRoute } from './app/router';
@@ -28,6 +30,7 @@ interface Booted {
   theme: ThemePref;
   roadmap: string[];
   map: string[];
+  learned: LearnedRecord[];
   service: SessionService;
 }
 
@@ -39,20 +42,26 @@ export function App() {
 
   useEffect(() => {
     let live = true;
-    const ready = (repo: Repo, persistent: boolean, lang: Lang, theme: ThemePref, roadmap: string[], map: string[]) => {
-      if (live) setBoot({ repo, persistent, lang, theme, roadmap, map, service: createSessionService(repo, content) });
+    const ready = (
+      repo: Repo, persistent: boolean, lang: Lang, theme: ThemePref, roadmap: string[], map: string[], learned: LearnedRecord[],
+    ) => {
+      if (live) setBoot({ repo, persistent, lang, theme, roadmap, map, learned, service: createSessionService(repo, content) });
     };
     void openRepo()
       .then(async ({ repo, persistent }) => {
-        const [lang, theme, roadmap, map] = await Promise.all([
+        const [lang, theme, roadmap, map, learned] = await Promise.all([
           repo.getSetting<unknown>('lang'),
           repo.getSetting<unknown>('theme'),
           repo.getSetting<unknown>(ROADMAP_SETTING),
           repo.getSetting<unknown>(MAP_SETTING),
+          repo.getSetting<unknown>(LESSONS_SETTING),
         ]);
-        ready(repo, persistent, lang === 'en' ? 'en' : 'vi', isThemePref(theme) ? theme : 'dark', readChecked(roadmap), readChecked(map));
+        ready(
+          repo, persistent, lang === 'en' ? 'en' : 'vi', isThemePref(theme) ? theme : 'dark',
+          readChecked(roadmap), readChecked(map), readLearned(learned),
+        );
       })
-      .catch(() => ready(createMemoryRepo(), false, 'vi', 'dark', [], []));
+      .catch(() => ready(createMemoryRepo(), false, 'vi', 'dark', [], [], []));
     return () => {
       live = false;
     };
@@ -81,6 +90,22 @@ export function App() {
     },
     [boot],
   );
+  /** Shows the change at once and rolls it back, rethrowing, when it cannot be stored. */
+  const toggleLesson = useCallback(
+    async (lessonId: string) => {
+      if (!boot) return;
+      const before = boot.learned;
+      const next = toggleLearned(before, lessonId, localDate(Date.now()));
+      setBoot({ ...boot, learned: next });
+      try {
+        await boot.repo.setSetting(LESSONS_SETTING, next);
+      } catch (e) {
+        setBoot((b) => (b ? { ...b, learned: before } : b));
+        throw e;
+      }
+    },
+    [boot],
+  );
 
   if (!boot) return null;
   const { service } = boot;
@@ -96,8 +121,8 @@ export function App() {
         {route.name === 'library' ? <LibraryScreen service={service} content={content} /> : null}
         {route.name === 'roadmap' ? <RoadmapScreen service={service} content={content} checked={boot.roadmap} onChecked={(id) => toggleTicks('roadmap', id)} /> : null}
         {route.name === 'map' ? <MapScreen content={content} checked={boot.map} onChecked={(id) => toggleTicks('map', id)} /> : null}
-        {route.name === 'lesson' ? <LessonScreen key={route.lessonId} service={service} content={content} lessonId={route.lessonId} /> : null}
-        {route.name === 'progress' ? <ProgressScreen service={service} content={content} /> : null}
+        {route.name === 'lesson' ? <LessonScreen key={route.lessonId} service={service} content={content} lessonId={route.lessonId} learned={boot.learned} onToggleLearned={toggleLesson} /> : null}
+        {route.name === 'progress' ? <ProgressScreen service={service} content={content} learned={boot.learned} /> : null}
         {route.name === 'settings' ? <SettingsScreen service={service} persistent={boot.persistent} /> : null}
       </LangProvider>
     </ThemeProvider>

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { localDate } from '../app/dates';
+import { isLearnedOn, learnedOn, type LearnedRecord } from '../app/lessons';
 import { href, navigate } from '../app/router';
 import type { SessionService } from '../app/sessionService';
 import { splitTitle } from '../content/labs';
@@ -9,7 +11,15 @@ import { NotFound } from '../ui/Chrome';
 import { Button, Rich } from '../ui/components';
 import { Markdown } from '../ui/Markdown';
 
-export function LessonScreen({ service, content, lessonId }: { service: SessionService; content: Content; lessonId: string }) {
+export function LessonScreen({
+  service, content, lessonId, learned, onToggleLearned,
+}: {
+  service: SessionService;
+  content: Content;
+  lessonId: string;
+  learned: LearnedRecord[];
+  onToggleLearned: (lessonId: string) => Promise<void>;
+}) {
   const { t, pick } = useLang();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -21,6 +31,18 @@ export function LessonScreen({ service, content, lessonId }: { service: SessionS
   const topic = content.topics.find((x) => x.id === topicId);
   const hasItems = content.items.some((i) => i.topics[0] === topicId);
   const { title, rest } = splitTitle(pick(lesson.body));
+
+  const today = localDate(Date.now());
+  const learnedToday = isLearnedOn(learned, lessonId, today);
+
+  const toggle = async () => {
+    setFailed(false);
+    try {
+      await onToggleLearned(lessonId);
+    } catch {
+      setFailed(true);
+    }
+  };
 
   const practise = async () => {
     setBusy(true);
@@ -42,11 +64,13 @@ export function LessonScreen({ service, content, lessonId }: { service: SessionS
         <h1 className="display"><Rich text={title ?? (topic ? pick(topic.title) : topicId)} /></h1>
       </div>
       <Markdown source={rest} />
-      {hasItems ? (
-        <div className="row">
-          <Button variant="primary" disabled={busy} onClick={() => void practise()}>{t('practiseTopic')}</Button>
-        </div>
-      ) : null}
+      <div className="row">
+        <Button variant={learnedToday ? 'secondary' : 'primary'} aria-pressed={learnedToday} onClick={() => void toggle()}>
+          {t(learnedToday ? 'learnedToday' : 'markLearned')}
+        </Button>
+        {hasItems ? <Button disabled={busy} onClick={() => void practise()}>{t('practiseTopic')}</Button> : null}
+      </div>
+      <p className="muted">{t('learnedTodayCount', { n: learnedOn(learned, today) })}</p>
       {failed ? <p role="alert" className="muted down">{t('saveFailed')}</p> : null}
     </main>
   );

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { Snapshot } from '../storage/repo';
 import { localDate } from './dates';
+import { DIFFICULTY_SETTING, isDifficultyPref } from './difficulty';
+import { LESSONS_SETTING, isLearnedRecords } from './lessons';
 import { MAP_SETTING } from './map';
 import { ROADMAP_SETTING, isStringArray } from './roadmap';
 
@@ -37,6 +39,8 @@ const KNOWN_SETTINGS: Record<string, (value: unknown) => boolean> = {
   theme: (v) => v === 'dark' || v === 'light' || v === 'system',
   [ROADMAP_SETTING]: isStringArray,
   [MAP_SETTING]: isStringArray,
+  [DIFFICULTY_SETTING]: isDifficultyPref,
+  [LESSONS_SETTING]: isLearnedRecords,
 };
 const setting = z
   .object({ key: z.string(), value: z.unknown() })

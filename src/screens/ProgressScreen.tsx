@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { localDate } from '../app/dates';
+import { learnedOn, learnedTotal, lessonStreak, type LearnedRecord } from '../app/lessons';
 import { streak, topicGroups, weeklyScores } from '../app/progress';
 import type { SessionService, Stats } from '../app/sessionService';
 import type { Content } from '../content/load';
@@ -10,7 +11,7 @@ import { formatScore } from '../ui/format';
 
 const CELL: Record<Level, string> = { insufficient: 'cell-none', weak: 'cell-weak', learning: 'cell-learning', solid: 'cell-solid' };
 
-export function ProgressScreen({ service, content }: { service: SessionService; content: Content }) {
+export function ProgressScreen({ service, content, learned }: { service: SessionService; content: Content; learned: LearnedRecord[] }) {
   const { t, pick } = useLang();
   const [stats, setStats] = useState<Stats | null>();
 
@@ -36,7 +37,8 @@ export function ProgressScreen({ service, content }: { service: SessionService; 
   const groups = topicGroups(content.topics, stats.mastery);
   const weeks = weeklyScores(stats.attempts, now);
   const last = weeks[weeks.length - 1];
-  const days = streak(stats.sessions, localDate(now));
+  const today = localDate(now);
+  const days = streak(stats.sessions, today);
 
   return (
     <main className="page stack" style={{ gap: 'var(--space-5)' }}>
@@ -45,6 +47,12 @@ export function ProgressScreen({ service, content }: { service: SessionService; 
         <div className="row" style={{ gap: 'var(--space-5)' }}>
           <Stat value={String(days)} label={t('streakLabel')} />
           <Stat value={String(stats.attempts.length)} label={t('answersLabel')} />
+          <Stat value={String(lessonStreak(learned, today))} label={t('lessonStreakLabel')} />
+          <Stat value={String(learnedOn(learned, today))} label={t('lessonsTodayLabel')} />
+          <Stat
+            value={`${learnedTotal(learned, content.lessons.map((l) => l.id))}/${content.lessons.length}`}
+            label={t('lessonsLearnedLabel')}
+          />
         </div>
       </div>
 

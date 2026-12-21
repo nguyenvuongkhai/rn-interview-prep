@@ -23,16 +23,20 @@ export function weeklyScores(attempts: Attempt[], now: number, weeks = 7): WeekS
   });
 }
 
-/** Days in a row with a finished Daily, ending today, or yesterday while today is still open. */
-export function streak(sessions: SessionRecord[], today: string): number {
-  const done = new Set(sessions.filter((s) => s.mode === 'daily' && s.finishedAt !== undefined).map((s) => s.date));
-  let day = done.has(today) ? today : previousDay(today);
+/** Days in a row found in `days`, ending today, or yesterday while today is still open. */
+export function daysInARow(days: ReadonlySet<string>, today: string): number {
+  let day = days.has(today) ? today : previousDay(today);
   let count = 0;
-  while (done.has(day)) {
+  while (days.has(day)) {
     count++;
     day = previousDay(day);
   }
   return count;
+}
+
+/** Days in a row with a finished Daily, ending today, or yesterday while today is still open. */
+export function streak(sessions: SessionRecord[], today: string): number {
+  return daysInARow(new Set(sessions.filter((s) => s.mode === 'daily' && s.finishedAt !== undefined).map((s) => s.date)), today);
 }
 
 export interface TopicGroup {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ContentError, EMPTY_MAP, loadContent, type RawContent } from './load';
+import { ContentError, EMPTY_GUIDE, EMPTY_MAP, loadContent, type RawContent } from './load';
 
 const L = (s: string) => ({ vi: s, en: s });
 const topics = [
@@ -206,5 +206,18 @@ describe('loadContent', () => {
 
   it('treats a missing map as empty', () => {
     expect(loadContent(raw()).map).toEqual(EMPTY_MAP);
+  });
+
+  it('loads the guide in both languages', () => {
+    const ok = loadContent(raw({ guideFiles: { '/content/guide/guide.vi.md': '# Vi', '/content/guide/guide.en.md': '# En' } }));
+    expect(ok.guide).toEqual({ vi: '# Vi', en: '# En' });
+  });
+
+  it('reports a guide missing one language', () => {
+    expect(issuesOf(raw({ guideFiles: { '/content/guide/guide.vi.md': '# Vi' } }))).toEqual(['guide: missing en version']);
+  });
+
+  it('treats a missing guide as empty', () => {
+    expect(loadContent(raw()).guide).toEqual(EMPTY_GUIDE);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_MAP, type Content } from '../content/load';
+import { EMPTY_GUIDE, EMPTY_MAP, type Content } from '../content/load';
 import { NOW, attempt, mcq, topic } from '../core/testFixtures';
 import { DAY_MS } from '../core/types';
 import { buildReport, misconceptionText } from './report';
@@ -11,6 +11,7 @@ const content: Content = {
   challenges: {},
   roadmap: { areas: [], items: [] },
   map: EMPTY_MAP,
+  guide: EMPTY_GUIDE,
 };
 
 describe('buildReport', () => {

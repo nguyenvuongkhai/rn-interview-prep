@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_MAP, type Content } from '../content/load';
+import { EMPTY_GUIDE, EMPTY_MAP, type Content } from '../content/load';
 import { NOW, challenge, mcq, open, topic } from '../core/testFixtures';
 import { DAY_MS } from '../core/types';
 import { createMemoryRepo } from '../storage/repo';
@@ -13,6 +13,7 @@ const content: Content = {
   challenges: {},
   roadmap: { areas: [], items: [] },
   map: EMPTY_MAP,
+  guide: EMPTY_GUIDE,
 };
 
 function setup() {
@@ -138,5 +139,24 @@ describe('session service', () => {
     const other = setup().service;
     await other.importBackup(parseBackup(JSON.stringify(backup)));
     expect((await other.stats(NOW)).sessions).toEqual(backup.sessions);
+  });
+
+  it('stores the difficulty and reads unknown values as auto', async () => {
+    const { repo, service } = setup();
+    expect(await service.getDifficulty()).toBe('auto');
+    await service.setDifficulty(3);
+    expect(await service.getDifficulty()).toBe(3);
+    await repo.setSetting('difficulty', 'impossible');
+    expect(await service.getDifficulty()).toBe('auto');
+  });
+
+  it('reports the level in the overview and puts it first in topic practice', async () => {
+    const mixed: Content = { ...content, items: Array.from({ length: 10 }, (_, i) => mcq(`m${i}`, { difficulty: i < 5 ? 1 : 3 })) };
+    const service = createSessionService(createMemoryRepo(), mixed);
+    expect((await service.overview(15, NOW)).level).toBeUndefined();
+    await service.setDifficulty(3);
+    expect((await service.overview(15, NOW)).level).toBe(3);
+    const s = await service.startTopicPractice('render/memo', NOW);
+    expect(s.itemIds.slice(0, 5)).toEqual(['m5', 'm6', 'm7', 'm8', 'm9']);
   });
 });

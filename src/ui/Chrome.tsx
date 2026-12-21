@@ -4,12 +4,13 @@ import type { UiKey } from '../i18n/strings';
 import { Button } from './components';
 import { otherLang } from './format';
 
-const NAV: { name: 'today' | 'library' | 'roadmap' | 'map' | 'progress' | 'settings'; label: UiKey }[] = [
+const NAV: { name: 'today' | 'library' | 'roadmap' | 'map' | 'progress' | 'guide' | 'settings'; label: UiKey }[] = [
   { name: 'today', label: 'today' },
   { name: 'library', label: 'library' },
   { name: 'roadmap', label: 'roadmap' },
   { name: 'map', label: 'map' },
   { name: 'progress', label: 'progress' },
+  { name: 'guide', label: 'guide' },
   { name: 'settings', label: 'settings' },
 ];
 
@@ -18,7 +19,7 @@ export function TopBar({ route }: { route: Route }) {
   const section = route.name === 'lesson' ? 'library' : route.name === 'result' ? 'today' : route.name;
   return (
     <header className="topbar">
-      <a className="brand" href={href({ name: 'today' })}>RN Interview Prep</a>
+      <a className="brand" href={href({ name: 'today' })}>Daily Practice</a>
       <nav className="nav">
         {NAV.map((n) => (
           <a key={n.name} href={href({ name: n.name })} aria-current={section === n.name ? 'page' : undefined}>

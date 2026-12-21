@@ -6,6 +6,7 @@ import type { Content } from '../content/load';
 import { levelOf } from '../core/mastery';
 import type { Duration } from '../core/sessionBuilder';
 import { useLang } from '../i18n/LangProvider';
+import type { UiKey } from '../i18n/strings';
 import { Button, MasteryBar, Rich } from '../ui/components';
 import { formatScore } from '../ui/format';
 
@@ -94,6 +95,11 @@ export function TodayScreen({ service, content }: { service: SessionService; con
             </button>
           ))}
         </div>
+        {overview ? (
+          <a className="muted" href={href({ name: 'settings' })}>
+            {t('todayLevel', { l: t(`difficulty_${overview.level ?? 'auto'}` as UiKey) })}
+          </a>
+        ) : null}
 
         <div className="panel stack">
           <span className="label">{t('includes', { d: shownDuration })}</span>

@@ -797,5 +797,349 @@
       "vi": "Compose dùng luồng dữ liệu một chiều: state đi xuống (`value`), sự kiện đi lên (`onValueChange`). Sửa đúng là `onValueChange = { name = it }`.",
       "en": "Compose uses one-way data flow: state goes down (`value`) and events come up (`onValueChange`). The fix is `onValueChange = { name = it }`."
     }
+  },
+  {
+    "id": "android-compose-013",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`@Composable fun DateLabel(date: LocalDate, pattern: String, locale: Locale)` có `val formatter = remember { DateTimeFormatter.ofPattern(pattern, locale) }`. Người dùng đổi ngôn ngữ trong app nhưng ngày vẫn hiện định dạng cũ. Sửa thế nào?",
+      "en": "`@Composable fun DateLabel(date: LocalDate, pattern: String, locale: Locale)` has `val formatter = remember { DateTimeFormatter.ofPattern(pattern, locale) }`. The user changes the in-app language, but dates keep the old format. What is the fix?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`remember(pattern, locale) { ... }`, để giá trị được tính lại khi input đổi",
+          "en": "`remember(pattern, locale) { ... }`, so the value is recomputed when its inputs change"
+        }
+      },
+      {
+        "text": {
+          "vi": "Đổi sang `rememberSaveable { ... }`",
+          "en": "Switch to `rememberSaveable { ... }`"
+        },
+        "misconception": {
+          "id": "compose-saveable-rekeys",
+          "text": {
+            "vi": "Nghĩ rằng `rememberSaveable` theo dõi input. Nó chỉ sống qua configuration change và process death; không có key thì nó vẫn bỏ qua input mới. Hơn nữa formatter không lưu vào `Bundle` được.",
+            "en": "Believing `rememberSaveable` tracks inputs. It only survives configuration changes and process death; without keys it still ignores new inputs. And a formatter cannot go into a `Bundle` anyway."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Bọc trong `derivedStateOf`",
+          "en": "Wrap it in `derivedStateOf`"
+        },
+        "misconception": {
+          "id": "compose-derived-for-inputs",
+          "text": {
+            "vi": "Nghĩ rằng `derivedStateOf` theo dõi tham số. Nó chỉ phản ứng với các `State` được đọc bên trong; tham số thường bị capture một lần trong `remember` không key.",
+            "en": "Believing `derivedStateOf` tracks parameters. It only reacts to `State` objects read inside it; plain parameters are captured once inside a keyless `remember`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Bỏ `remember`, vì Compose tự cache object giữa các lần recomposition",
+          "en": "Drop `remember`, because Compose caches objects between recompositions by itself"
+        },
+        "misconception": {
+          "id": "compose-auto-memo",
+          "text": {
+            "vi": "Nghĩ rằng Compose tự nhớ object. Không có `remember` thì mỗi lần recomposition tạo object mới; kết quả đúng nhưng tốn công, và Compose không cache gì giúp bạn.",
+            "en": "Believing Compose caches objects automatically. Without `remember`, every recomposition builds a new object; the result is correct but wasteful, and Compose caches nothing for you."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`remember { }` không key chỉ chạy lambda lần đầu composable vào composition và giữ kết quả đó mãi. Mọi giá trị dùng bên trong lambda mà có thể đổi phải nằm trong key: `remember(pattern, locale)`. Quy tắc này giống mảng dependency của `useMemo` trong React.",
+      "en": "A keyless `remember { }` runs its lambda the first time the composable enters composition and keeps that result forever. Every value used inside that can change must be a key: `remember(pattern, locale)`. It is the same rule as the dependency array of React's `useMemo`."
+    }
+  },
+  {
+    "id": "android-compose-014",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Dùng Kotlin 2.x với strong skipping (mặc định từ Kotlin 2.0.20). `data class CartUi(val items: List<Item>)`, và `@Composable fun CartList(cart: CartUi)`. View cha recompose và truyền vào một `CartUi` mới tạo, nội dung giống hệt. `CartList` có được skip không?",
+      "en": "Using Kotlin 2.x with strong skipping (the default since Kotlin 2.0.20): `data class CartUi(val items: List<Item>)` and `@Composable fun CartList(cart: CartUi)`. The parent recomposes and passes a freshly built `CartUi` with identical content. Is `CartList` skipped?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Không: `CartUi` unstable (vì `List` là interface có thể mutable), nên strong skipping so sánh bằng instance (`===`); instance mới thì `CartList` recompose",
+          "en": "No: `CartUi` is unstable (`List` is an interface that could be mutable), so strong skipping compares it by instance (`===`); a new instance means `CartList` recomposes"
+        }
+      },
+      {
+        "text": {
+          "vi": "Có: `equals` của data class trả về `true` nên Compose skip",
+          "en": "Yes: the data class's `equals` returns `true`, so Compose skips"
+        },
+        "misconception": {
+          "id": "compose-unstable-uses-equals",
+          "text": {
+            "vi": "Nghĩ rằng tham số nào cũng so bằng `equals`. Với strong skipping, tham số unstable so bằng instance (`===`); chỉ tham số stable mới dùng `equals`.",
+            "en": "Believing every parameter is compared with `equals`. With strong skipping, unstable parameters are compared by instance (`===`); only stable ones use `equals`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không: composable có tham số là data class thì không bao giờ được skip",
+          "en": "No: composables taking a data class can never be skipped"
+        },
+        "misconception": {
+          "id": "compose-data-class-never-skips",
+          "text": {
+            "vi": "Nghĩ rằng data class luôn chặn skip. Data class chỉ có property `val` kiểu stable (như `String`, `Int`) là stable và được so bằng `equals`.",
+            "en": "Believing data classes always block skipping. A data class with only `val` properties of stable types (like `String`, `Int`) is stable and compared with `equals`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Có: từ Kotlin 2.0 mọi tham số đều được coi là stable",
+          "en": "Yes: since Kotlin 2.0 every parameter is treated as stable"
+        },
+        "misconception": {
+          "id": "compose-k2-all-stable",
+          "text": {
+            "vi": "Nhầm strong skipping với \"mọi thứ đều stable\". Strong skipping cho phép skip composable có tham số unstable, nhưng chỉ khi đúng instance cũ được truyền vào; nó không làm kiểu trở nên stable.",
+            "en": "Confusing strong skipping with \"everything is stable\". Strong skipping lets composables with unstable parameters be skipped, but only when the very same instance is passed; it does not make types stable."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Compose compiler coi `List`, `Map`, `Set` là unstable vì implementation có thể là mutable. Strong skipping vẫn cho skip, nhưng chỉ khi instance giống hệt. Cách sửa: dùng `ImmutableList` của kotlinx.collections.immutable; đánh dấu `@Immutable` nếu bạn đảm bảo không sửa; khai báo kiểu stable trong stability configuration file; hoặc giữ instance ổn định ở tầng trên (ví dụ chỉ tạo `CartUi` mới khi dữ liệu thật sự đổi).",
+      "en": "The Compose compiler treats `List`, `Map` and `Set` as unstable because the implementation might be mutable. Strong skipping still allows skipping, but only for the identical instance. Fixes: use `ImmutableList` from kotlinx.collections.immutable; annotate with `@Immutable` if you guarantee no mutation; list the type in a stability configuration file; or keep the instance stable upstream (only build a new `CartUi` when the data really changes)."
+    }
+  },
+  {
+    "id": "android-compose-015",
+    "type": "spot-bug",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "prompt": {
+      "vi": "Trong 3 giây của màn splash, người dùng chấp nhận điều khoản và màn cha truyền vào một `onTimeout` mới (đi tới Home thay vì Terms). Hết 3 giây, app vẫn mở màn Terms. Dòng nào gây lỗi, và vì sao?",
+      "en": "During the 3-second splash, the user accepts the terms and the parent passes a new `onTimeout` (go to Home instead of Terms). After 3 seconds the app still opens Terms. Which line causes it, and why?"
+    },
+    "code": "@Composable\nfun SplashScreen(onTimeout: () -> Unit) {\n    LaunchedEffect(Unit) {\n        delay(3_000)\n        onTimeout()\n    }\n    Logo()\n}",
+    "answerLine": 5,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "Effect chạy một lần với key `Unit` và đã capture `onTimeout` đầu tiên; lambda mới không bao giờ tới được nó. Cần `val currentOnTimeout by rememberUpdatedState(onTimeout)` và gọi `currentOnTimeout()`",
+          "en": "The effect started once with key `Unit` and captured the first `onTimeout`; new lambdas never reach it. Use `val currentOnTimeout by rememberUpdatedState(onTimeout)` and call `currentOnTimeout()`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Phải đổi key thành `LaunchedEffect(onTimeout)` để effect nhận lambda mới",
+          "en": "The key should be `LaunchedEffect(onTimeout)` so the effect picks up the new lambda"
+        },
+        "misconception": {
+          "id": "compose-effect-key-restarts",
+          "text": {
+            "vi": "Nghĩ rằng thêm key là cách đúng. Key đổi thì effect bị huỷ và chạy lại, nên bộ đếm 3 giây bắt đầu lại mỗi khi cha truyền lambda mới; splash có thể kéo dài mãi.",
+            "en": "Believing adding the key is the right fix. A changed key cancels and restarts the effect, so the 3-second timer starts over whenever the parent passes a new lambda; the splash may never end."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`LaunchedEffect` bị huỷ mỗi lần recomposition, nên lambda cũ thuộc về một coroutine đã chết",
+          "en": "`LaunchedEffect` is cancelled on every recomposition, so the old lambda belongs to a dead coroutine"
+        },
+        "misconception": {
+          "id": "compose-effect-cancels-recomp",
+          "text": {
+            "vi": "Nghĩ rằng recomposition huỷ effect. `LaunchedEffect` sống qua recomposition; nó chỉ bị huỷ khi key đổi hoặc khi rời khỏi composition.",
+            "en": "Believing recomposition cancels effects. `LaunchedEffect` survives recomposition; it is cancelled only when its keys change or it leaves the composition."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Phải gọi `onTimeout()` trong `withContext(Dispatchers.Main)`",
+          "en": "`onTimeout()` must be called inside `withContext(Dispatchers.Main)`"
+        },
+        "misconception": {
+          "id": "compose-effect-not-main",
+          "text": {
+            "vi": "Nghĩ rằng `LaunchedEffect` chạy nền. Nó chạy trên dispatcher của composition, tức main thread, nên không cần chuyển thread.",
+            "en": "Believing `LaunchedEffect` runs in the background. It runs on the composition's dispatcher, the main thread, so no switch is needed."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Đây là đúng trường hợp `rememberUpdatedState` sinh ra: một effect chạy lâu không nên khởi động lại, nhưng phải luôn gọi phiên bản mới nhất của callback. `rememberUpdatedState` giữ một `State` được cập nhật mỗi lần recomposition, còn effect đọc giá trị hiện tại lúc cần.",
+      "en": "This is exactly what `rememberUpdatedState` exists for: a long-running effect that should not restart, yet must always call the latest callback. `rememberUpdatedState` keeps a `State` updated on every recomposition, and the effect reads the current value when it needs it."
+    }
+  },
+  {
+    "id": "android-compose-016",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "advanced",
+    "difficulty": 3,
+    "estSeconds": 105,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Bạn muốn gửi analytics mỗi khi item đầu tiên hiển thị của một `LazyColumn` đổi, mà không làm composable recompose theo cuộn. Cách nào đúng?",
+      "en": "You want to send analytics whenever the first visible item of a `LazyColumn` changes, without making the composable recompose as it scrolls. Which approach is right?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`LaunchedEffect(listState) { snapshotFlow { listState.firstVisibleItemIndex }.distinctUntilChanged().collect { track(it) } }`",
+          "en": "`LaunchedEffect(listState) { snapshotFlow { listState.firstVisibleItemIndex }.distinctUntilChanged().collect { track(it) } }`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`SideEffect { track(listState.firstVisibleItemIndex) }`",
+          "en": "`SideEffect { track(listState.firstVisibleItemIndex) }`"
+        },
+        "misconception": {
+          "id": "compose-sideeffect-reactive",
+          "text": {
+            "vi": "Nghĩ rằng `SideEffect` theo dõi state. Nó chạy sau mỗi lần recomposition thành công; đọc index trong đó làm composable recompose khi index đổi, và còn gửi trùng khi recompose vì lý do khác.",
+            "en": "Believing `SideEffect` tracks state. It runs after every successful recomposition; reading the index there makes the composable recompose when it changes, and it also fires on unrelated recompositions."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`DisposableEffect(Unit) { track(listState.firstVisibleItemIndex); onDispose { } }`",
+          "en": "`DisposableEffect(Unit) { track(listState.firstVisibleItemIndex); onDispose { } }`"
+        },
+        "misconception": {
+          "id": "compose-disposable-tracks",
+          "text": {
+            "vi": "Nghĩ rằng `DisposableEffect` chạy lại khi state bên trong đổi. Thân của nó chỉ chạy khi vào composition và khi key đổi; với key `Unit` thì chỉ gửi một lần.",
+            "en": "Believing `DisposableEffect` re-runs when state inside it changes. Its body runs on entering composition and when keys change; with key `Unit` it sends only once."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`val first by remember { derivedStateOf { listState.firstVisibleItemIndex } }`, rồi gọi `track(first)` ngay trong thân composable",
+          "en": "`val first by remember { derivedStateOf { listState.firstVisibleItemIndex } }`, then call `track(first)` directly in the composable body"
+        },
+        "misconception": {
+          "id": "compose-derived-side-effect",
+          "text": {
+            "vi": "Nghĩ rằng `derivedStateOf` biến việc gửi analytics thành an toàn. Nó chỉ giảm số lần recomposition; gọi `track` trong thân composable vẫn là side effect trong composition, có thể chạy nhiều lần hoặc bị bỏ.",
+            "en": "Believing `derivedStateOf` makes the analytics call safe. It only cuts recompositions; calling `track` in the body is still a side effect in composition, which may run several times or be discarded."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`snapshotFlow` biến việc đọc `State` thành `Flow`, chạy trong coroutine của effect, nên không có gì được đọc trong composition và composable không recompose theo cuộn. `distinctUntilChanged` bỏ giá trị trùng. Key `listState` giúp effect chạy lại nếu state của list bị thay. Quy tắc chung: side effect không bao giờ nằm trực tiếp trong thân composable.",
+      "en": "`snapshotFlow` turns `State` reads into a `Flow` collected inside the effect's coroutine, so nothing is read during composition and the composable does not recompose on scroll. `distinctUntilChanged` drops repeats. Keying on `listState` restarts the effect if the list state is replaced. General rule: side effects never go directly in the composable body."
+    }
+  },
+  {
+    "id": "android-compose-017",
+    "type": "open",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 300,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "prompt": {
+      "vi": "Người phỏng vấn hỏi: \"Kể các side-effect API của Compose bạn hay dùng, mỗi cái để làm gì, và key của chúng hoạt động ra sao?\" Trả lời kèm ví dụ thật.",
+      "en": "The interviewer asks: \"Walk me through the Compose side-effect APIs you use, what each is for, and how their keys work.\" Answer with real examples."
+    },
+    "keyPoints": [
+      {
+        "vi": "Side effect không được nằm trong thân composable, vì composable có thể chạy nhiều lần, theo thứ tự bất kỳ, hoặc bị bỏ",
+        "en": "Side effects must not live in the composable body, because composables can run many times, in any order, or be discarded"
+      },
+      {
+        "vi": "`LaunchedEffect(key)`: chạy suspend code gắn với composition, huỷ và chạy lại khi key đổi",
+        "en": "`LaunchedEffect(key)`: runs suspend code tied to the composition, cancelled and restarted when a key changes"
+      },
+      {
+        "vi": "`DisposableEffect(key)`: đăng ký và huỷ đăng ký listener (lifecycle observer, broadcast), bắt buộc có `onDispose`",
+        "en": "`DisposableEffect(key)`: register and unregister listeners (lifecycle observer, broadcast), with a mandatory `onDispose`"
+      },
+      {
+        "vi": "`rememberCoroutineScope`: chạy coroutine từ callback như `onClick`; `SideEffect`: đẩy state Compose ra object ngoài sau mỗi lần recompose",
+        "en": "`rememberCoroutineScope`: launch coroutines from callbacks like `onClick`; `SideEffect`: publish Compose state to non-Compose objects after each recomposition"
+      },
+      {
+        "vi": "`rememberUpdatedState` cho callback trong effect chạy lâu; `produceState` và `snapshotFlow` để chuyển giữa Flow và State",
+        "en": "`rememberUpdatedState` for callbacks inside long-running effects; `produceState` and `snapshotFlow` to convert between Flow and State"
+      },
+      {
+        "vi": "Key giống mảng dependency của `useEffect`: thiếu key thì dùng giá trị cũ, thừa key thì effect khởi động lại không cần thiết",
+        "en": "Keys work like `useEffect`'s dependency array: a missing key uses stale values, an extra key restarts the effect needlessly"
+      }
+    ],
+    "modelAnswer": {
+      "vi": "Composable có thể chạy nhiều lần, theo thứ tự bất kỳ, hoặc bị bỏ giữa chừng, nên mình không bao giờ đặt side effect trực tiếp trong thân composable. Mình dùng `LaunchedEffect(key)` cho việc suspend gắn với màn hình, như tải dữ liệu theo `userId`: key đổi thì coroutine cũ bị huỷ và chạy lại, rời màn hình thì bị huỷ. `DisposableEffect` để đăng ký rồi huỷ listener, ví dụ một `LifecycleEventObserver`, và `onDispose` là bắt buộc. Với sự kiện từ người dùng như `onClick` thì mình dùng `rememberCoroutineScope()`, vì callback không phải là composable. `SideEffect` để đẩy state ra object không thuộc Compose, như set user property cho analytics sau mỗi lần recompose. Nếu effect chạy lâu mà cần gọi callback mới nhất thì mình bọc callback bằng `rememberUpdatedState` thay vì thêm nó vào key. `produceState` và `snapshotFlow` dùng để chuyển qua lại giữa Flow và State. Key giống mảng dependency của `useEffect` trong React: thiếu key thì dùng giá trị cũ, thừa key thì effect khởi động lại vô ích.",
+      "en": "Composables can run many times, in any order, or be abandoned midway, so I never put a side effect directly in the body. I use `LaunchedEffect(key)` for suspend work tied to the screen, like loading data for a `userId`: when the key changes the old coroutine is cancelled and restarted, and leaving the screen cancels it. `DisposableEffect` is for registering and removing listeners, say a `LifecycleEventObserver`, and `onDispose` is mandatory. For user events like `onClick` I use `rememberCoroutineScope()`, since callbacks aren't composable. `SideEffect` publishes state to non-Compose objects, like setting an analytics user property after each recomposition. If a long-running effect must call the latest callback, I wrap it in `rememberUpdatedState` rather than adding it to the keys. `produceState` and `snapshotFlow` convert between Flow and State. Keys work like the dependency array of React's `useEffect`: a missing key gives stale values, an extra key restarts the effect for nothing."
+    },
+    "followUps": [
+      {
+        "vi": "Vì sao không nên gọi `viewModel.load()` trực tiếp trong thân composable?",
+        "en": "Why not call `viewModel.load()` directly in the composable body?"
+      },
+      {
+        "vi": "Khi nào nên để việc tải dữ liệu trong `init` của ViewModel thay vì `LaunchedEffect`?",
+        "en": "When should loading live in the ViewModel's `init` instead of a `LaunchedEffect`?"
+      }
+    ]
   }
 ]

@@ -846,5 +846,292 @@
       "vi": "Struct là value type: `var u = users[0]` tạo một bản sao độc lập. Sửa `u` không ảnh hưởng mảng. Nếu `User` là class thì cả hai cùng trỏ tới một đối tượng và mảng sẽ thấy tên mới. Đây là câu hỏi nối tiếp hay gặp sau câu struct và class.",
       "en": "Structs are value types: `var u = users[0]` makes an independent copy, so changing `u` leaves the array alone. If `User` were a class, both would point to one object and the array would see the new name. It's a common follow-up to the struct-versus-class question."
     }
+  },
+  {
+    "id": "ios-swift-014",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cho `var a = [1, 2, 3]; var b = a; b.append(4)`. Buffer của mảng thật sự bị copy vào lúc nào?",
+      "en": "Given `var a = [1, 2, 3]; var b = a; b.append(4)`, when is the array's buffer actually copied?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Ở `b.append(4)`: lần sửa đầu tiên thấy buffer đang được chia sẻ nên mới copy",
+          "en": "At `b.append(4)`: the first mutation sees that the buffer is shared and copies it"
+        }
+      },
+      {
+        "text": {
+          "vi": "Ở `var b = a`: gán một mảng luôn copy toàn bộ phần tử",
+          "en": "At `var b = a`: assigning an array always copies every element"
+        },
+        "misconception": {
+          "id": "swift-cow-copy-on-assign",
+          "text": {
+            "vi": "Nghĩ rằng gán là copy ngay. `Array` dùng copy-on-write: sau khi gán, hai biến dùng chung một buffer, và chỉ copy khi một bên sửa trong lúc buffer còn bị chia sẻ.",
+            "en": "Believing assignment copies immediately. `Array` is copy-on-write: after assignment both variables share one buffer, and a copy happens only when one side mutates while the buffer is still shared."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không bao giờ: `a` và `b` dùng chung buffer mãi, nên `a` cũng có thêm `4`",
+          "en": "Never: `a` and `b` keep sharing one buffer, so `a` also gets the `4`"
+        },
+        "misconception": {
+          "id": "swift-cow-shared-mutation",
+          "text": {
+            "vi": "Nghĩ rằng chia sẻ buffer làm lộ thay đổi sang biến kia. Copy-on-write chỉ là tối ưu bên trong; về mặt ý nghĩa `Array` vẫn là value type, nên `a` vẫn là `[1, 2, 3]`.",
+            "en": "Believing shared storage leaks changes to the other variable. Copy-on-write is only an internal optimisation; semantically `Array` is still a value type, so `a` stays `[1, 2, 3]`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chỉ khi mảng nhỏ: mảng ít phần tử được copy ngay khi gán, mảng lớn thì dùng chung",
+          "en": "Only for small arrays: short arrays are copied on assignment, large ones are shared"
+        },
+        "misconception": {
+          "id": "swift-cow-size-threshold",
+          "text": {
+            "vi": "Nghĩ rằng có ngưỡng kích thước. `Array` của Swift không có ngưỡng như vậy: mọi mảng không rỗng đều nằm trong buffer trên heap và theo cùng một luật copy-on-write.",
+            "en": "Believing there is a size threshold. Swift's `Array` has none: every non-empty array lives in a heap buffer and follows the same copy-on-write rule."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Khi gán, `b` chỉ tăng reference count của buffer. Lúc `append`, `Array` kiểm tra buffer có được tham chiếu duy nhất không (`isKnownUniquelyReferenced`); vì `a` vẫn giữ nó nên `b` copy sang buffer mới rồi mới thêm `4`. Nhờ vậy truyền mảng lớn qua hàm vẫn rẻ, miễn là không sửa. Struct tự viết có property là class sẽ không tự có copy-on-write; phải tự cài bằng cùng kỹ thuật này.",
+      "en": "Assignment only bumps the buffer's reference count. On `append`, `Array` checks whether the buffer is uniquely referenced (`isKnownUniquelyReferenced`); since `a` still holds it, `b` copies into a new buffer before adding `4`. That is why passing large arrays to functions stays cheap as long as nobody mutates. A custom struct holding a class does not get copy-on-write for free; you implement it with the same technique."
+    }
+  },
+  {
+    "id": "ios-swift-015",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cho `protocol Repository<Item> { associatedtype Item; func all() async throws -> [Item] }`. Bạn cần một property giữ được bất kỳ repository nào trả về `[User]`. Khai báo nào đúng?",
+      "en": "Given `protocol Repository<Item> { associatedtype Item; func all() async throws -> [Item] }`, you need a property that can hold any repository returning `[User]`. Which declaration is right?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`let repo: any Repository<User>`",
+          "en": "`let repo: any Repository<User>`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`let repo: any Repository`: kiểu phần tử được suy ra từ giá trị gán vào",
+          "en": "`let repo: any Repository`: the element type is inferred from the value you assign"
+        },
+        "misconception": {
+          "id": "swift-any-keeps-assoc",
+          "text": {
+            "vi": "Nghĩ rằng existential nhớ associated type cụ thể. `any Repository` xoá mất `Item`, nên `repo.all()` chỉ trả về `[Any]`; `any Repository<User>` mới giữ được `Item == User`.",
+            "en": "Believing an existential remembers the concrete associated type. `any Repository` erases `Item`, so `repo.all()` comes back as `[Any]`; only `any Repository<User>` keeps `Item == User`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`let repo: Repository<User>`",
+          "en": "`let repo: Repository<User>`"
+        },
+        "misconception": {
+          "id": "swift-pat-without-any",
+          "text": {
+            "vi": "Nghĩ rằng dạng có ràng buộc dùng được mà không cần `any`. Protocol có associated type dùng làm kiểu phải viết `any Repository<User>`; thiếu `any` là lỗi compile.",
+            "en": "Believing the constrained form works without `any`. A protocol with an associated type used as a type must be written `any Repository<User>`; leaving out `any` is a compile error."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`let repo: Repository where Item == User`",
+          "en": "`let repo: Repository where Item == User`"
+        },
+        "misconception": {
+          "id": "swift-where-on-property",
+          "text": {
+            "vi": "Nghĩ rằng gắn được mệnh đề `where` vào kiểu của property. `where` chỉ dùng cho generic parameter, extension và hàm; với property thì ràng buộc nằm trong `any P<T>` hoặc `some P<T>`.",
+            "en": "Believing a `where` clause can be attached to a property's type. `where` belongs to generic parameters, extensions and functions; for a property the constraint goes in `any P<T>` or `some P<T>`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Primary associated type (`protocol Repository<Item>`) cho phép viết constrained existential `any Repository<User>`. Kiểu này giữ được nhiều loại repository khác nhau, và `all()` trả về `[User]`. Nếu chỉ cần một kiểu cố định do người gọi chọn thì dùng generic `<R: Repository> where R.Item == User` hoặc `some Repository<User>`: nhanh hơn vì không qua existential box và dynamic dispatch.",
+      "en": "A primary associated type (`protocol Repository<Item>`) enables the constrained existential `any Repository<User>`. It can hold different repository types, and `all()` returns `[User]`. If one fixed type chosen by the caller is enough, use a generic `<R: Repository> where R.Item == User` or `some Repository<User>`: faster, because it skips the existential box and dynamic dispatch."
+    }
+  },
+  {
+    "id": "ios-swift-016",
+    "type": "spot-bug",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "prompt": {
+      "vi": "Memory Graph Debugger cho thấy mỗi lần mở rồi đóng màn hình đồng hồ bấm giờ lại còn sót một `StopwatchViewModel`, và log `deinit` không bao giờ in ra. Dòng nào gây lỗi, và vì sao?",
+      "en": "The Memory Graph Debugger shows one more `StopwatchViewModel` left behind each time the stopwatch screen is opened and closed, and the `deinit` log never prints. Which line causes it, and why?"
+    },
+    "code": "final class StopwatchViewModel {\n    private var timer: Timer?\n    private(set) var elapsed = 0\n\n    func start() {\n        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in\n            self.elapsed += 1\n        }\n    }\n\n    deinit {\n        timer?.invalidate()\n    }\n}",
+    "answerLine": 7,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "Block giữ `self` mạnh; run loop giữ timer lặp lại, nên `self` không bao giờ được giải phóng và `deinit` (nơi duy nhất gọi `invalidate`) không bao giờ chạy",
+          "en": "The block captures `self` strongly; the run loop keeps the repeating timer alive, so `self` is never freed and `deinit` (the only place that invalidates it) never runs"
+        }
+      },
+      {
+        "text": {
+          "vi": "Đổi `timer` thành `weak var` là đủ, vì property giữ timer là vòng tham chiếu duy nhất",
+          "en": "Making `timer` a `weak var` is enough, because the property holding the timer is the only cycle"
+        },
+        "misconception": {
+          "id": "swift-weak-timer-fixes",
+          "text": {
+            "vi": "Nghĩ rằng chỉ cần property là weak. Run loop giữ timer đã schedule, timer giữ block, block giữ `self`; dù property thế nào thì `self` vẫn sống.",
+            "en": "Believing a weak property fixes it. The run loop retains a scheduled timer, the timer retains its block, and the block retains `self`; `self` stays alive whatever the property is."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`private(set)` làm `elapsed` chỉ đọc, nên `+= 1` bị bỏ qua",
+          "en": "`private(set)` makes `elapsed` read-only, so `+= 1` is ignored"
+        },
+        "misconception": {
+          "id": "swift-private-set-readonly",
+          "text": {
+            "vi": "Nhầm `private(set)` với bất biến. Nó chỉ giấu setter khỏi code bên ngoài; bên trong class vẫn ghi bình thường.",
+            "en": "Confusing `private(set)` with immutability. It only hides the setter from outside code; the class itself can still write it."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Timer chạy trên background thread nên `elapsed += 1` bị race",
+          "en": "The timer fires on a background thread, so `elapsed += 1` races"
+        },
+        "misconception": {
+          "id": "swift-timer-background",
+          "text": {
+            "vi": "Nghĩ rằng `scheduledTimer` chạy trên background thread. Nó được gắn vào run loop hiện tại (ở đây là main) và fire trên chính thread đó.",
+            "en": "Believing `scheduledTimer` fires on a background thread. It is added to the current run loop (the main one here) and fires on that thread."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Chuỗi giữ là: run loop → timer → block → `self`. Vì `self` không chết nên `deinit` không chạy, và `invalidate()` đặt trong `deinit` cũng vô dụng. Sửa: dùng `[weak self] _ in self?.elapsed += 1`, và gọi `invalidate()` trong một hàm `stop()` khi màn hình đóng, không trông vào `deinit`.",
+      "en": "The retain chain is: run loop → timer → block → `self`. Since `self` never dies, `deinit` never runs, so the `invalidate()` inside it is useless. Fix: capture `[weak self] _ in self?.elapsed += 1`, and call `invalidate()` from a `stop()` method when the screen closes rather than relying on `deinit`."
+    }
+  },
+  {
+    "id": "ios-swift-017",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "advanced",
+    "difficulty": 3,
+    "estSeconds": 90,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Ở Swift 6 language mode, khai báo `final class Settings: Sendable { var theme = \"light\" }` cho kết quả gì?",
+      "en": "In Swift 6 language mode, what happens with `final class Settings: Sendable { var theme = \"light\" }`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Lỗi compile: class `Sendable` không được có stored property `var`",
+          "en": "Compile error: a `Sendable` class cannot have a mutable stored property"
+        }
+      },
+      {
+        "text": {
+          "vi": "Compile được: `Sendable` chỉ là marker, compiler không kiểm tra",
+          "en": "It compiles: `Sendable` is only a marker the compiler does not check"
+        },
+        "misconception": {
+          "id": "swift-sendable-unchecked-marker",
+          "text": {
+            "vi": "Nhầm `Sendable` với `@unchecked Sendable`. Với class, compiler kiểm tra class là `final` và mọi stored property đều là `let` có kiểu `Sendable`.",
+            "en": "Confusing `Sendable` with `@unchecked Sendable`. For a class, the compiler checks that it is `final` and every stored property is a `let` of a `Sendable` type."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Compile được, và compiler tự thêm lock quanh `theme`",
+          "en": "It compiles, and the compiler adds a lock around `theme`"
+        },
+        "misconception": {
+          "id": "swift-sendable-adds-lock",
+          "text": {
+            "vi": "Nghĩ rằng `Sendable` tự sinh cơ chế đồng bộ. Nó chỉ là lời hứa được compiler kiểm tra; không có lock nào được thêm vào.",
+            "en": "Believing `Sendable` generates synchronisation. It is only a promise the compiler checks; no lock is added."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chỉ lỗi lúc chạy, khi hai thread thật sự cùng chạm vào `theme`",
+          "en": "It fails only at runtime, when two threads actually touch `theme`"
+        },
+        "misconception": {
+          "id": "swift-sendable-runtime",
+          "text": {
+            "vi": "Nghĩ rằng `Sendable` được kiểm tra lúc chạy. Kiểm tra diễn ra lúc compile; race lúc chạy là việc của Thread Sanitizer.",
+            "en": "Believing `Sendable` is enforced at runtime. The check happens at compile time; races at runtime are what Thread Sanitizer looks for."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Một class chỉ được conform `Sendable` có kiểm tra khi nó `final` và state không đổi được. Các cách sửa: đổi thành `let`; dùng `actor`; đánh dấu `@MainActor` (class gắn global actor thì tự là `Sendable`); hoặc giữ state trong một `let` `Mutex` của module Synchronization (iOS 18+). `@unchecked Sendable` kèm lock tự viết chỉ là phương án cuối, vì compiler không còn kiểm tra giúp nữa.",
+      "en": "A class can conform to `Sendable` with checking only if it is `final` and its state cannot change. Fixes: make it a `let`; use an `actor`; mark it `@MainActor` (a global-actor class is implicitly `Sendable`); or keep the state in a `let` `Mutex` from the Synchronization module (iOS 18+). `@unchecked Sendable` with a hand-written lock is the last resort, because the compiler stops checking for you."
+    }
   }
 ]

@@ -47,3 +47,45 @@ Báo cáo ứng viên và câu hỏi theo cấp độ (tìm cho phần công ty 
 - We Work Worldwide, Swift / iOS Interview Questions by Level: https://weworkworldwide.com/swift-developer-interview-questions/
 - MeetAssist, iOS and Swift questions from real interviews: https://meetassist.io/interview-questions/ios-swift
 - Adaface, iOS interview questions: https://www.adaface.com/blog/ios-interview-questions/
+
+## Đợt 2 (2026-12-21): câu level 2–3 cho Senior và Staff
+
+Mục đích: track iOS và Android mới có 12 câu level 2 và 3 câu level 3, nên bài Staff chủ yếu lấy câu level 2, và bài thứ hai trong ngày bị thiếu câu.
+
+### Cách làm
+- Tìm 4 nhóm từ khoá: câu phỏng vấn senior iOS (Swift 6, `Sendable`, actor isolation, copy-on-write), SwiftUI (identity, `@Observable` và `ObservableObject`), senior Android (Compose stability, `SupervisorJob`, `stateIn`, `SavedStateHandle`), Kotlin nâng cao (reified, variance, delegation, `shareIn`).
+- Nguồn chủ yếu là bộ câu tổng hợp, blog và báo cáo ứng viên; dùng làm tín hiệu chủ đề. Đáp án được viết lại theo tài liệu chính thức (WWDC, tài liệu Android và kotlinx.coroutines), không chép từ nguồn.
+
+### Kết luận
+- **iOS, Swift 6 là nền bắt buộc ở vòng senior:** `Sendable` (khi nào `@unchecked Sendable` là dấu hiệu xấu), ranh giới `@MainActor`, region-based isolation, và cách migrate code cũ từng phần. Câu hỏi nối tiếp hay gặp: vì sao không gắn `@MainActor` cho mọi thứ.
+- **iOS, các chủ đề kinh điển vẫn được hỏi:** copy-on-write, retain cycle trong closure, actor reentrancy, protocol có associated type.
+- **SwiftUI:** view identity được nhắc là nguồn bug production phổ biến nhất; câu về `@Observable` xoáy vào chỗ migrate không hoàn toàn máy móc (`@State` khác `@StateObject` ở cách khởi tạo).
+- **Android, Compose:** stability và strong skipping (thay đổi từ Kotlin 2.0.20), `remember` với key, side-effect API, `rememberSaveable` khác `SavedStateHandle`.
+- **Android, coroutines và Flow:** `stateIn` với `WhileSubscribed`, `stateIn` khác `shareIn`, hot và cold flow, `SupervisorJob` chỉ cách ly con trực tiếp, `CoroutineExceptionHandler` chỉ ở coroutine gốc.
+- **Kotlin:** `inline`/`reified`, variance (`List` khác `MutableList`), class delegation và property delegation.
+- **Chưa đưa vào quiz:** chủ đề phụ thuộc phiên bản như `nonisolated(nonsending)` mặc định và isolated `deinit` (Swift 6.2), vì đáp án đổi theo cài đặt project.
+
+### Câu đã thêm
+- iOS: 12 câu nhanh (6 level 2, 6 level 3; 8 mcq, 4 spot-bug) và 2 câu open (`ios-swiftui-017` level 2 về identity, `ios-concurrency-017` level 3 về migrate Swift 6).
+- Android: 13 câu nhanh (7 level 2, 6 level 3; 9 mcq, 4 spot-bug) và 2 câu open (`android-compose-017` level 2 về side-effect API, `android-coroutines-018` level 3 về structured concurrency và xử lý lỗi).
+- Sau đợt này: iOS có 19/18/9 câu nhanh ở level 1/2/3, Android có 19/19/9.
+
+### Nguồn
+iOS:
+- Stackademic, 12 questions senior iOS rounds ask in 2026: https://blog.stackademic.com/stop-preparing-for-2020-ios-interviews-these-12-questions-are-what-senior-rounds-ask-in-2026-c8f2a406d0da
+- Dev Genius, Senior iOS interview question trends 2025: https://blog.devgenius.io/latest-senior-ios-interview-question-trends-2025-57516dfb389e
+- techinterview.org, Swift and iOS Interview Questions (2025): https://www.techinterview.org/post/3233460869/swift-ios-interview-questions/
+- swift-engineer, 100+ Interview Questions, Organized: https://swift-engineer.pages.dev/12-architecture-interview/interview-questions-100
+- Apple WWDC21, Demystify SwiftUI: https://developer.apple.com/wwdc21/10022
+- Apple WWDC23, Discover Observation in SwiftUI: https://developer.apple.com/videos/play/wwdc2023/10149
+- Apple Developer Forums, `@Observable` extra initializations: https://developer.apple.com/forums/thread/775334
+
+Android:
+- GoLinuxCloud, Senior Android Developer Interview Questions: https://www.golinuxcloud.com/senior-android-developer-interview-questions/
+- Dev Genius, Modern Android interview 2026: Compose internals and stability: https://blog.devgenius.io/cracking-the-modern-android-interview-2026-edition-jetpack-compose-internals-stability-36433070dd1f
+- tauqir295, Compose stability and the Compose compiler: https://tauqir295.github.io/android-interview-prep/deep-dives/compose/stability-and-compose-compiler/
+- Level Up Coding, Tricky Android interview questions (ViewModel state handling): https://levelup.gitconnected.com/tricky-android-interview-questions-viewmodel-state-handling-edition-a2f7a99c705f
+- ProAndroidDev, The Android interview questions nobody could answer: https://proandroiddev.com/as-an-interviewer-i-asked-these-android-questions-can-you-answer-them-d623472568f7
+- androidbytesensei, Senior Kotlin interview questions: https://androidbytesensei.gitbook.io/interview-preparation/interview-questions/senior-kotlin-interview-questions
+- MindOrks, Android Interview Questions (GitHub): https://github.com/mindorksopensource/android-interview-questions
+- Glassdoor, Senior Android Engineer interview questions: https://static.glassdoor.de/Interview/senior-android-engineer-interview-questions-SRCH_KO0,23_IP30.htm

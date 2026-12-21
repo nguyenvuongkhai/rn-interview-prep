@@ -793,5 +793,348 @@
       "vi": "View là struct và `body` chạy trên một bản bất biến. Muốn có giá trị thay đổi được và làm UI vẽ lại thì dùng `@State` (hoặc `@Binding`, model `@Observable`).",
       "en": "A view is a struct and `body` runs on an immutable copy. For a value that can change and redraw the UI, use `@State` (or `@Binding`, or an `@Observable` model)."
     }
+  },
+  {
+    "id": "ios-swiftui-013",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Bạn chuyển `final class Model: ObservableObject { @Published var name = \"\" }` sang `@Observable final class Model { var name = \"\" }`. View tạo và sở hữu model đang dùng `@StateObject private var model = Model()`. Nên đổi dòng đó thành gì?",
+      "en": "You migrate `final class Model: ObservableObject { @Published var name = \"\" }` to `@Observable final class Model { var name = \"\" }`. The view that creates and owns it uses `@StateObject private var model = Model()`. What should that line become?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`@State private var model = Model()`",
+          "en": "`@State private var model = Model()`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Giữ nguyên `@StateObject`, vì nó dùng được với mọi class",
+          "en": "Keep `@StateObject`; it works with any class"
+        },
+        "misconception": {
+          "id": "swiftui-stateobject-with-observable",
+          "text": {
+            "vi": "Nghĩ rằng `@StateObject` nhận mọi class. Nó yêu cầu `ObservableObject`, nên với class `@Observable` thì báo lỗi compile.",
+            "en": "Believing `@StateObject` accepts any class. It requires `ObservableObject`, so an `@Observable` class is a compile error."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`let model = Model()`, vì `@Observable` không cần property wrapper",
+          "en": "`let model = Model()`, because `@Observable` needs no property wrapper"
+        },
+        "misconception": {
+          "id": "swiftui-let-owns-observable",
+          "text": {
+            "vi": "Nghĩ rằng `let` là đủ để sở hữu. View vẫn theo dõi được thay đổi, nhưng mỗi lần view cha dựng lại struct, `Model()` tạo một object mới và state bị mất.",
+            "en": "Believing a plain `let` owns the model. The view still tracks changes, but every time the parent rebuilds the struct, `Model()` creates a fresh object and the state is lost."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`@Bindable var model = Model()`",
+          "en": "`@Bindable var model = Model()`"
+        },
+        "misconception": {
+          "id": "swiftui-bindable-owns",
+          "text": {
+            "vi": "Nghĩ rằng `@Bindable` giữ object sống. Nó chỉ cho phép tạo binding như `$model.name`; nó không lưu object qua các lần view được tạo lại.",
+            "en": "Believing `@Bindable` keeps the object alive. It only lets you make bindings like `$model.name`; it does not store the object across view re-creation."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Với `@Observable`, `@State` thay cho `@StateObject` để sở hữu, `let`/`var` thường thay cho `@ObservedObject`, `@Bindable` dùng khi cần binding, và `@Environment(Model.self)` thay cho `@EnvironmentObject`. Khác biệt cần nhớ: `@StateObject` nhận autoclosure nên chỉ tạo object một lần, còn `@State` vẫn chạy biểu thức `Model()` mỗi khi struct được tạo lại rồi bỏ object thừa đi. Vì vậy `init` của model nên rẻ và không có side effect; việc nặng thì để vào `.task`.",
+      "en": "With `@Observable`, `@State` replaces `@StateObject` for ownership, a plain `let`/`var` replaces `@ObservedObject`, `@Bindable` is for bindings, and `@Environment(Model.self)` replaces `@EnvironmentObject`. One difference to remember: `@StateObject` takes an autoclosure and builds the object once, while `@State` still evaluates `Model()` whenever the struct is re-created and throws the extra object away. So keep the model's `init` cheap and side-effect free; put heavy work in `.task`."
+    }
+  },
+  {
+    "id": "ios-swiftui-014",
+    "type": "spot-bug",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 120,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "prompt": {
+      "vi": "Trên màn hình chat, mỗi lần gõ một ký tự vào ô nhập, danh sách tin nhắn nhảy về đầu và giật. Dòng nào gây lỗi, và vì sao?",
+      "en": "On the chat screen, every keystroke in the message field makes the message list jump back to the top and stutter. Which line causes it, and why?"
+    },
+    "code": "struct ChatScreen: View {\n    let messages: [Message]\n    @State private var draft = \"\"\n\n    var body: some View {\n        VStack {\n            MessageList(messages: messages)\n                .id(UUID())\n            TextField(\"Message\", text: $draft)\n        }\n    }\n}",
+    "answerLine": 8,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "`.id(UUID())` tạo identity mới mỗi lần `body` chạy, nên SwiftUI huỷ và dựng lại cả danh sách, mất vị trí cuộn và state của nó",
+          "en": "`.id(UUID())` produces a new identity every time `body` runs, so SwiftUI destroys and rebuilds the whole list, losing its scroll position and state"
+        }
+      },
+      {
+        "text": {
+          "vi": "`@State draft` nằm chung view với danh sách nên gõ phím luôn dựng lại danh sách; cách sửa duy nhất là tách `TextField` ra",
+          "en": "`@State draft` lives in the same view as the list, so typing always rebuilds the list; the only fix is moving the `TextField` out"
+        },
+        "misconception": {
+          "id": "swiftui-body-rerun-destroys",
+          "text": {
+            "vi": "Nghĩ rằng chạy lại `body` là huỷ view con. `body` chạy lại chỉ tạo ra giá trị mới; nếu identity giữ nguyên thì SwiftUI giữ state của view con và chỉ so sánh khác biệt.",
+            "en": "Believing a `body` re-run destroys child views. Re-running `body` only produces new values; when identity stays the same, SwiftUI keeps the child's state and just diffs."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`let messages` làm SwiftUI copy cả mảng mỗi lần gõ phím",
+          "en": "`let messages` makes SwiftUI copy the whole array on every keystroke"
+        },
+        "misconception": {
+          "id": "swiftui-let-copies-cost",
+          "text": {
+            "vi": "Nghĩ rằng truyền mảng là copy tốn kém. `Array` dùng copy-on-write, nên truyền đi mà không sửa thì chỉ chia sẻ buffer.",
+            "en": "Believing passing an array is an expensive copy. `Array` is copy-on-write, so passing it without mutating only shares the buffer."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`VStack` không giữ state của view con; phải dùng `LazyVStack`",
+          "en": "`VStack` does not keep its children's state; you need `LazyVStack`"
+        },
+        "misconception": {
+          "id": "swiftui-vstack-no-state",
+          "text": {
+            "vi": "Nghĩ rằng container quyết định state có được giữ hay không. State gắn với identity của view; `VStack` giữ state của view con bình thường.",
+            "en": "Believing the container decides whether state is kept. State is tied to a view's identity; `VStack` keeps its children's state just fine."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "`.id(_:)` đặt explicit identity. Giá trị `UUID()` mới mỗi lần `body` chạy nghĩa là \"đây là view khác\": SwiftUI xoá danh sách cũ cùng state của nó (vị trí cuộn, `@State` trong các row) rồi tạo lại từ đầu. Bỏ `.id(UUID())` đi, hoặc chỉ dùng `.id(conversationID)` khi thật sự muốn reset lúc đổi cuộc trò chuyện.",
+      "en": "`.id(_:)` sets explicit identity. A fresh `UUID()` on every `body` run means \"this is a different view\": SwiftUI tears down the old list with its state (scroll position, `@State` in rows) and builds a new one. Remove `.id(UUID())`, or use `.id(conversationID)` only when you really want a reset on switching conversations."
+    }
+  },
+  {
+    "id": "ios-swiftui-015",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "advanced",
+    "difficulty": 3,
+    "estSeconds": 90,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`CounterView` có `@State private var count = 0`. Một view cha viết `if highlighted { CounterView().border(.red) } else { CounterView() }`. Người dùng tăng `count` lên 5 rồi `highlighted` đổi. Chuyện gì xảy ra với `count`?",
+      "en": "`CounterView` has `@State private var count = 0`. A parent writes `if highlighted { CounterView().border(.red) } else { CounterView() }`. The user bumps `count` to 5, then `highlighted` flips. What happens to `count`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Về lại 0: hai nhánh `if` là hai identity khác nhau, nên view cũ bị huỷ và một view mới được tạo",
+          "en": "It goes back to 0: the two `if` branches are different identities, so the old view is destroyed and a new one is created"
+        }
+      },
+      {
+        "text": {
+          "vi": "Vẫn là 5, vì cả hai nhánh cùng kiểu `CounterView`",
+          "en": "It stays 5, because both branches are the same type, `CounterView`"
+        },
+        "misconception": {
+          "id": "swiftui-same-type-same-identity",
+          "text": {
+            "vi": "Nghĩ rằng cùng kiểu là cùng identity. Structural identity gồm cả vị trí trong cây; nhánh `true` và nhánh `false` của `if` là hai vị trí khác nhau.",
+            "en": "Believing the same type means the same identity. Structural identity includes the position in the tree; the `true` and `false` branches of an `if` are different positions."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chỉ về 0 nếu `CounterView` không conform `Equatable`",
+          "en": "It resets only if `CounterView` is not `Equatable`"
+        },
+        "misconception": {
+          "id": "swiftui-equatable-identity",
+          "text": {
+            "vi": "Nhầm identity với equality. `Equatable` giúp SwiftUI bỏ qua việc chạy lại `body`; còn view thuộc nhánh nào của `if` mới quyết định identity.",
+            "en": "Mixing up identity and equality. `Equatable` helps SwiftUI skip re-running `body`; which branch of the `if` a view sits in decides its identity."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "SwiftUI giữ nhánh ẩn sống, nên khi đổi ngược lại thì `count` 5 quay về",
+          "en": "SwiftUI keeps the hidden branch alive, so flipping back restores the 5"
+        },
+        "misconception": {
+          "id": "swiftui-branch-kept-alive",
+          "text": {
+            "vi": "Nghĩ rằng nhánh `if` không hiển thị vẫn sống. Khi một nhánh rời khỏi cây, state của nó bị bỏ; quay lại là bắt đầu từ đầu.",
+            "en": "Believing an inactive `if` branch stays alive. When a branch leaves the tree its state is discarded; coming back starts fresh."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`if/else` trong `@ViewBuilder` thành `_ConditionalContent`, mỗi nhánh có identity riêng. Đổi nhánh là huỷ view này và tạo view kia, kèm cả `@State`, `.onAppear` và transition. Muốn giữ state thì giữ một view duy nhất và đổi modifier: `CounterView().border(highlighted ? Color.red : Color.clear)`.",
+      "en": "An `if/else` in a `@ViewBuilder` becomes `_ConditionalContent`, and each branch has its own identity. Switching branches destroys one view and creates the other, along with `@State`, `.onAppear` and transitions. To keep state, keep a single view and vary the modifier: `CounterView().border(highlighted ? Color.red : Color.clear)`."
+    }
+  },
+  {
+    "id": "ios-swiftui-016",
+    "type": "spot-bug",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "prompt": {
+      "vi": "App iPad dùng `NavigationSplitView`; phần detail là `if let id = selection { OrderDetail(orderID: id) }`. Chọn đơn đầu tiên thì đúng, nhưng chọn đơn khác trong sidebar thì detail vẫn hiện đơn đầu tiên. Dòng nào gây lỗi, và vì sao?",
+      "en": "An iPad app uses `NavigationSplitView`; the detail is `if let id = selection { OrderDetail(orderID: id) }`. The first order shows correctly, but picking another order in the sidebar keeps showing the first one. Which line causes it, and why?"
+    },
+    "code": "struct OrderDetail: View {\n    let orderID: String\n    @State private var order: Order?\n\n    var body: some View {\n        Group {\n            if let order { OrderSummary(order: order) } else { ProgressView() }\n        }\n        .task {\n            order = try? await OrderAPI.shared.order(id: orderID)\n        }\n    }\n}",
+    "answerLine": 9,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "`.task` không có `id` chỉ chạy khi view xuất hiện; đổi `orderID` chỉ cập nhật chính view đó nên không có request mới. Cần `.task(id: orderID)`",
+          "en": "`.task` without an `id` runs only when the view appears; a new `orderID` just updates the same view, so no new request is made. It needs `.task(id: orderID)`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`try?` nuốt lỗi nên request cho đơn mới thất bại mà không ai biết",
+          "en": "`try?` swallows the error, so the request for the new order fails silently"
+        },
+        "misconception": {
+          "id": "swiftui-try-hides-change",
+          "text": {
+            "vi": "Đổ lỗi cho xử lý lỗi. `try?` có thể giấu lỗi, nhưng ở đây request thứ hai không hề được gửi; network log chỉ có một lần gọi.",
+            "en": "Blaming error handling. `try?` could hide a failure, but here no second request is ever sent; the network log shows a single call."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`@State` không nhận giá trị được ghi từ code async",
+          "en": "`@State` ignores values written from async code"
+        },
+        "misconception": {
+          "id": "swiftui-state-async-write",
+          "text": {
+            "vi": "Nghĩ rằng không gán `@State` được từ task. `View` chạy trên `@MainActor`, closure của `.task` kế thừa điều đó, nên gán `order` là hợp lệ và cập nhật UI.",
+            "en": "Believing `@State` cannot be set from a task. `View` is `@MainActor`, the `.task` closure inherits that, so writing `order` is valid and updates the UI."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`if let order` tạo bản copy nên không bao giờ thấy giá trị mới",
+          "en": "`if let order` makes a copy that never sees new values"
+        },
+        "misconception": {
+          "id": "swiftui-if-let-stale",
+          "text": {
+            "vi": "Nghĩ rằng `if let` trong `body` giữ giá trị cũ. `body` chạy lại mỗi khi `order` đổi, và `if let` unwrap giá trị hiện tại mỗi lần.",
+            "en": "Believing `if let` in `body` keeps an old value. `body` re-runs whenever `order` changes, and `if let` unwraps the current value each time."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "`OrderDetail` giữ nguyên vị trí trong cây nên SwiftUI coi là cùng một view: `orderID` đổi nhưng `@State order` và task cũ vẫn giữ. `.task(id: orderID)` huỷ task cũ và chạy lại mỗi khi `orderID` đổi. Nên gán `order = nil` ở đầu task để hiện spinner. Cách khác là thêm `.id(orderID)` cho `OrderDetail` để reset toàn bộ state khi đổi đơn.",
+      "en": "`OrderDetail` keeps its position in the tree, so SwiftUI treats it as the same view: `orderID` changes but `@State order` and the old task stay. `.task(id: orderID)` cancels the old task and restarts whenever `orderID` changes. Set `order = nil` at the start of the task so the spinner shows. Another option is `.id(orderID)` on `OrderDetail` to reset all its state per order."
+    }
+  },
+  {
+    "id": "ios-swiftui-017",
+    "type": "open",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 300,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "prompt": {
+      "vi": "Người phỏng vấn hỏi: \"SwiftUI view là struct, bị tạo lại liên tục. Vậy `@State` sống ở đâu, và identity của view quyết định điều gì?\" Hãy giải thích, kèm một bug thật do identity gây ra.",
+      "en": "The interviewer asks: \"SwiftUI views are structs that get re-created all the time. So where does `@State` live, and what does a view's identity decide?\" Explain, with a real bug caused by identity."
+    },
+    "keyPoints": [
+      {
+        "vi": "Struct view chỉ là mô tả rẻ; SwiftUI giữ state trong storage riêng, gắn với identity của view, không gắn với struct",
+        "en": "The view struct is a cheap description; SwiftUI keeps state in its own storage tied to the view's identity, not to the struct"
+      },
+      {
+        "vi": "Hai loại identity: structural (kiểu và vị trí trong cây, kể cả nhánh `if`) và explicit (`id` trong `ForEach`, `.id(_:)`)",
+        "en": "Two kinds of identity: structural (type and position in the tree, including `if` branches) and explicit (`id` in `ForEach`, `.id(_:)`)"
+      },
+      {
+        "vi": "Lifetime của view = lifetime của identity: state được tạo khi identity xuất hiện, bị bỏ khi nó biến mất",
+        "en": "A view's lifetime is its identity's lifetime: state is created when the identity appears and dropped when it goes away"
+      },
+      {
+        "vi": "Bug điển hình: `.id(UUID())`, `ForEach` dùng index làm id, đổi nhánh `if` thay vì đổi modifier",
+        "en": "Typical bugs: `.id(UUID())`, `ForEach` keyed by index, switching `if` branches instead of varying a modifier"
+      },
+      {
+        "vi": "Dùng identity có chủ đích: `.id(userID)` để reset form, `.task(id:)` để chạy lại khi input đổi",
+        "en": "Use identity on purpose: `.id(userID)` to reset a form, `.task(id:)` to restart work when input changes"
+      },
+      {
+        "vi": "Liên hệ React: giống `key` và vị trí trong cây quyết định component bị mount lại",
+        "en": "Relate to React: like `key` and tree position deciding when a component remounts"
+      }
+    ],
+    "modelAnswer": {
+      "vi": "Struct view chỉ là bản mô tả, tạo ra rất rẻ và bị bỏ ngay sau khi `body` chạy. State thì SwiftUI giữ trong storage riêng, gắn với identity của view. Identity có hai loại. Structural là kiểu cộng vị trí trong cây, nên hai nhánh của `if` là hai view khác nhau. Explicit là `id` trong `ForEach` hoặc `.id(_:)`. Khi identity còn nguyên, SwiftUI chỉ so sánh rồi cập nhật, và `@State` được giữ. Khi identity đổi, view cũ bị huỷ cùng state, `onDisappear` chạy, rồi một view mới bắt đầu từ đầu. Bug mình từng gặp: `ForEach` dùng index làm id, xoá một dòng thì toggle của dòng dưới bị lệch sang dòng khác. Sửa bằng id ổn định từ model. Mình cũng dùng identity có chủ đích: `.id(userID)` để reset form khi đổi user, và `.task(id: query)` để huỷ request cũ khi input đổi. Với dân React Native thì nó giống `key` và vị trí trong cây quyết định khi nào component mount lại.",
+      "en": "The view struct is just a description: cheap to build and thrown away right after `body` runs. SwiftUI keeps state in its own storage, tied to the view's identity. Identity comes in two kinds. Structural identity is the type plus the position in the tree, so the two branches of an `if` are different views. Explicit identity is the `id` in `ForEach` or `.id(_:)`. While identity holds, SwiftUI just diffs and updates, and `@State` survives. When identity changes, the old view is destroyed with its state, `onDisappear` runs, and a new view starts fresh. A bug I've hit: a `ForEach` keyed by index, so deleting a row shifted the toggle state onto the wrong row; the fix was a stable id from the model. I also use identity on purpose: `.id(userID)` to reset a form when the user changes, and `.task(id: query)` to cancel the old request when input changes. For a React Native developer, it's like `key` and tree position deciding when a component remounts."
+    },
+    "followUps": [
+      {
+        "vi": "Vì sao `.id(_:)` trên một view nặng lại có thể làm chậm app?",
+        "en": "Why can `.id(_:)` on a heavy view slow the app down?"
+      },
+      {
+        "vi": "`AnyView` ảnh hưởng thế nào tới structural identity và hiệu năng?",
+        "en": "How does `AnyView` affect structural identity and performance?"
+      }
+    ]
   }
 ]

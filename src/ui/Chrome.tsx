@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { href, type Route } from '../app/router';
 import { useLang } from '../i18n/LangProvider';
 import type { UiKey } from '../i18n/strings';
@@ -17,10 +18,15 @@ const NAV: { name: 'today' | 'library' | 'roadmap' | 'map' | 'progress' | 'guide
 export function TopBar({ route }: { route: Route }) {
   const { lang, setLang, t } = useLang();
   const section = route.name === 'lesson' ? 'library' : route.name === 'result' ? 'today' : route.name;
+  const nav = useRef<HTMLElement>(null);
+  // on phones the nav scrolls sideways; bring the current page's link into view
+  useEffect(() => {
+    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [section]);
   return (
     <header className="topbar">
       <a className="brand" href={href({ name: 'today' })}>Daily Practice</a>
-      <nav className="nav">
+      <nav ref={nav} className="nav">
         {NAV.map((n) => (
           <a key={n.name} href={href({ name: n.name })} aria-current={section === n.name ? 'page' : undefined}>
             {t(n.label)}

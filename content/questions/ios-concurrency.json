@@ -793,5 +793,349 @@
       "vi": "`Task.sleep` tạm dừng task mà không giữ thread, và ném lỗi nếu task bị huỷ trong lúc chờ (nên có `try`). `Thread.sleep` và `sleep` chặn thread, không nên dùng trong Swift concurrency.",
       "en": "`Task.sleep` suspends the task without holding a thread, and throws if the task is cancelled while waiting (hence `try`). `Thread.sleep` and `sleep` block the thread and don't belong in Swift concurrency."
     }
+  },
+  {
+    "id": "ios-concurrency-013",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "advanced",
+    "difficulty": 3,
+    "estSeconds": 105,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Trong `func loadPage() async throws -> Page { async let header = loadHeader(); async let feed = loadFeed(); let h = try await header; return Page(header: h, feed: try await feed) }`, `loadHeader()` throw lỗi khi `loadFeed()` vẫn đang chạy. Chuyện gì xảy ra với `feed`?",
+      "en": "In `func loadPage() async throws -> Page { async let header = loadHeader(); async let feed = loadFeed(); let h = try await header; return Page(header: h, feed: try await feed) }`, `loadHeader()` throws while `loadFeed()` is still running. What happens to `feed`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Nó bị cancel và được chờ xong trước khi lỗi thoát khỏi `loadPage`",
+          "en": "It is cancelled and awaited before the error leaves `loadPage`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Nó tiếp tục chạy độc lập sau khi `loadPage` đã return",
+          "en": "It keeps running on its own after `loadPage` has returned"
+        },
+        "misconception": {
+          "id": "swift-async-let-escapes",
+          "text": {
+            "vi": "Nghĩ rằng con của `async let` sống lâu hơn scope. Task con có cấu trúc bị cancel và được chờ trước khi scope kết thúc; chỉ `Task {}` và `Task.detached` mới sống lâu hơn.",
+            "en": "Believing `async let` children outlive their scope. Structured child tasks are cancelled and awaited before the scope ends; only `Task {}` and `Task.detached` outlive it."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Nó bị dừng ngay giữa câu lệnh đang chạy, như abort một thread",
+          "en": "It is stopped immediately mid-statement, like aborting a thread"
+        },
+        "misconception": {
+          "id": "swift-cancel-kills",
+          "text": {
+            "vi": "Nghĩ rằng cancel dừng code bằng vũ lực. Cancel là hợp tác: nó chỉ bật cờ, và code con phải tự kiểm tra (`Task.checkCancellation()`) hoặc dùng API phản ứng với cancel như `Task.sleep`.",
+            "en": "Believing cancellation forcibly stops code. It is cooperative: it sets a flag, and the child must check it (`Task.checkCancellation()`) or call APIs that react to it, like `Task.sleep`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không compile được: mọi `async let` phải được `await` trên mọi nhánh",
+          "en": "It does not compile: every `async let` must be awaited on every path"
+        },
+        "misconception": {
+          "id": "swift-async-let-must-await",
+          "text": {
+            "vi": "Nghĩ rằng compiler bắt buộc `await` mọi `async let`. Không await trên một nhánh là hợp lệ; khi đó task con bị cancel và chờ ngầm lúc rời scope.",
+            "en": "Believing the compiler requires awaiting every `async let`. Leaving one un-awaited on a path is valid; the child is then implicitly cancelled and awaited when the scope exits."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`async let` tạo task con có cấu trúc. Khi `try await header` throw, scope bắt đầu thoát: mọi `async let` chưa được await bị cancel, rồi Swift chờ chúng kết thúc mới cho lỗi đi tiếp. Vì cancel là hợp tác, nếu `loadFeed()` không kiểm tra cancel thì `loadPage` sẽ phải chờ nó chạy hết. Đó là lý do code chạy lâu nên gọi `try Task.checkCancellation()`.",
+      "en": "`async let` creates structured child tasks. When `try await header` throws, the scope starts to exit: every un-awaited `async let` is cancelled, and Swift waits for them to finish before the error propagates. Because cancellation is cooperative, if `loadFeed()` never checks for it, `loadPage` waits for it to run to the end. That is why long-running code should call `try Task.checkCancellation()`."
+    }
+  },
+  {
+    "id": "ios-concurrency-014",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Trong một method của class `@MainActor`, bạn viết `Task { let rows = parseCSV(data); self.rows = rows }`. `parseCSV` là hàm đồng bộ, không gắn actor, chạy mất 2 giây. Nó chạy ở đâu?",
+      "en": "Inside a method of a `@MainActor` class you write `Task { let rows = parseCSV(data); self.rows = rows }`. `parseCSV` is a synchronous, non-isolated function that takes 2 seconds. Where does it run?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Trên main actor: `Task {}` kế thừa actor của nơi gọi, và lời gọi đồng bộ không có điểm suspend, nên UI đứng 2 giây",
+          "en": "On the main actor: `Task {}` inherits the caller's actor, and the synchronous call has no suspension point, so the UI freezes for 2 seconds"
+        }
+      },
+      {
+        "text": {
+          "vi": "Trên background thread, vì `Task` luôn chạy trên thread pool",
+          "en": "On a background thread, because `Task` always runs on the thread pool"
+        },
+        "misconception": {
+          "id": "swift-task-always-background",
+          "text": {
+            "vi": "Nghĩ rằng `Task {}` luôn chạy nền. Nó kế thừa actor isolation của nơi tạo; tạo trong code `@MainActor` thì nó chạy trên main actor.",
+            "en": "Believing `Task {}` always runs in the background. It inherits the isolation of where it is created; created in `@MainActor` code, it runs on the main actor."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Trên background thread, vì `parseCSV` không có `@MainActor`",
+          "en": "On a background thread, because `parseCSV` is not marked `@MainActor`"
+        },
+        "misconception": {
+          "id": "swift-nonisolated-sync-hops",
+          "text": {
+            "vi": "Nghĩ rằng hàm đồng bộ không gắn actor tự rời main. Hàm đồng bộ chạy trên đúng thread đang gọi nó; chỉ hàm `async` mới có thể đổi executor.",
+            "en": "Believing a non-isolated synchronous function hops off the main actor. A synchronous function runs on whatever thread calls it; only an `async` function can change executor."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Swift 6 báo lỗi compile vì gọi code chậm trên main actor",
+          "en": "Swift 6 reports a compile error for calling slow code on the main actor"
+        },
+        "misconception": {
+          "id": "swift-compiler-detects-slow",
+          "text": {
+            "vi": "Nghĩ rằng compiler biết code nào chậm. Nó chỉ kiểm tra isolation và data race, không đo thời gian chạy; việc treo UI phải tìm bằng Instruments.",
+            "en": "Believing the compiler knows which code is slow. It checks isolation and data races, not run time; UI hangs are found with Instruments."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`Task {}` không phải \"chạy nền\". Nó kế thừa actor của context, ở đây là main actor. Muốn đẩy việc nặng ra khỏi main thì chạy nó ở chỗ không gắn main actor: `Task.detached`, một `actor` riêng, hoặc hàm `@concurrent` (Swift 6.2). Sau đó quay lại main để gán `self.rows`.",
+      "en": "`Task {}` does not mean \"run in the background\". It inherits the context's actor, the main actor here. To move heavy work off main, run it somewhere not isolated to the main actor: `Task.detached`, a dedicated `actor`, or a `@concurrent` function (Swift 6.2). Then come back to main to set `self.rows`."
+    }
+  },
+  {
+    "id": "ios-concurrency-015",
+    "type": "spot-bug",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 120,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "prompt": {
+      "vi": "Sau khi gọi `stop()`, network log cho thấy request lấy giá vẫn được gửi liên tục, sát nhau, không còn khoảng nghỉ 5 giây. Dòng nào gây lỗi, và vì sao?",
+      "en": "After `stop()` is called, the network log shows price requests still firing back-to-back, with no 5-second gap. Which line causes it, and why?"
+    },
+    "code": "@MainActor\nfinal class PriceTicker {\n    var price: Decimal = 0\n    private var task: Task<Void, Never>?\n\n    func start() {\n        task = Task {\n            while true {\n                price = await PriceAPI.latest()\n                try? await Task.sleep(for: .seconds(5))\n            }\n        }\n    }\n\n    func stop() { task?.cancel() }\n}",
+    "answerLine": 10,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "Khi đã cancel, `Task.sleep` throw ngay; `try?` nuốt lỗi đó và vòng lặp không kiểm tra cancel, nên nó quay liên tục không nghỉ",
+          "en": "Once cancelled, `Task.sleep` throws immediately; `try?` swallows that error and the loop never checks for cancellation, so it spins without pausing"
+        }
+      },
+      {
+        "text": {
+          "vi": "`task?.cancel()` không có tác dụng vì `Task<Void, Never>` không cancel được",
+          "en": "`task?.cancel()` does nothing because a `Task<Void, Never>` cannot be cancelled"
+        },
+        "misconception": {
+          "id": "swift-never-task-uncancellable",
+          "text": {
+            "vi": "Nghĩ rằng kiểu lỗi `Never` làm task không cancel được. `Never` chỉ nghĩa là closure không throw ra ngoài; cancel vẫn bật cờ và các API throw bên trong vẫn phản ứng.",
+            "en": "Believing the `Never` failure type makes a task uncancellable. `Never` only means the closure cannot throw out; cancelling still sets the flag and throwing APIs inside still react."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Task giữ `self` mạnh, và chính điều đó làm vòng lặp chạy tiếp",
+          "en": "The task captures `self` strongly, and that is what keeps the loop running"
+        },
+        "misconception": {
+          "id": "swift-capture-keeps-loop",
+          "text": {
+            "vi": "Nhầm lifetime với cancel. Giữ mạnh làm object sống lâu hơn, nhưng vòng lặp ở đây đã bị cancel; nó chạy tiếp vì không có gì phản ứng với cancel.",
+            "en": "Mixing up lifetime and cancellation. A strong capture keeps the object alive longer, but this loop was cancelled; it keeps running because nothing reacts to the cancellation."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`@MainActor` làm `Task.sleep` trả về ngay lập tức",
+          "en": "`@MainActor` makes `Task.sleep` return instantly"
+        },
+        "misconception": {
+          "id": "swift-mainactor-sleep",
+          "text": {
+            "vi": "Nghĩ rằng main actor không ngủ được. `Task.sleep` suspend task mà không chặn main thread, ở actor nào cũng vậy; nó chỉ trả về sớm khi task bị cancel.",
+            "en": "Believing the main actor cannot sleep. `Task.sleep` suspends the task without blocking the main thread on any actor; it returns early only when the task is cancelled."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Cancel chỉ bật cờ. `Task.sleep` thấy cờ nên throw `CancellationError` ngay, nhưng `try?` biến lỗi thành `nil` và vòng `while true` chạy tiếp, giờ không còn khoảng nghỉ. Sửa: `while !Task.isCancelled { ... }` và để `sleep` throw ra ngoài (`do { try await Task.sleep(...) } catch { break }`). Nên dùng `[weak self]` để ticker không bị giữ sống.",
+      "en": "Cancellation only sets a flag. `Task.sleep` sees it and throws `CancellationError` at once, but `try?` turns that into `nil` and `while true` carries on, now with no pause. Fix: `while !Task.isCancelled { ... }` and let the sleep's error end the loop (`do { try await Task.sleep(...) } catch { break }`). Capture `[weak self]` too, so the ticker is not kept alive."
+    }
+  },
+  {
+    "id": "ios-concurrency-016",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "advanced",
+    "difficulty": 3,
+    "estSeconds": 105,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`final class Basket { var items: [String] = [] }` không `Sendable`. Trong một hàm đồng bộ thường (nonisolated) ở Swift 6 language mode: `let basket = Basket(); Task { basket.items.append(\"a\") }; print(basket.items)`. Compiler làm gì?",
+      "en": "`final class Basket { var items: [String] = [] }` is not `Sendable`. In a plain (nonisolated) synchronous function in Swift 6 language mode: `let basket = Basket(); Task { basket.items.append(\"a\") }; print(basket.items)`. What does the compiler do?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Báo lỗi: `basket` đã được gửi (send) vào task mà vẫn bị dùng lại sau đó, có thể gây data race",
+          "en": "Error: `basket` is sent into the task and then used again afterwards, which could race"
+        }
+      },
+      {
+        "text": {
+          "vi": "Báo lỗi: giá trị không `Sendable` không bao giờ được capture vào `Task`",
+          "en": "Error: a non-`Sendable` value can never be captured by a `Task`"
+        },
+        "misconception": {
+          "id": "swift-nonsendable-never-captured",
+          "text": {
+            "vi": "Nghĩ rằng giá trị không `Sendable` không bao giờ qua được task khác. Với region-based isolation (Swift 6), một giá trị mới tạo được gửi đi nếu nơi gọi không chạm vào nó nữa; bỏ dòng `print` là compile được.",
+            "en": "Believing non-`Sendable` values can never cross into a task. With region-based isolation (Swift 6), a freshly created value can be sent if the caller never touches it again; remove the `print` and it compiles."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Compile được: `Basket` là class nên task và nơi gọi chia sẻ an toàn",
+          "en": "It compiles: `Basket` is a class, so the task and the caller share it safely"
+        },
+        "misconception": {
+          "id": "swift-class-shared-safe",
+          "text": {
+            "vi": "Nghĩ rằng reference type thì chia sẻ an toàn. Hai bên cùng giữ một object có thể sửa cùng lúc; đó chính là data race mà Swift 6 chặn.",
+            "en": "Believing a reference type is safe to share. Two sides holding one object can mutate it at the same time; that is exactly the data race Swift 6 blocks."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chỉ có cảnh báo, giống Swift 5 mode",
+          "en": "Only a warning, as in Swift 5 mode"
+        },
+        "misconception": {
+          "id": "swift6-warning-only",
+          "text": {
+            "vi": "Nghĩ rằng Swift 6 chỉ cảnh báo. Ở Swift 6 language mode, lỗi data race là error; cảnh báo là của Swift 5 mode khi bật strict concurrency checking.",
+            "en": "Believing Swift 6 only warns. In Swift 6 language mode, data-race diagnostics are errors; warnings are Swift 5 mode with strict concurrency checking."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Closure của `Task {}` nhận tham số kiểu `sending`. `basket` mới tạo nên thuộc một region riêng và có thể được gửi đi, nhưng sau đó nơi gọi không được dùng nó nữa. Dòng `print` vi phạm điều này nên compiler báo \"sending 'basket' risks causing data races\". Sửa: không dùng `basket` sau khi gửi, làm `Basket` thành `Sendable` (struct hoặc actor), hoặc chuyển cả hai bên về cùng một actor.",
+      "en": "The `Task {}` closure is a `sending` parameter. `basket` is freshly created, so it lives in its own region and may be sent, but then the caller must not use it again. The `print` breaks that rule, so the compiler reports \"sending 'basket' risks causing data races\". Fix: stop using `basket` after sending it, make `Basket` `Sendable` (a struct or an actor), or keep both sides on the same actor."
+    }
+  },
+  {
+    "id": "ios-concurrency-017",
+    "type": "open",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 420,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "prompt": {
+      "vi": "Team bật Swift 6 language mode cho một app lớn (UIKit lẫn SwiftUI) và nhận hàng trăm lỗi concurrency. Bạn lên kế hoạch migrate thế nào? Nói rõ bạn dùng `@MainActor`, `Sendable`, actor và `@unchecked Sendable` ở đâu.",
+      "en": "Your team turns on Swift 6 language mode for a large app (UIKit and SwiftUI) and gets hundreds of concurrency errors. How do you plan the migration? Say where you use `@MainActor`, `Sendable`, actors and `@unchecked Sendable`."
+    },
+    "keyPoints": [
+      {
+        "vi": "Làm từng module: ở Swift 5 mode bật strict concurrency `complete` để xem cảnh báo, sửa xong mới chuyển module đó sang Swift 6",
+        "en": "Go module by module: in Swift 5 mode enable `complete` strict concurrency to see warnings, fix them, then switch that module to Swift 6"
+      },
+      {
+        "vi": "Code UI (view controller, view model) gắn `@MainActor`; có thể đặt main actor làm default isolation cho module app (Swift 6.2)",
+        "en": "Mark UI code (view controllers, view models) `@MainActor`; consider main actor as the module's default isolation (Swift 6.2)"
+      },
+      {
+        "vi": "Model và DTO làm struct `Sendable` bất biến; state dùng chung có thay đổi thì đưa vào `actor`",
+        "en": "Make models and DTOs immutable `Sendable` structs; move shared mutable state into an `actor`"
+      },
+      {
+        "vi": "SDK chưa có annotation thì dùng `@preconcurrency import`; `@unchecked Sendable` chỉ khi có lock thật, kèm comment giải thích",
+        "en": "Use `@preconcurrency import` for SDKs without annotations; `@unchecked Sendable` only with a real lock and a comment explaining it"
+      },
+      {
+        "vi": "Tránh rải `nonisolated(unsafe)` và `MainActor.assumeIsolated` để im lỗi; mỗi chỗ là một rủi ro crash hoặc race",
+        "en": "Avoid sprinkling `nonisolated(unsafe)` and `MainActor.assumeIsolated` just to silence errors; each one is a crash or race risk"
+      },
+      {
+        "vi": "Kiểm tra bằng Thread Sanitizer và test, cẩn thận actor reentrancy sau mỗi `await`",
+        "en": "Verify with Thread Sanitizer and tests, and watch for actor reentrancy after every `await`"
+      }
+    ],
+    "modelAnswer": {
+      "vi": "Mình không bật Swift 6 cho cả app một lần. Mình đi từng module, bắt đầu từ module lá như networking và model: để Swift 5 mode, bật strict concurrency `complete`, sửa hết cảnh báo, rồi mới chuyển module đó sang Swift 6. Với code UI, mình gắn `@MainActor` cho view controller và view model; từ Swift 6.2 có thể đặt main actor làm default isolation cho module app, nên phần lớn lỗi tự biến mất. Model và DTO mình làm struct bất biến để chúng tự là `Sendable`. State dùng chung có thay đổi, như cache hay token store, mình đưa vào `actor`, và nhớ rằng sau mỗi `await` trong actor thì state có thể đã đổi. SDK bên thứ ba chưa có annotation thì dùng `@preconcurrency import`. `@unchecked Sendable` chỉ dùng khi class thật sự có lock bảo vệ, kèm comment. Mình tránh rải `nonisolated(unsafe)` hay `assumeIsolated` chỉ để im lỗi. Cuối cùng chạy test với Thread Sanitizer và theo dõi crash sau khi phát hành từng phần.",
+      "en": "I don't flip the whole app to Swift 6 at once. I go module by module, starting with leaves like networking and models: stay in Swift 5 mode, enable `complete` strict concurrency, fix the warnings, then switch that module to Swift 6. For UI code I mark view controllers and view models `@MainActor`; from Swift 6.2 I can make the main actor the app module's default isolation, which removes most errors. I make models and DTOs immutable structs so they are `Sendable` for free. Shared mutable state, like a cache or token store, goes into an `actor`, remembering that state can change across any `await` inside it. Third-party SDKs without annotations get `@preconcurrency import`. I use `@unchecked Sendable` only when a class really is protected by a lock, with a comment saying so. I avoid sprinkling `nonisolated(unsafe)` or `assumeIsolated` just to silence errors. Finally I run tests under Thread Sanitizer and watch crash reports as each part ships."
+    },
+    "followUps": [
+      {
+        "vi": "Vì sao không nên gắn `@MainActor` cho mọi thứ, kể cả service mạng?",
+        "en": "Why not mark everything `@MainActor`, including the network service?"
+      },
+      {
+        "vi": "Actor reentrancy là gì, và nó gây bug thế nào?",
+        "en": "What is actor reentrancy, and how does it cause bugs?"
+      }
+    ]
   }
 ]

@@ -793,5 +793,420 @@
       "vi": "`delay` là hàm `suspend`: coroutine tạm dừng 1 giây trong khi main thread tiếp tục vẽ UI. `delay` cũng dừng sớm nếu coroutine bị huỷ.",
       "en": "`delay` is a `suspend` function: the coroutine pauses for a second while the main thread keeps drawing the UI. `delay` also stops early if the coroutine is cancelled."
     }
+  },
+  {
+    "id": "android-coroutines-013",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "ViewModel có `val ui = repo.observeOrders().map(::toUi).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Loading)`. Con số `5_000` dùng để làm gì?",
+      "en": "A ViewModel has `val ui = repo.observeOrders().map(::toUi).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Loading)`. What is the `5_000` for?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Giữ upstream chạy thêm 5 giây sau khi collector cuối cùng ngừng, để xoay màn hình không khởi động lại upstream, nhưng app ở background lâu hơn thì upstream dừng",
+          "en": "It keeps the upstream running for 5 seconds after the last collector stops, so a rotation does not restart it, while a longer stay in the background does stop it"
+        }
+      },
+      {
+        "text": {
+          "vi": "Trì hoãn giá trị đầu tiên 5 giây",
+          "en": "It delays the first emission by 5 seconds"
+        },
+        "misconception": {
+          "id": "flow-whilesubscribed-delays",
+          "text": {
+            "vi": "Nghĩ rằng tham số là độ trễ khi bắt đầu. Đó là `stopTimeoutMillis`: thời gian chờ trước khi dừng upstream sau khi hết subscriber; upstream bắt đầu ngay khi có subscriber đầu tiên.",
+            "en": "Believing the parameter delays the start. It is `stopTimeoutMillis`: how long to wait before stopping the upstream once subscribers are gone; the upstream starts as soon as the first subscriber arrives."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Sau 5 giây không có ai collect, `ui.value` quay về `UiState.Loading`",
+          "en": "After 5 seconds with no collectors, `ui.value` resets to `UiState.Loading`"
+        },
+        "misconception": {
+          "id": "flow-whilesubscribed-resets",
+          "text": {
+            "vi": "Nhầm thời gian dừng với thời gian hết hạn cache. Việc reset do `replayExpirationMillis` quyết định, mặc định là không bao giờ; giá trị cuối vẫn được giữ.",
+            "en": "Confusing the stop timeout with replay expiry. Resetting is controlled by `replayExpirationMillis`, which defaults to never; the last value is kept."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Là timeout mạng: upstream bị huỷ nếu chạy quá 5 giây",
+          "en": "It is a network timeout: the upstream is cancelled if it takes longer than 5 seconds"
+        },
+        "misconception": {
+          "id": "flow-whilesubscribed-timeout",
+          "text": {
+            "vi": "Nghĩ rằng đây là timeout của request. `SharingStarted` chỉ quyết định khi nào bắt đầu và dừng chia sẻ theo số subscriber; nó không đo thời gian upstream chạy.",
+            "en": "Believing it is a request timeout. `SharingStarted` only decides when sharing starts and stops based on subscribers; it does not time the upstream."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Khi xoay màn hình, collector cũ ngừng và collector mới bắt đầu trong vòng chưa tới một giây. 5 giây đủ để upstream (query database, socket) không bị huỷ rồi tạo lại. Khi app vào background, `collectAsStateWithLifecycle` ngừng collect, và sau 5 giây upstream dừng để tiết kiệm pin. Lúc quay lại, `ui` vẫn có giá trị cũ cho tới khi upstream phát giá trị mới.",
+      "en": "On rotation the old collector stops and the new one starts well within a second. Five seconds is enough for the upstream (a database query, a socket) not to be torn down and rebuilt. When the app goes to the background, `collectAsStateWithLifecycle` stops collecting, and after 5 seconds the upstream stops to save battery. On return, `ui` still holds the last value until the upstream emits again."
+    }
+  },
+  {
+    "id": "android-coroutines-014",
+    "type": "spot-bug",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 120,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "prompt": {
+      "vi": "Màn tìm kiếm Compose gọi `val items by vm.results().collectAsStateWithLifecycle()`. Càng dùng lâu, backend càng nhận nhiều request tìm kiếm trùng nhau cho cùng một từ khoá. Dòng nào gây lỗi, và vì sao?",
+      "en": "A Compose search screen calls `val items by vm.results().collectAsStateWithLifecycle()`. The longer it is used, the more duplicate search requests the backend gets for the same query. Which line causes it, and why?"
+    },
+    "code": "class SearchViewModel(private val repo: SearchRepository) : ViewModel() {\n    private val query = MutableStateFlow(\"\")\n\n    fun results(): StateFlow<List<Item>> =\n        query.debounce(300)\n            .mapLatest { repo.search(it) }\n            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())\n\n    fun onQuery(text: String) { query.value = text }\n}",
+    "answerLine": 4,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "`results()` là hàm, nên mỗi lần gọi (mỗi lần recompose) tạo một `stateIn` mới chạy `Eagerly` trong `viewModelScope` cho tới khi ViewModel bị clear; số pipeline sống cứ tăng dần",
+          "en": "`results()` is a function, so every call (every recomposition) builds a new `stateIn` that runs `Eagerly` in `viewModelScope` until the ViewModel is cleared; live pipelines keep piling up"
+        }
+      },
+      {
+        "text": {
+          "vi": "`debounce(300)` phát lại cùng một từ khoá nhiều lần",
+          "en": "`debounce(300)` re-emits the same query several times"
+        },
+        "misconception": {
+          "id": "flow-debounce-repeats",
+          "text": {
+            "vi": "Nghĩ rằng `debounce` nhân bản giá trị. Nó chỉ phát giá trị mới nhất sau một khoảng yên lặng; không bao giờ phát trùng.",
+            "en": "Believing `debounce` duplicates values. It only emits the latest value after a quiet period; it never repeats one."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`mapLatest` chạy song song mọi lần tìm kiếm tới khi xong",
+          "en": "`mapLatest` runs every search to completion in parallel"
+        },
+        "misconception": {
+          "id": "flow-maplatest-parallel",
+          "text": {
+            "vi": "Nghĩ rằng `mapLatest` chạy song song. Khi có giá trị mới, nó huỷ block đang chạy của giá trị trước.",
+            "en": "Believing `mapLatest` runs blocks in parallel. When a new value arrives, it cancels the block still running for the previous one."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`MutableStateFlow` phát mỗi giá trị hai lần cho mỗi collector",
+          "en": "`MutableStateFlow` emits each value twice to every collector"
+        },
+        "misconception": {
+          "id": "flow-stateflow-double",
+          "text": {
+            "vi": "Nghĩ rằng `StateFlow` phát trùng. Nó là conflated và bỏ qua giá trị bằng với giá trị hiện tại.",
+            "en": "Believing `StateFlow` emits duplicates. It is conflated and skips values equal to the current one."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Mỗi lần gọi `results()` là một chuỗi Flow mới và một coroutine mới trong `viewModelScope`. `Eagerly` nghĩa là nó không bao giờ dừng, kể cả khi không ai collect nữa. Composable gọi hàm này trong mỗi lần recompose, và mỗi pipeline lại tự gọi `repo.search`. Sửa: khai báo một lần, `val results: StateFlow<List<Item>> = query.debounce(300)...stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())`.",
+      "en": "Each call to `results()` builds a new Flow chain and a new coroutine in `viewModelScope`. `Eagerly` means it never stops, even after nobody collects. The composable calls the function on every recomposition, and each pipeline runs its own `repo.search`. Fix: declare it once, `val results: StateFlow<List<Item>> = query.debounce(300)...stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())`."
+    }
+  },
+  {
+    "id": "android-coroutines-015",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 105,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main + handler)` (với `handler` là một `CoroutineExceptionHandler`). Chạy `scope.launch { launch { throw IOException() }; launch { delay(1_000); println(\"B\") } }`. \"B\" có được in ra không?",
+      "en": "`val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main + handler)` (with `handler` a `CoroutineExceptionHandler`). Running `scope.launch { launch { throw IOException() }; launch { delay(1_000); println(\"B\") } }`, does \"B\" print?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Không: hai coroutine con là con của `launch` ngoài (Job thường), nên con lỗi huỷ cha và huỷ luôn anh em; lỗi tới `handler` ở coroutine gốc",
+          "en": "No: the two children belong to the outer `launch` (a regular Job), so the failing child cancels its parent and its sibling; the exception reaches `handler` at the root coroutine"
+        }
+      },
+      {
+        "text": {
+          "vi": "Có: `SupervisorJob` trong scope chặn lỗi lan sang anh em",
+          "en": "Yes: the `SupervisorJob` in the scope stops the failure spreading to siblings"
+        },
+        "misconception": {
+          "id": "coroutines-supervisor-inherited",
+          "text": {
+            "vi": "Nghĩ rằng `SupervisorJob` áp dụng cho mọi cấp. Nó chỉ ảnh hưởng tới con trực tiếp; coroutine được `launch` bên trong một `launch` có Job thường của `launch` đó làm cha.",
+            "en": "Believing `SupervisorJob` applies at every level. It only affects its direct children; coroutines launched inside a `launch` have that launch's regular Job as their parent."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Có: `handler` bắt lỗi trước khi lỗi kịp huỷ gì",
+          "en": "Yes: `handler` catches the exception before it cancels anything"
+        },
+        "misconception": {
+          "id": "coroutines-handler-prevents-cancel",
+          "text": {
+            "vi": "Nghĩ rằng `CoroutineExceptionHandler` giống `try/catch`. Nó là chốt cuối cho lỗi không được xử lý: chạy sau khi coroutine đã fail, không ngăn việc huỷ, và chỉ có tác dụng ở coroutine gốc.",
+            "en": "Believing `CoroutineExceptionHandler` works like `try/catch`. It is a last resort for uncaught exceptions: it runs after the coroutine has already failed, does not stop cancellation, and only takes effect at the root coroutine."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "App crash vì `SupervisorJob` ném lỗi lên main thread",
+          "en": "The app crashes because `SupervisorJob` rethrows to the main thread"
+        },
+        "misconception": {
+          "id": "coroutines-supervisor-crashes",
+          "text": {
+            "vi": "Nghĩ rằng lỗi vẫn crash dù đã có handler. `launch` ngoài là coroutine gốc dưới `SupervisorJob`, và nó dùng `handler` trong context, nên lỗi được xử lý ở đó thay vì crash.",
+            "en": "Believing it crashes despite the handler. The outer `launch` is a root coroutine under the `SupervisorJob` and uses the `handler` in its context, so the exception is handled there instead of crashing."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Structured concurrency: lỗi đi lên cha. `SupervisorJob` chỉ cách ly các con trực tiếp của nó, ở đây là một `launch` ngoài. Bên trong, Job thường áp dụng: con thứ nhất fail thì `launch` ngoài bị huỷ, kéo theo con thứ hai đang `delay`. Muốn hai việc con độc lập thì bọc chúng trong `supervisorScope { ... }` hoặc `launch` thẳng từ `scope`, và bắt lỗi từng việc bằng `try/catch`.",
+      "en": "Structured concurrency: failures go up to the parent. `SupervisorJob` only isolates its direct children, here the single outer `launch`. Inside it a regular Job applies: the first child fails, the outer `launch` is cancelled, and that cancels the second child in its `delay`. For independent children, wrap them in `supervisorScope { ... }` or launch each directly from `scope`, and handle each failure with `try/catch`."
+    }
+  },
+  {
+    "id": "android-coroutines-016",
+    "type": "spot-bug",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "prompt": {
+      "vi": "Khi người dùng đăng xuất, scope chạy đồng bộ bị huỷ. Nhưng log vẫn in \"upload ... failed\" cho từng id còn lại, và hàm chỉ dừng khi vòng lặp chạy hết. Dòng nào gây lỗi, và vì sao?",
+      "en": "When the user logs out, the scope running the sync is cancelled. Yet the log prints \"upload ... failed\" for every remaining id, and the function only stops once the loop runs out. Which line causes it, and why?"
+    },
+    "code": "class SyncRepository(private val api: Api) {\n    suspend fun syncAll(ids: List<String>) {\n        for (id in ids) {\n            val result = runCatching { api.upload(id) }\n            if (result.isFailure) log(\"upload $id failed\")\n        }\n    }\n}",
+    "answerLine": 4,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "`runCatching` bắt cả `CancellationException`, nên việc huỷ bị coi như một lỗi bình thường và vòng lặp chạy tiếp thay vì dừng",
+          "en": "`runCatching` also catches `CancellationException`, so cancellation is treated as an ordinary failure and the loop carries on instead of stopping"
+        }
+      },
+      {
+        "text": {
+          "vi": "Vòng `for` không huỷ được; phải dùng `forEach`",
+          "en": "A `for` loop cannot be cancelled; use `forEach` instead"
+        },
+        "misconception": {
+          "id": "coroutines-for-uncancellable",
+          "text": {
+            "vi": "Nghĩ rằng loại vòng lặp quyết định việc huỷ. `for` và `forEach` như nhau; việc huỷ chỉ có tác dụng ở các điểm suspend kiểm tra cancel, hoặc khi code gọi `ensureActive()`.",
+            "en": "Believing the loop kind decides cancellation. `for` and `forEach` behave the same; cancellation only takes effect at suspension points that check for it, or when code calls `ensureActive()`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Hàm `suspend` không bị huỷ theo scope của nơi gọi; chỉ block `launch` mới bị huỷ",
+          "en": "A `suspend` function is not cancelled with its caller's scope; only `launch` blocks are"
+        },
+        "misconception": {
+          "id": "coroutines-suspend-not-cancelled",
+          "text": {
+            "vi": "Nghĩ rằng hàm suspend đứng ngoài việc huỷ. Hàm suspend chạy trong coroutine của nơi gọi, nên huỷ coroutine đó thì các lời gọi suspend bên trong throw `CancellationException`.",
+            "en": "Believing suspend functions are outside cancellation. A suspend function runs in its caller's coroutine, so cancelling that coroutine makes the suspend calls inside throw `CancellationException`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`runCatching` đẩy việc upload sang thread khác, tách nó khỏi scope",
+          "en": "`runCatching` moves the upload to another thread, detaching it from the scope"
+        },
+        "misconception": {
+          "id": "coroutines-runcatching-detaches",
+          "text": {
+            "vi": "Nghĩ rằng `runCatching` đổi thread hoặc scope. Nó chỉ là `try/catch` bọc trong `Result`; code vẫn chạy trong cùng coroutine.",
+            "en": "Believing `runCatching` changes thread or scope. It is just a `try/catch` wrapped in a `Result`; the code still runs in the same coroutine."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Khi scope bị huỷ, `api.upload` throw `CancellationException`. `runCatching` bắt mọi `Throwable`, nên coroutine không kết thúc; vòng lặp gọi upload tiếp theo, lời gọi đó lại throw ngay, và cứ thế cho tới hết danh sách. Sửa: `catch (e: CancellationException) { throw e }` trước khi bắt lỗi khác, gọi `ensureActive()` sau `runCatching`, hoặc chỉ bắt đúng loại lỗi như `IOException`.",
+      "en": "When the scope is cancelled, `api.upload` throws `CancellationException`. `runCatching` catches every `Throwable`, so the coroutine does not end; the loop calls the next upload, which throws immediately again, and so on to the end of the list. Fix: rethrow with `catch (e: CancellationException) { throw e }` before catching anything else, call `ensureActive()` after `runCatching`, or catch only specific types like `IOException`."
+    }
+  },
+  {
+    "id": "android-coroutines-017",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "pitfall",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "ViewModel của màn tìm kiếm giữ từ khoá trong `MutableStateFlow(\"\")`. Hệ thống kill app ở background, người dùng quay lại thì ô tìm kiếm trống. Sửa tốt nhất là gì?",
+      "en": "A search screen's ViewModel keeps the query in `MutableStateFlow(\"\")`. The system kills the app in the background, and when the user returns the field is empty. What is the best fix?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Đọc bằng `savedStateHandle.getStateFlow(\"query\", \"\")` và ghi bằng `savedStateHandle[\"query\"] = text`",
+          "en": "Read with `savedStateHandle.getStateFlow(\"query\", \"\")` and write with `savedStateHandle[\"query\"] = text`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Chuyển từ khoá vào `companion object` để nó sống lâu hơn ViewModel",
+          "en": "Move the query into a `companion object` so it outlives the ViewModel"
+        },
+        "misconception": {
+          "id": "coroutines-companion-survives",
+          "text": {
+            "vi": "Nghĩ rằng `companion object` sống qua process death. Nó nằm trong bộ nhớ của process; process bị kill thì nó mất như mọi thứ khác.",
+            "en": "Believing a `companion object` survives process death. It lives in process memory; when the process is killed it is gone like everything else."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Dùng `stateIn(viewModelScope, SharingStarted.Eagerly, \"\")`, vì nó lưu lại giá trị cuối",
+          "en": "Use `stateIn(viewModelScope, SharingStarted.Eagerly, \"\")`, because it persists the last value"
+        },
+        "misconception": {
+          "id": "flow-statein-persists",
+          "text": {
+            "vi": "Nghĩ rằng `stateIn` lưu xuống đĩa. Nó chỉ giữ giá trị trong bộ nhớ của ViewModel; không có gì được ghi lại để khôi phục sau process death.",
+            "en": "Believing `stateIn` persists to disk. It only holds the value in the ViewModel's memory; nothing is saved to restore after process death."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không cần sửa ViewModel: ViewModel sống qua process death, nên lỗi nằm chỗ khác",
+          "en": "No ViewModel change: ViewModels survive process death, so the bug is elsewhere"
+        },
+        "misconception": {
+          "id": "coroutines-viewmodel-survives-death",
+          "text": {
+            "vi": "Nhầm configuration change với process death. ViewModel sống qua xoay màn hình, không sống qua process death; chỉ dữ liệu trong `SavedStateHandle` được khôi phục.",
+            "en": "Confusing configuration changes with process death. ViewModels survive rotation, not process death; only data in `SavedStateHandle` is restored."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`SavedStateHandle` được lưu vào saved instance state của Activity hoặc NavBackStackEntry, nên sống qua process death. `getStateFlow` trả về `StateFlow` cập nhật mỗi khi bạn gán key đó. Chỉ lưu dữ liệu nhỏ, dạng `Bundle` được (từ khoá, id, tab đang chọn); dữ liệu lớn thì tải lại từ repository dựa trên các id đó. Thử bằng \"Don't keep activities\" hoặc `adb shell am kill <package>` khi app ở background.",
+      "en": "`SavedStateHandle` is written into the Activity's or NavBackStackEntry's saved instance state, so it survives process death. `getStateFlow` returns a `StateFlow` that updates whenever you set that key. Store only small, `Bundle`-friendly data (a query, ids, the selected tab); reload larger data from the repository using those ids. Test with \"Don't keep activities\" or `adb shell am kill <package>` while the app is in the background."
+    }
+  },
+  {
+    "id": "android-coroutines-018",
+    "type": "open",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 420,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "prompt": {
+      "vi": "Người phỏng vấn hỏi: \"Một màn hình tải ba nguồn dữ liệu song song. Một nguồn lỗi thì các nguồn khác nên ra sao? Hãy giải thích structured concurrency, cách lỗi lan trong coroutine, `SupervisorJob`/`supervisorScope` và `CoroutineExceptionHandler`.\"",
+      "en": "The interviewer asks: \"A screen loads three data sources in parallel. If one fails, what should happen to the others? Explain structured concurrency, how exceptions propagate in coroutines, `SupervisorJob`/`supervisorScope` and `CoroutineExceptionHandler`.\""
+    },
+    "keyPoints": [
+      {
+        "vi": "Structured concurrency: mỗi coroutine có cha; cha chờ con xong, huỷ cha thì huỷ con, không có coroutine mồ côi",
+        "en": "Structured concurrency: every coroutine has a parent; the parent waits for its children, cancelling the parent cancels the children, nothing is orphaned"
+      },
+      {
+        "vi": "Với Job thường, một con lỗi thì huỷ cha và mọi anh em, rồi lỗi đi tiếp lên trên",
+        "en": "With a regular Job, one failing child cancels the parent and all siblings, then the exception keeps propagating up"
+      },
+      {
+        "vi": "`supervisorScope`/`SupervisorJob` cách ly lỗi giữa các con trực tiếp; mỗi con phải tự xử lý lỗi",
+        "en": "`supervisorScope`/`SupervisorJob` isolate failures between direct children; each child must handle its own errors"
+      },
+      {
+        "vi": "`launch` ném lỗi lên cha ngay; `async` giữ lỗi trong `Deferred` và ném khi `await` (nhưng vẫn huỷ cha nếu cha là Job thường)",
+        "en": "`launch` propagates to its parent immediately; `async` holds the error in its `Deferred` and throws on `await` (but still cancels a regular parent)"
+      },
+      {
+        "vi": "`CoroutineExceptionHandler` chỉ là chốt cuối ở coroutine gốc tạo bằng `launch`, dùng để log, không để phục hồi",
+        "en": "`CoroutineExceptionHandler` is only a last resort on root `launch` coroutines, for logging, not recovery"
+      },
+      {
+        "vi": "Không nuốt `CancellationException`; chọn theo yêu cầu sản phẩm: tất cả hoặc không có gì (`coroutineScope`) hay hiện từng phần (`supervisorScope`)",
+        "en": "Never swallow `CancellationException`; choose by product need: all-or-nothing (`coroutineScope`) or partial results (`supervisorScope`)"
+      }
+    ],
+    "modelAnswer": {
+      "vi": "Đầu tiên mình hỏi yêu cầu sản phẩm: màn hình cần đủ cả ba mới có nghĩa, hay hiện được từng phần? Structured concurrency nghĩa là mỗi coroutine có cha: cha chờ mọi con, huỷ cha thì con bị huỷ, nên không có việc nào chạy mồ côi. Với Job thường, một con lỗi sẽ huỷ cha và mọi anh em, rồi lỗi đi tiếp lên trên. Nếu cần đủ cả ba, mình dùng `coroutineScope { val a = async { ... }; ... }`: một nguồn lỗi thì hai nguồn còn lại bị huỷ ngay, không phí request, và mình bắt lỗi một chỗ để hiện màn hình lỗi. Nếu hiện từng phần được, mình dùng `supervisorScope`, và mỗi `async` tự bọc `try/catch` (hoặc `runCatching` nhưng phải ném lại `CancellationException`) để trả về kết quả hoặc trạng thái lỗi riêng. `viewModelScope` vốn dùng `SupervisorJob`, nhưng đó chỉ áp dụng cho các `launch` trực tiếp từ nó; con lồng bên trong vẫn theo luật Job thường. `CoroutineExceptionHandler` chỉ có tác dụng ở coroutine gốc tạo bằng `launch` và chạy sau khi coroutine đã fail, nên mình chỉ dùng để log hoặc gửi crash report, không dùng để phục hồi.",
+      "en": "First I ask the product question: does the screen only make sense with all three, or can it show partial data? Structured concurrency means every coroutine has a parent: the parent waits for all children, cancelling it cancels them, so nothing runs orphaned. Under a regular Job, one failing child cancels the parent and all siblings, and the exception keeps going up. If all three are required, I use `coroutineScope { val a = async { ... }; ... }`: one failure cancels the other two immediately, saving requests, and I catch once to show an error state. If partial data is fine, I use `supervisorScope`, and each `async` wraps its own `try/catch` (or `runCatching`, rethrowing `CancellationException`) to return either a result or its own error state. `viewModelScope` already uses a `SupervisorJob`, but that only applies to coroutines launched directly from it; nested children still follow regular Job rules. `CoroutineExceptionHandler` only works on root `launch` coroutines and runs after the coroutine has already failed, so I use it for logging or crash reporting, never for recovery."
+    },
+    "followUps": [
+      {
+        "vi": "Vì sao đặt `CoroutineExceptionHandler` vào một `launch` con lại không có tác dụng?",
+        "en": "Why does putting a `CoroutineExceptionHandler` on a child `launch` have no effect?"
+      },
+      {
+        "vi": "`withTimeout` throw gì, và vì sao nó có thể bị nhầm với việc huỷ bình thường?",
+        "en": "What does `withTimeout` throw, and why can it be mistaken for ordinary cancellation?"
+      }
+    ]
   }
 ]

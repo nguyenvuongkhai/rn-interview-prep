@@ -842,5 +842,292 @@
       "vi": "`copy` là cách chuẩn để \"sửa\" một data class bất biến: tạo bản mới, chỉ đổi trường cần đổi. Cách này hay dùng cho UI state trong ViewModel, ví dụ `_state.value = _state.value.copy(loading = true)`.",
       "en": "`copy` is the standard way to \"change\" an immutable data class: make a new one with only the fields you need changed. It's common for UI state in a ViewModel, as in `_state.value = _state.value.copy(loading = true)`."
     }
+  },
+  {
+    "id": "android-kotlin-014",
+    "type": "mcq",
+    "topics": [
+      "android/kotlin"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 90,
+    "lessons": [
+      "android-kotlin-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`fun printAll(items: List<Any>)` gọi được với một `List<String>`, nhưng `fun addDefault(items: MutableList<Any>)` gọi với `MutableList<String>` thì lỗi compile. Vì sao?",
+      "en": "`fun printAll(items: List<Any>)` accepts a `List<String>`, but calling `fun addDefault(items: MutableList<Any>)` with a `MutableList<String>` is a compile error. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`List<out E>` là covariant vì chỉ đọc; `MutableList<E>` là invariant vì nó còn nhận ghi, và hàm có thể thêm một `Int` vào danh sách `String`",
+          "en": "`List<out E>` is covariant because it is read-only; `MutableList<E>` is invariant because it also accepts writes, and the function could add an `Int` to a list of `String`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`MutableList` là kiểu Java, và generic của Java không được kiểm tra",
+          "en": "`MutableList` is a Java type, and Java generics are not checked"
+        },
+        "misconception": {
+          "id": "kotlin-java-generics-unchecked",
+          "text": {
+            "vi": "Nghĩ rằng lỗi đến từ Java. `MutableList` là interface của Kotlin, và chính khai báo variance của nó (invariant) làm compiler chặn lời gọi.",
+            "en": "Believing the error comes from Java. `MutableList` is a Kotlin interface, and its own variance (invariant) is what makes the compiler reject the call."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Collection mutable bị copy khi truyền vào hàm, và bản copy không đổi kiểu được",
+          "en": "Mutable collections are copied when passed, and the copy cannot change type"
+        },
+        "misconception": {
+          "id": "kotlin-mutable-copied",
+          "text": {
+            "vi": "Nghĩ rằng truyền collection là copy. Kotlin truyền reference; vì hàm sửa được đúng danh sách của người gọi nên kiểu phải khớp chính xác.",
+            "en": "Believing collections are copied when passed. Kotlin passes a reference; because the function can mutate the caller's own list, the type must match exactly."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Đó chỉ là cảnh báo; lời gọi vẫn compile với unchecked cast",
+          "en": "It is only a warning; the call compiles with an unchecked cast"
+        },
+        "misconception": {
+          "id": "kotlin-variance-warning-only",
+          "text": {
+            "vi": "Nghĩ rằng sai variance chỉ là cảnh báo. Đây là lỗi type mismatch; cảnh báo unchecked cast chỉ xuất hiện khi bạn tự ép kiểu bằng `as`.",
+            "en": "Believing a variance mismatch is only a warning. It is a type-mismatch error; an unchecked-cast warning appears only when you cast yourself with `as`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Kotlin khai báo variance ngay tại kiểu: `List<out E>` chỉ trả `E` ra, nên `List<String>` là một `List<Any>`. `MutableList<E>` vừa nhận vừa trả `E`, nên phải invariant: nếu cho phép thì `addDefault` có thể thêm `42` vào danh sách chỉ chứa `String`. Ở chỗ dùng, có thể viết `MutableList<out Any>` (chỉ đọc) hoặc `MutableList<in String>` (chỉ ghi `String`).",
+      "en": "Kotlin declares variance on the type itself: `List<out E>` only hands `E` out, so a `List<String>` is a `List<Any>`. `MutableList<E>` both takes and returns `E`, so it must be invariant: otherwise `addDefault` could add `42` to a list that should only hold `String`. At the use site you can write `MutableList<out Any>` (read-only) or `MutableList<in String>` (write `String` only)."
+    }
+  },
+  {
+    "id": "android-kotlin-015",
+    "type": "mcq",
+    "topics": [
+      "android/kotlin"
+    ],
+    "kind": "advanced",
+    "difficulty": 2,
+    "estSeconds": 75,
+    "lessons": [
+      "android-kotlin-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Vì sao `inline fun <reified T> Gson.fromJson(json: String): T = fromJson(json, T::class.java)` cần cả `inline` lẫn `reified`?",
+      "en": "Why does `inline fun <reified T> Gson.fromJson(json: String): T = fromJson(json, T::class.java)` need both `inline` and `reified`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Generic bị xoá kiểu lúc chạy; `reified` chỉ hợp lệ trong hàm `inline`, vì thân hàm được chép vào từng chỗ gọi với kiểu thật nên `T::class` có sẵn",
+          "en": "Generics are erased at runtime; `reified` is only allowed on `inline` functions, because the body is copied into each call site with the real type, so `T::class` is available"
+        }
+      },
+      {
+        "text": {
+          "vi": "`reified` làm JVM giữ thông tin generic cho mọi class trong app",
+          "en": "`reified` makes the JVM keep generic information for every class in the app"
+        },
+        "misconception": {
+          "id": "kotlin-reified-global",
+          "text": {
+            "vi": "Nghĩ rằng `reified` thay đổi JVM. Type erasure vẫn còn; `reified` chỉ là compiler thay `T` bằng kiểu thật tại từng chỗ gọi của hàm inline đó.",
+            "en": "Believing `reified` changes the JVM. Erasure still applies; `reified` just means the compiler substitutes the real type for `T` at each call site of that inline function."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`inline` chỉ là gợi ý hiệu năng; bỏ nó đi thì `reified` vẫn chạy",
+          "en": "`inline` is only a performance hint; `reified` still works without it"
+        },
+        "misconception": {
+          "id": "kotlin-reified-without-inline",
+          "text": {
+            "vi": "Nghĩ rằng `reified` không cần `inline`. Bỏ `inline` là lỗi compile: chỉ type parameter của hàm inline mới được `reified`.",
+            "en": "Believing `reified` works without `inline`. Dropping `inline` is a compile error: only type parameters of inline functions can be reified."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`T::class` dùng được trong mọi hàm generic; `reified` chỉ để bỏ cảnh báo",
+          "en": "`T::class` works in any generic function; `reified` only removes a warning"
+        },
+        "misconception": {
+          "id": "kotlin-tclass-anywhere",
+          "text": {
+            "vi": "Nghĩ rằng `T::class` luôn hợp lệ. Với `T` thường, lúc chạy không còn biết `T` là gì, nên compiler báo lỗi; không phải chỉ cảnh báo.",
+            "en": "Believing `T::class` is always valid. With an ordinary `T`, nothing at runtime knows what `T` is, so the compiler reports an error, not a warning."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Trên JVM, `List<User>` và `List<Order>` lúc chạy chỉ còn là `List`. Hàm `inline` được chép vào chỗ gọi, nên compiler có thể thay `T` bằng `User` thật và sinh `User::class.java`. Đó là lý do có `by viewModels<MyViewModel>()` gọn như vậy. Cái giá: hàm inline lớn làm phình bytecode, và không gọi được từ Java như hàm generic thường.",
+      "en": "On the JVM, `List<User>` and `List<Order>` are both just `List` at runtime. An `inline` function is copied into the call site, so the compiler can substitute the real `User` for `T` and emit `User::class.java`. That is what makes helpers like `by viewModels<MyViewModel>()` so concise. The cost: large inline functions bloat bytecode, and reified functions cannot be called from Java like ordinary generic ones."
+    }
+  },
+  {
+    "id": "android-kotlin-016",
+    "type": "spot-bug",
+    "topics": [
+      "android/kotlin"
+    ],
+    "kind": "hard-issue",
+    "difficulty": 3,
+    "estSeconds": 135,
+    "lessons": [
+      "android-kotlin-core"
+    ],
+    "prompt": {
+      "vi": "Mở màn hình chi tiết rồi bấm Back: tiêu đề số đơn trên `OrdersFragment` không cập nhật nữa, và LeakCanary báo rò rỉ một `ConstraintLayout` của view cũ. Dòng nào gây lỗi, và vì sao?",
+      "en": "Open the detail screen and press Back: the order count title on `OrdersFragment` stops updating, and LeakCanary reports a leaked `ConstraintLayout` from the old view. Which line causes it, and why?"
+    },
+    "code": "class OrdersFragment : Fragment(R.layout.fragment_orders) {\n    private val binding by lazy { FragmentOrdersBinding.bind(requireView()) }\n    private val viewModel: OrdersViewModel by viewModels()\n\n    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {\n        viewModel.orders.observe(viewLifecycleOwner) { binding.title.text = \"${it.size} orders\" }\n    }\n}",
+    "answerLine": 2,
+    "causeOptions": [
+      {
+        "text": {
+          "vi": "`by lazy` lưu binding của view đầu tiên; khi view bị huỷ và tạo lại (Fragment nằm trên back stack), binding vẫn trỏ vào view cũ đã tách khỏi màn hình",
+          "en": "`by lazy` caches the binding for the first view; when the view is destroyed and re-created (the Fragment sits on the back stack), the binding still points at the old, detached view"
+        }
+      },
+      {
+        "text": {
+          "vi": "`by viewModels()` tạo ViewModel mới khi quay lại, nên dữ liệu mất",
+          "en": "`by viewModels()` creates a new ViewModel on return, so the data is lost"
+        },
+        "misconception": {
+          "id": "kotlin-viewmodels-recreated",
+          "text": {
+            "vi": "Nghĩ rằng `by viewModels()` tạo ViewModel mới khi view được tạo lại. Nó gắn với Fragment, mà Fragment vẫn sống trên back stack; chỉ view bị huỷ.",
+            "en": "Believing `by viewModels()` makes a fresh ViewModel when the view is re-created. It is scoped to the Fragment, which survives on the back stack; only the view is destroyed."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`observe(viewLifecycleOwner)` ngừng hẳn sau khi view đầu tiên bị huỷ",
+          "en": "`observe(viewLifecycleOwner)` stops for good after the first view is destroyed"
+        },
+        "misconception": {
+          "id": "kotlin-viewowner-once",
+          "text": {
+            "vi": "Nghĩ rằng observer không đăng ký lại. Mỗi lần `onViewCreated` chạy, một observer mới được gắn với `viewLifecycleOwner` mới; nó vẫn chạy, chỉ là ghi vào binding cũ.",
+            "en": "Believing the observer is never re-registered. Each `onViewCreated` attaches a new observer to the new `viewLifecycleOwner`; it does run, it just writes to the stale binding."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Constructor `Fragment(R.layout...)` chỉ inflate layout một lần",
+          "en": "The `Fragment(R.layout...)` constructor inflates the layout only once"
+        },
+        "misconception": {
+          "id": "kotlin-fragment-layout-once",
+          "text": {
+            "vi": "Nghĩ rằng layout chỉ được inflate một lần. Constructor này inflate một view mới mỗi lần `onCreateView` chạy, tức là mỗi lần quay lại từ back stack.",
+            "en": "Believing the layout is inflated only once. That constructor inflates a new view every time `onCreateView` runs, i.e. every return from the back stack."
+          }
+        }
+      }
+    ],
+    "answerCause": 0,
+    "explanation": {
+      "vi": "Fragment trên back stack sống lâu hơn view của nó. `lazy` chỉ chạy một lần, nên `binding` giữ view đầu tiên mãi: UI mới không được cập nhật và view cũ bị rò rỉ. Sửa: tạo binding trong `onViewCreated` (`val binding = FragmentOrdersBinding.bind(view)`) và dùng biến cục bộ, hoặc dùng `_binding` nullable và gán `null` trong `onDestroyView`.",
+      "en": "A Fragment on the back stack outlives its view. `lazy` runs only once, so `binding` holds the first view forever: the new UI never updates and the old view leaks. Fix: create the binding in `onViewCreated` (`val binding = FragmentOrdersBinding.bind(view)`) and use the local, or keep a nullable `_binding` and set it to `null` in `onDestroyView`."
+    }
+  },
+  {
+    "id": "android-kotlin-017",
+    "type": "mcq",
+    "topics": [
+      "android/kotlin"
+    ],
+    "kind": "advanced",
+    "difficulty": 3,
+    "estSeconds": 105,
+    "lessons": [
+      "android-kotlin-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`class LoggingList<T>(private val inner: MutableList<T>) : MutableList<T> by inner { override fun add(element: T): Boolean { println(\"add\"); return inner.add(element) } }`. Gọi `list.addAll(listOf(a, b))` thì in ra gì?",
+      "en": "`class LoggingList<T>(private val inner: MutableList<T>) : MutableList<T> by inner { override fun add(element: T): Boolean { println(\"add\"); return inner.add(element) } }`. What does `list.addAll(listOf(a, b))` print?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Không in gì: `addAll` được chuyển thẳng sang `inner.addAll`, và bên trong `inner` không biết tới hàm `add` bạn override",
+          "en": "Nothing: `addAll` is forwarded straight to `inner.addAll`, and inside `inner` your overridden `add` is unknown"
+        }
+      },
+      {
+        "text": {
+          "vi": "In \"add\" hai lần: `addAll` gọi `add` cho từng phần tử và chạy vào hàm override",
+          "en": "\"add\" twice: `addAll` calls `add` for each element and hits the override"
+        },
+        "misconception": {
+          "id": "kotlin-delegation-is-inheritance",
+          "text": {
+            "vi": "Nghĩ rằng delegation giống kế thừa. `by inner` sinh ra các hàm chuyển tiếp sang `inner`; bên trong `inner`, `this` là `inner`, nên hàm override của bạn không được gọi.",
+            "en": "Believing delegation behaves like inheritance. `by inner` generates methods that forward to `inner`; inside `inner`, `this` is `inner`, so your override is never called."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Lỗi compile: không được override hàm của interface đã delegate",
+          "en": "Compile error: you cannot override a method of a delegated interface"
+        },
+        "misconception": {
+          "id": "kotlin-delegation-no-override",
+          "text": {
+            "vi": "Nghĩ rằng delegation cấm override. Override là hợp lệ; compiler dùng hàm của bạn thay cho hàm chuyển tiếp, nhưng chỉ với lời gọi đi qua `LoggingList`.",
+            "en": "Believing delegation forbids overrides. Overriding is allowed; the compiler uses your method instead of the forwarder, but only for calls made on `LoggingList`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "In \"add\" một lần cho cả lời gọi",
+          "en": "\"add\" once for the whole call"
+        },
+        "misconception": {
+          "id": "kotlin-delegation-logs-once",
+          "text": {
+            "vi": "Nghĩ rằng compiler dồn mọi hàm sửa đổi qua `add`. Mỗi hàm của interface được chuyển tiếp riêng; `addAll` không đi qua `add` của bạn chút nào.",
+            "en": "Believing the compiler routes every mutating method through `add`. Each interface method is forwarded separately; `addAll` never goes through your `add`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Class delegation là composition: compiler sinh `override fun addAll(...) = inner.addAll(...)`. Khác với kế thừa (`ArrayList` + `super`), không có virtual dispatch quay lại object bọc ngoài. Muốn log mọi lần thêm thì phải override cả `addAll`, `add(index, element)` và các hàm khác. Đây là lý do delegation an toàn hơn kế thừa (không phụ thuộc chi tiết cài đặt của lớp cha), nhưng phải override đủ.",
+      "en": "Class delegation is composition: the compiler generates `override fun addAll(...) = inner.addAll(...)`. Unlike inheritance (`ArrayList` plus `super`), there is no virtual dispatch back into the wrapper. To log every insertion you must also override `addAll`, `add(index, element)` and the rest. That is why delegation is safer than inheritance (no dependence on the parent's implementation details), but you have to override everything you care about."
+    }
   }
 ]

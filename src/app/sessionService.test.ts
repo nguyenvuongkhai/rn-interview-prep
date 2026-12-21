@@ -159,4 +159,28 @@ describe('session service', () => {
     const s = await service.startTopicPractice('render/memo', NOW);
     expect(s.itemIds.slice(0, 5)).toEqual(['m5', 'm6', 'm7', 'm8', 'm9']);
   });
+
+  it('stores the track and builds tests from that track only', async () => {
+    const tracked: Content = {
+      ...content,
+      topics: [...content.topics, topic('ios'), topic('ios/swift', 'ios')],
+      items: [
+        ...Array.from({ length: 6 }, (_, i) => mcq(`r${i}`)),
+        ...Array.from({ length: 6 }, (_, i) => mcq(`i${i}`, { topics: ['ios/swift'] })),
+      ],
+    };
+    const repo = createMemoryRepo();
+    const service = createSessionService(repo, tracked);
+    expect(await service.getTrack()).toBe('all');
+    await service.setTrack('ios');
+    expect(await service.getTrack()).toBe('ios');
+    const overview = await service.overview(15, NOW);
+    expect(overview.track).toBe('ios');
+    expect(overview.plan.itemIds.length).toBeGreaterThan(0);
+    expect(overview.plan.itemIds.every((id) => id.startsWith('i'))).toBe(true);
+    const session = await service.start(15, NOW);
+    expect(session.itemIds.every((id) => id.startsWith('i'))).toBe(true);
+    await repo.setSetting('track', 'web');
+    expect(await service.getTrack()).toBe('all');
+  });
 });

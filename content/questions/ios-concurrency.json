@@ -557,5 +557,241 @@
         "en": "How would you test this view model?"
       }
     ]
+  },
+  {
+    "id": "ios-concurrency-009",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Trong một task chạy trên main actor, dòng `let user = try await api.loadUser()` đang chờ mạng. Main thread lúc đó làm gì?",
+      "en": "In a task on the main actor, `let user = try await api.loadUser()` is waiting for the network. What is the main thread doing?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Rảnh để chạy việc khác (UI vẫn mượt); task chạy tiếp khi có kết quả",
+          "en": "It's free to do other work (the UI stays responsive); the task resumes when the result arrives"
+        }
+      },
+      {
+        "text": {
+          "vi": "Bị chặn cho tới khi `loadUser()` trả về",
+          "en": "It's blocked until `loadUser()` returns"
+        },
+        "misconception": {
+          "id": "swift-await-blocks",
+          "text": {
+            "vi": "Nghĩ rằng `await` chặn thread. `await` tạm dừng task và trả thread lại để làm việc khác.",
+            "en": "Believing `await` blocks the thread. `await` suspends the task and gives the thread back for other work."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Bị deadlock vì main actor đang chờ chính nó",
+          "en": "It deadlocks, because the main actor is waiting on itself"
+        },
+        "misconception": {
+          "id": "swift-await-deadlock",
+          "text": {
+            "vi": "Nghĩ rằng `await` trên main actor gây deadlock. Task bị tạm dừng chứ không giữ main actor, nên không có deadlock.",
+            "en": "Believing `await` on the main actor deadlocks. The task is suspended and doesn't hold the main actor, so there is no deadlock."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Đây là khác biệt giữa *suspend* và *block*. Khi gặp `await`, task nhường thread; main actor tiếp tục xử lý cử chạm và vẽ màn hình. Khi có kết quả, task chạy tiếp trên main actor.",
+      "en": "This is the difference between *suspending* and *blocking*. At `await` the task gives up the thread, and the main actor keeps handling touches and drawing. When the result arrives, the task resumes on the main actor."
+    }
+  },
+  {
+    "id": "ios-concurrency-010",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "`Button(\"Tải\") { await model.load() }` báo lỗi vì action của Button là hàm đồng bộ. Sửa thế nào là đúng?",
+      "en": "`Button(\"Load\") { await model.load() }` fails because a Button's action is synchronous. What's the right fix?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Bọc lại: `Task { await model.load() }`",
+          "en": "Wrap it: `Task { await model.load() }`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Đánh dấu closure là `async`: `{ () async in await model.load() }`",
+          "en": "Mark the closure `async`: `{ () async in await model.load() }`"
+        },
+        "misconception": {
+          "id": "swift-async-closure-anywhere",
+          "text": {
+            "vi": "Nghĩ rằng có thể truyền closure `async` vào chỗ cần closure đồng bộ. Kiểu không khớp nên vẫn lỗi; phải tạo `Task` để vào ngữ cảnh async.",
+            "en": "Believing you can pass an `async` closure where a synchronous one is expected. The types don't match, so it still fails; you need a `Task` to enter an async context."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Dùng `DispatchQueue.main.async { await model.load() }`",
+          "en": "Use `DispatchQueue.main.async { await model.load() }`"
+        },
+        "misconception": {
+          "id": "swift-gcd-async-context",
+          "text": {
+            "vi": "Nghĩ rằng `DispatchQueue.async` tạo ngữ cảnh async của Swift concurrency. Closure của GCD vẫn là đồng bộ nên không dùng được `await`.",
+            "en": "Believing `DispatchQueue.async` creates a Swift concurrency async context. A GCD closure is still synchronous, so `await` isn't allowed there."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Chỉ gọi được hàm `async` từ một ngữ cảnh async. `Task { }` tạo một task mới từ code đồng bộ (kế thừa actor hiện tại, ở đây là main actor). Trong SwiftUI cũng có thể dùng modifier `.task` khi muốn chạy lúc view hiện ra.",
+      "en": "An `async` function can only be called from an async context. `Task { }` starts a new task from synchronous code (inheriting the current actor, here the main actor). In SwiftUI the `.task` modifier is another option when the work should start as the view appears."
+    }
+  },
+  {
+    "id": "ios-concurrency-011",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Hàm khai báo `func load() async throws -> User`. Gọi nó thế nào?",
+      "en": "A function is declared `func load() async throws -> User`. How do you call it?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`let user = try await load()`",
+          "en": "`let user = try await load()`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`let user = await try load()`",
+          "en": "`let user = await try load()`"
+        },
+        "misconception": {
+          "id": "swift-await-try-order",
+          "text": {
+            "vi": "Đảo thứ tự từ khoá. Swift yêu cầu `try` đứng trước `await`; viết `await try` là lỗi biên dịch.",
+            "en": "Swapping the keyword order. Swift requires `try` before `await`; `await try` is a compile error."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`let user = await load()`, lỗi sẽ bị bỏ qua",
+          "en": "`let user = await load()`; errors are just ignored"
+        },
+        "misconception": {
+          "id": "swift-await-ignores-errors",
+          "text": {
+            "vi": "Nghĩ rằng `await` tự nuốt lỗi. Hàm `throws` bắt buộc có `try` (hoặc `try?`, `try!`) dù có `async` hay không.",
+            "en": "Believing `await` swallows errors. A `throws` function always needs `try` (or `try?`, `try!`), async or not."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`async` cần `await`, `throws` cần `try`; khi có cả hai thì viết `try await`. Lỗi được bắt bằng `do`/`catch` như hàm đồng bộ.",
+      "en": "`async` needs `await` and `throws` needs `try`; with both you write `try await`. Errors are caught with `do`/`catch`, just like synchronous code."
+    }
+  },
+  {
+    "id": "ios-concurrency-012",
+    "type": "mcq",
+    "topics": [
+      "ios/concurrency"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-concurrency-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Trong một hàm `async`, cần chờ 1 giây trước khi thử lại. Nên viết gì?",
+      "en": "Inside an `async` function you need to wait 1 second before retrying. What should you write?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`try await Task.sleep(for: .seconds(1))`",
+          "en": "`try await Task.sleep(for: .seconds(1))`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Thread.sleep(forTimeInterval: 1)`",
+          "en": "`Thread.sleep(forTimeInterval: 1)`"
+        },
+        "misconception": {
+          "id": "swift-thread-sleep-async",
+          "text": {
+            "vi": "Nghĩ rằng `Thread.sleep` ổn trong code async. Nó chặn cả thread đang chạy; nếu là main thread thì UI bị đứng 1 giây.",
+            "en": "Believing `Thread.sleep` is fine in async code. It blocks the whole thread; on the main thread the UI freezes for a second."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`sleep(1)`, vì trong hàm `async` nó tự thành không chặn",
+          "en": "`sleep(1)`, because inside an `async` function it becomes non-blocking"
+        },
+        "misconception": {
+          "id": "swift-async-makes-nonblocking",
+          "text": {
+            "vi": "Nghĩ rằng hàm `async` biến mọi lời gọi bên trong thành không chặn. Chỉ các điểm `await` mới nhường thread; code đồng bộ bên trong vẫn chặn.",
+            "en": "Believing an `async` function makes every call inside it non-blocking. Only `await` points give up the thread; synchronous code inside still blocks."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`Task.sleep` tạm dừng task mà không giữ thread, và ném lỗi nếu task bị huỷ trong lúc chờ (nên có `try`). `Thread.sleep` và `sleep` chặn thread, không nên dùng trong Swift concurrency.",
+      "en": "`Task.sleep` suspends the task without holding a thread, and throws if the task is cancelled while waiting (hence `try`). `Thread.sleep` and `sleep` block the thread and don't belong in Swift concurrency."
+    }
   }
 ]

@@ -551,5 +551,300 @@
         "en": "How does an actor differ from a class?"
       }
     ]
+  },
+  {
+    "id": "ios-swift-009",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Đoạn `let numbers = [1, 2]` rồi `numbers.append(3)` cho kết quả gì?",
+      "en": "What happens with `let numbers = [1, 2]` followed by `numbers.append(3)`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Lỗi biên dịch: mảng khai báo bằng `let` không đổi được",
+          "en": "A compile error: an array declared with `let` cannot change"
+        }
+      },
+      {
+        "text": {
+          "vi": "Chạy được, `let` chỉ khoá biến chứ không khoá nội dung mảng",
+          "en": "It works; `let` only fixes the variable, not the array's contents"
+        },
+        "misconception": {
+          "id": "swift-let-shallow",
+          "text": {
+            "vi": "Nghĩ rằng `let` chỉ khoá tham chiếu như `final` trong Java. Array trong Swift là value type, nên `let` khoá toàn bộ giá trị, kể cả các phần tử.",
+            "en": "Believing `let` only fixes a reference, like Java's `final`. Swift arrays are value types, so `let` makes the whole value immutable, elements included."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Biên dịch được nhưng crash khi chạy",
+          "en": "It compiles but crashes at runtime"
+        },
+        "misconception": {
+          "id": "swift-let-runtime",
+          "text": {
+            "vi": "Nghĩ rằng vi phạm `let` bị phát hiện lúc chạy. Swift kiểm tra tính bất biến lúc biên dịch.",
+            "en": "Believing a `let` violation is caught at runtime. Swift checks immutability at compile time."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Array, String, Dictionary trong Swift là struct. Với value type, `let` nghĩa là cả giá trị không đổi, nên gọi hàm `mutating` như `append` là lỗi biên dịch. Muốn thêm phần tử thì khai báo `var`.",
+      "en": "Array, String and Dictionary are structs in Swift. For a value type, `let` means the whole value is constant, so calling a `mutating` method like `append` is a compile error. Declare it with `var` to add elements."
+    }
+  },
+  {
+    "id": "ios-swift-010",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Sau dòng `guard let name = user.name else { return }`, biến `name` dùng được ở đâu và có kiểu gì?",
+      "en": "After `guard let name = user.name else { return }`, where can `name` be used and what type is it?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Ở phần còn lại của hàm, kiểu `String` không optional",
+          "en": "In the rest of the function, as a non-optional `String`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Chỉ bên trong cặp ngoặc của `guard`",
+          "en": "Only inside the `guard` braces"
+        },
+        "misconception": {
+          "id": "swift-guard-scope",
+          "text": {
+            "vi": "Nhầm `guard let` với `if let`. Biến của `if let` chỉ sống trong khối `if`; biến của `guard let` sống ở phần code phía sau `guard`.",
+            "en": "Mixing up `guard let` with `if let`. An `if let` binding lives inside the `if` block; a `guard let` binding lives in the code after the `guard`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Ở phần còn lại của hàm, nhưng vẫn là `String?`",
+          "en": "In the rest of the function, but still a `String?`"
+        },
+        "misconception": {
+          "id": "swift-guard-still-optional",
+          "text": {
+            "vi": "Nghĩ rằng `guard let` chỉ kiểm tra mà không unwrap. Nó vừa kiểm tra vừa gắn giá trị đã unwrap vào tên mới.",
+            "en": "Believing `guard let` checks without unwrapping. It both checks and binds the unwrapped value to the new name."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`guard let` thoát sớm khi giá trị là `nil` (khối `else` bắt buộc phải `return`, `throw`...). Qua được `guard` thì `name` là `String` và dùng được tới hết phạm vi. Vì vậy `guard` hay dùng để kiểm tra đầu vào ở đầu hàm.",
+      "en": "`guard let` exits early when the value is `nil` (its `else` must `return`, `throw` and so on). Past the `guard`, `name` is a `String` for the rest of the scope, which is why `guard` is the usual way to check inputs at the top of a function."
+    }
+  },
+  {
+    "id": "ios-swift-011",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Dòng `let n = Int(\"abc\")!` làm gì khi chạy?",
+      "en": "What does `let n = Int(\"abc\")!` do at runtime?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Crash, vì `Int(\"abc\")` trả về `nil` và `!` ép unwrap `nil`",
+          "en": "It crashes, because `Int(\"abc\")` returns `nil` and `!` force-unwraps `nil`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Gán `n = 0`",
+          "en": "It sets `n = 0`"
+        },
+        "misconception": {
+          "id": "swift-force-unwrap-default",
+          "text": {
+            "vi": "Nghĩ rằng ép unwrap `nil` cho ra giá trị mặc định. Không có mặc định nào: chương trình dừng với lỗi. Muốn mặc định thì dùng `?? 0`.",
+            "en": "Believing force-unwrapping `nil` gives a default value. There is no default: the program traps. Use `?? 0` for a default."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không biên dịch được vì trình biên dịch biết `\"abc\"` không phải số",
+          "en": "It doesn't compile, because the compiler knows `\"abc\"` isn't a number"
+        },
+        "misconception": {
+          "id": "swift-compiler-knows-nil",
+          "text": {
+            "vi": "Nghĩ rằng trình biên dịch phát hiện được giá trị `nil` cụ thể. Nó chỉ biết kiểu là `Int?`; việc chuỗi có parse được hay không chỉ biết lúc chạy.",
+            "en": "Believing the compiler can spot a specific `nil`. It only knows the type is `Int?`; whether the string parses is only known at runtime."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`Int(String)` trả về `Int?` vì chuỗi có thể không phải số. `!` nói với Swift \"chắc chắn có giá trị\"; nếu sai thì app crash. Trong code thật nên dùng `if let`, `guard let` hoặc `??`.",
+      "en": "`Int(String)` returns `Int?` because the string may not be a number. `!` tells Swift \"there is definitely a value\"; if that's wrong, the app crashes. Real code should use `if let`, `guard let` or `??`."
+    }
+  },
+  {
+    "id": "ios-swift-012",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cần lưu các tag không trùng nhau và kiểm tra rất nhiều lần `tags.contains(x)`, thứ tự không quan trọng. Nên dùng kiểu nào?",
+      "en": "You need to store tags with no duplicates and call `tags.contains(x)` very often; order doesn't matter. Which type fits?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`Set<String>`",
+          "en": "`Set<String>`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`[String]`, vì `contains` trên mảng cũng nhanh như vậy",
+          "en": "`[String]`, because `contains` on an array is just as fast"
+        },
+        "misconception": {
+          "id": "swift-array-contains-fast",
+          "text": {
+            "vi": "Nghĩ rằng `contains` trên mảng nhanh như trên Set. Mảng phải duyệt từng phần tử (O(n)); Set dùng hash nên trung bình O(1).",
+            "en": "Believing `contains` on an array is as fast as on a Set. An array checks every element (O(n)); a Set uses hashing, O(1) on average."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`[String]`, vì Swift tự bỏ phần tử trùng khi `append`",
+          "en": "`[String]`, because Swift drops duplicates on `append`"
+        },
+        "misconception": {
+          "id": "swift-array-dedupes",
+          "text": {
+            "vi": "Nghĩ rằng mảng tự loại phần tử trùng. Mảng giữ mọi phần tử theo thứ tự thêm vào, kể cả trùng; chỉ Set đảm bảo duy nhất.",
+            "en": "Believing arrays drop duplicates. An array keeps every element in insertion order, duplicates included; only a Set guarantees uniqueness."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Set không có thứ tự, không chứa phần tử trùng và tra cứu theo hash, nên `contains` nhanh. Phần tử phải là `Hashable` (như `String`). Mảng hợp khi cần thứ tự hoặc cho phép trùng.",
+      "en": "A Set is unordered, holds no duplicates and looks elements up by hash, so `contains` is fast. Its elements must be `Hashable` (as `String` is). Use an array when you need order or duplicates."
+    }
+  },
+  {
+    "id": "ios-swift-013",
+    "type": "mcq",
+    "topics": [
+      "ios/swift"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swift-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cho `struct User { var name: String }` và `var users = [User(name: \"An\")]`. Sau `var u = users[0]; u.name = \"Bình\"`, `users[0].name` là gì?",
+      "en": "Given `struct User { var name: String }` and `var users = [User(name: \"An\")]`, what is `users[0].name` after `var u = users[0]; u.name = \"Binh\"`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Vẫn là `\"An\"`, vì `u` là một bản sao",
+          "en": "Still `\"An\"`, because `u` is a copy"
+        }
+      },
+      {
+        "text": {
+          "vi": "Thành tên mới, vì `u` trỏ tới phần tử trong mảng",
+          "en": "The new name, because `u` points to the element in the array"
+        },
+        "misconception": {
+          "id": "swift-struct-element-reference",
+          "text": {
+            "vi": "Nghĩ rằng lấy phần tử struct từ mảng là lấy tham chiếu. Struct được sao chép khi gán; muốn sửa trong mảng thì viết `users[0].name = ...`.",
+            "en": "Believing reading a struct element from an array gives a reference. Structs are copied on assignment; to change the array, write `users[0].name = ...`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Lỗi biên dịch, vì phần tử của mảng không sửa được",
+          "en": "A compile error, because array elements can't be changed"
+        },
+        "misconception": {
+          "id": "swift-array-elements-frozen",
+          "text": {
+            "vi": "Nghĩ rằng phần tử mảng không sửa được. Mảng khai báo `var` sửa được trực tiếp, ví dụ `users[0].name = \"Bình\"`.",
+            "en": "Believing array elements can't change. An array declared with `var` can be changed in place, for example `users[0].name = \"Binh\"`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Struct là value type: `var u = users[0]` tạo một bản sao độc lập. Sửa `u` không ảnh hưởng mảng. Nếu `User` là class thì cả hai cùng trỏ tới một đối tượng và mảng sẽ thấy tên mới. Đây là câu hỏi nối tiếp hay gặp sau câu struct và class.",
+      "en": "Structs are value types: `var u = users[0]` makes an independent copy, so changing `u` leaves the array alone. If `User` were a class, both would point to one object and the array would see the new name. It's a common follow-up to the struct-versus-class question."
+    }
   }
 ]

@@ -1043,3 +1043,18 @@ npm run check
 ```
 
 Then `npm run dev` and walk through the checks in Tasks 3, 5 and 7.
+
+---
+
+### Task 8 (addendum): Test track setting
+
+See the spec section "Bổ sung: chọn track cho bài test".
+
+**Files:** create `src/app/track.ts`, `src/app/track.test.ts`; modify `src/app/sessionService.ts`, `src/app/sessionService.test.ts`, `src/app/backup.ts`, `src/app/backup.test.ts`, `src/i18n/strings.ts`, `src/screens/SettingsScreen.tsx`, `src/screens/TodayScreen.tsx`.
+
+- [ ] `src/app/track.ts`: `TRACK_SETTING = 'track'`, `type Track = 'all' | 'rn' | 'ios' | 'android'`, `TRACKS`, `isTrack`, `readTrack` (unknown → `'all'`), `itemTrack(item, groupOf)`, `filterByTrack(items, topics, track)` (same array for `'all'`).
+- [ ] Service: `track()` helper, `getTrack`/`setTrack`, `Overview.track`, `plan()` takes the filtered items.
+- [ ] Backup validator and test.
+- [ ] Strings, Settings section before difficulty, Today line "Track: iOS · Level: Mid".
+- [ ] Verification (owner runs): `npm run check`; in the app choose iOS + Mid and start a 30-minute test: only iOS questions, possibly shorter than 30 minutes.
+- [ ] Commit: `P11: let tests use a single track`.

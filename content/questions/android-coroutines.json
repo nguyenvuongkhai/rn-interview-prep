@@ -557,5 +557,241 @@
         "en": "How does React Native deal with process death compared with a native app?"
       }
     ]
+  },
+  {
+    "id": "android-coroutines-009",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Chỉ riêng việc đánh dấu một hàm là `suspend` thì có tác dụng gì?",
+      "en": "On its own, what does marking a function `suspend` do?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Cho phép hàm tạm dừng mà không chặn thread, và chỉ gọi được từ coroutine hoặc hàm `suspend` khác",
+          "en": "It lets the function pause without blocking a thread, and it can only be called from a coroutine or another `suspend` function"
+        }
+      },
+      {
+        "text": {
+          "vi": "Tự chuyển hàm sang chạy trên background thread",
+          "en": "It moves the function onto a background thread"
+        },
+        "misconception": {
+          "id": "kotlin-suspend-background",
+          "text": {
+            "vi": "Nghĩ rằng `suspend` tự chạy ở background. Hàm `suspend` chạy trên dispatcher của coroutine gọi nó; muốn đổi thread thì dùng `withContext`.",
+            "en": "Believing `suspend` runs code in the background. A `suspend` function runs on the caller's dispatcher; use `withContext` to switch threads."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Làm hàm chạy song song với code gọi nó",
+          "en": "It makes the function run in parallel with its caller"
+        },
+        "misconception": {
+          "id": "kotlin-suspend-parallel",
+          "text": {
+            "vi": "Nghĩ rằng gọi hàm `suspend` là chạy song song. Lời gọi vẫn tuần tự: code gọi chờ hàm xong rồi mới chạy tiếp.",
+            "en": "Believing calling a `suspend` function runs it in parallel. The call is still sequential: the caller waits for it to finish before going on."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`suspend` chỉ đánh dấu hàm có thể tạm dừng (ví dụ ở `delay` hay lời gọi mạng) và nhường thread trong lúc chờ. Nó không đổi thread, không tạo song song. Song song cần `launch`/`async`, đổi thread cần `withContext`.",
+      "en": "`suspend` only marks a function that can pause (at `delay` or a network call, say) and give up the thread while waiting. It doesn't switch threads or add parallelism: parallelism needs `launch`/`async`, switching threads needs `withContext`."
+    }
+  },
+  {
+    "id": "android-coroutines-010",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cần chạy một việc trong coroutine và lấy kết quả của nó. Nên dùng gì?",
+      "en": "You need to run work in a coroutine and get its result. What should you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`async { }`, rồi gọi `await()` trên `Deferred` nó trả về",
+          "en": "`async { }`, then call `await()` on the `Deferred` it returns"
+        }
+      },
+      {
+        "text": {
+          "vi": "`launch { }`, vì nó trả về giá trị của khối lệnh",
+          "en": "`launch { }`, because it returns the block's value"
+        },
+        "misconception": {
+          "id": "kotlin-launch-returns",
+          "text": {
+            "vi": "Nghĩ rằng `launch` trả về kết quả. `launch` trả về `Job`, chỉ dùng để chờ hoặc huỷ, không mang giá trị.",
+            "en": "Believing `launch` returns a result. `launch` returns a `Job`, for waiting or cancelling only; it carries no value."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`async { }`; kết quả có ngay khi `async` trả về",
+          "en": "`async { }`; the result is ready as soon as `async` returns"
+        },
+        "misconception": {
+          "id": "kotlin-async-immediate",
+          "text": {
+            "vi": "Nghĩ rằng `async` trả về kết quả ngay. Nó trả về `Deferred` ngay lập tức; giá trị chỉ có khi gọi `await()`.",
+            "en": "Believing `async` hands back the result immediately. It returns a `Deferred` right away; the value is only available through `await()`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`launch` cho việc \"chạy rồi quên\" và trả về `Job`. `async` trả về `Deferred<T>`; `await()` tạm dừng tới khi có kết quả. Lỗi trong `async` được ném ra lúc `await()`.",
+      "en": "`launch` is for fire-and-forget work and returns a `Job`. `async` returns a `Deferred<T>`, and `await()` suspends until the result is ready. An error inside `async` is thrown at `await()`."
+    }
+  },
+  {
+    "id": "android-coroutines-011",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Dòng `val text = withContext(Dispatchers.IO) { file.readText() }` làm gì?",
+      "en": "What does `val text = withContext(Dispatchers.IO) { file.readText() }` do?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Chạy khối lệnh trên `Dispatchers.IO`, tạm dừng coroutine hiện tại tới khi xong rồi trả về kết quả",
+          "en": "It runs the block on `Dispatchers.IO`, suspends the current coroutine until it finishes, and returns the result"
+        }
+      },
+      {
+        "text": {
+          "vi": "Khởi động một coroutine song song và trả về ngay",
+          "en": "It starts a parallel coroutine and returns immediately"
+        },
+        "misconception": {
+          "id": "kotlin-withcontext-fire-forget",
+          "text": {
+            "vi": "Nhầm `withContext` với `launch`. `withContext` chờ khối lệnh xong và trả về giá trị của nó; code phía sau chạy sau khi có `text`.",
+            "en": "Mixing up `withContext` with `launch`. `withContext` waits for its block and returns its value; the code after it runs once `text` is ready."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chặn main thread cho tới khi đọc file xong",
+          "en": "It blocks the main thread until the file is read"
+        },
+        "misconception": {
+          "id": "kotlin-withcontext-blocks",
+          "text": {
+            "vi": "Nghĩ rằng chờ `withContext` là chặn thread gọi. Coroutine gọi bị tạm dừng; main thread vẫn rảnh trong lúc IO thread đọc file.",
+            "en": "Believing waiting on `withContext` blocks the calling thread. The calling coroutine is suspended; the main thread stays free while an IO thread reads the file."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`withContext` đổi dispatcher cho một đoạn code và trả kết quả về. Đây là cách chuẩn để làm một hàm \"main-safe\": gọi từ main thread vẫn an toàn vì phần chặn chạy trên IO.",
+      "en": "`withContext` switches the dispatcher for a block and returns its result. It's the standard way to make a function main-safe: calling it from the main thread is fine because the blocking part runs on IO."
+    }
+  },
+  {
+    "id": "android-coroutines-012",
+    "type": "mcq",
+    "topics": [
+      "android/coroutines"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-coroutines-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Trong coroutine chạy trên `Dispatchers.Main`, cần chờ 1 giây trước khi thử lại. Nên viết gì?",
+      "en": "In a coroutine on `Dispatchers.Main`, you need to wait 1 second before retrying. What should you write?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`delay(1000)`",
+          "en": "`delay(1000)`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Thread.sleep(1000)`",
+          "en": "`Thread.sleep(1000)`"
+        },
+        "misconception": {
+          "id": "kotlin-thread-sleep-coroutine",
+          "text": {
+            "vi": "Nghĩ rằng `Thread.sleep` ổn trong coroutine. Nó chặn main thread 1 giây, làm UI đứng và có thể gây ANR.",
+            "en": "Believing `Thread.sleep` is fine in a coroutine. It blocks the main thread for a second, freezing the UI and risking an ANR."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`Thread.sleep(1000)`, vì trong coroutine nó tự thành không chặn",
+          "en": "`Thread.sleep(1000)`, because inside a coroutine it becomes non-blocking"
+        },
+        "misconception": {
+          "id": "kotlin-coroutine-makes-nonblocking",
+          "text": {
+            "vi": "Nghĩ rằng coroutine biến mọi lời gọi thành không chặn. Chỉ hàm `suspend` như `delay` mới nhường thread; `Thread.sleep` vẫn chặn.",
+            "en": "Believing a coroutine makes every call non-blocking. Only `suspend` functions such as `delay` give up the thread; `Thread.sleep` still blocks."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`delay` là hàm `suspend`: coroutine tạm dừng 1 giây trong khi main thread tiếp tục vẽ UI. `delay` cũng dừng sớm nếu coroutine bị huỷ.",
+      "en": "`delay` is a `suspend` function: the coroutine pauses for a second while the main thread keeps drawing the UI. `delay` also stops early if the coroutine is cancelled."
+    }
   }
 ]

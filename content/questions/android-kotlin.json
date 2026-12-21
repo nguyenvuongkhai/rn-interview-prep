@@ -547,5 +547,300 @@
         "en": "How do `lateinit` and `by lazy` differ?"
       }
     ]
+  },
+  {
+    "id": "android-kotlin-009",
+    "type": "mcq",
+    "topics": [
+      "android/kotlin"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-kotlin-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Đoạn `val items = mutableListOf(1, 2)` rồi `items.add(3)` cho kết quả gì?",
+      "en": "What happens with `val items = mutableListOf(1, 2)` followed by `items.add(3)`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Chạy được, `items` thành `[1, 2, 3]`; `val` chỉ cấm gán lại biến",
+          "en": "It works and `items` becomes `[1, 2, 3]`; `val` only forbids reassigning the variable"
+        }
+      },
+      {
+        "text": {
+          "vi": "Lỗi biên dịch vì `val` làm list bất biến",
+          "en": "A compile error, because `val` makes the list immutable"
+        },
+        "misconception": {
+          "id": "kotlin-val-deep",
+          "text": {
+            "vi": "Nghĩ rằng `val` làm đối tượng bất biến. `val` chỉ cấm gán lại tham chiếu; đối tượng `MutableList` bên trong vẫn sửa được.",
+            "en": "Believing `val` makes the object immutable. `val` only forbids reassigning the reference; the `MutableList` it points to can still change."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Biên dịch được nhưng ném exception khi chạy",
+          "en": "It compiles but throws at runtime"
+        },
+        "misconception": {
+          "id": "kotlin-val-runtime",
+          "text": {
+            "vi": "Nghĩ rằng sửa list của `val` bị chặn lúc chạy. Không có gì bị chặn ở đây: `add` trên `MutableList` hợp lệ.",
+            "en": "Believing changes to a `val` list are stopped at runtime. Nothing stops it here: `add` on a `MutableList` is valid."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`val` giống `final` trong Java: không gán lại được, nhưng đối tượng vẫn có thể thay đổi. Muốn list không sửa được thì dùng kiểu `List` (từ `listOf`). Đây là điểm khác với `let` của mảng Swift.",
+      "en": "`val` is like Java's `final`: it can't be reassigned, but the object can still change. For a list that can't change, use the read-only `List` type (from `listOf`). This differs from `let` on a Swift array."
+    }
+  },
+  {
+    "id": "android-kotlin-010",
+    "type": "mcq",
+    "topics": [
+      "android/kotlin"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-kotlin-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Dòng `val n: Int = \"abc\".toIntOrNull()!!` làm gì khi chạy?",
+      "en": "What does `val n: Int = \"abc\".toIntOrNull()!!` do at runtime?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Ném `NullPointerException`, vì `toIntOrNull()` trả về `null`",
+          "en": "It throws a `NullPointerException`, because `toIntOrNull()` returns `null`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Gán `n = 0`",
+          "en": "It sets `n = 0`"
+        },
+        "misconception": {
+          "id": "kotlin-bangbang-default",
+          "text": {
+            "vi": "Nghĩ rằng `!!` trên `null` cho giá trị mặc định. `!!` ném exception; muốn mặc định thì dùng `?: 0`.",
+            "en": "Believing `!!` on `null` gives a default. `!!` throws; use `?: 0` for a default."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Không biên dịch được vì trình biên dịch biết chuỗi không phải số",
+          "en": "It doesn't compile, because the compiler knows the string isn't a number"
+        },
+        "misconception": {
+          "id": "kotlin-compiler-knows-null",
+          "text": {
+            "vi": "Nghĩ rằng trình biên dịch biết giá trị cụ thể là `null`. Nó chỉ biết kiểu là `Int?`; kết quả parse chỉ biết lúc chạy.",
+            "en": "Believing the compiler knows the value is `null`. It only knows the type is `Int?`; the parse result is only known at runtime."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`!!` nói \"chắc chắn không null\"; nếu sai thì ném `NullPointerException`. Cách an toàn: `?.`, `?: giá trị mặc định`, hoặc kiểm tra `if (x != null)` để smart cast.",
+      "en": "`!!` says \"definitely not null\"; if that's wrong, it throws a `NullPointerException`. Safer options are `?.`, `?: default`, or an `if (x != null)` check that smart-casts."
+    }
+  },
+  {
+    "id": "android-kotlin-011",
+    "type": "mcq",
+    "topics": [
+      "android/kotlin"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-kotlin-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Với `code: Int`, viết `val label = when (code) { 200 -> \"OK\"; 404 -> \"Not found\" }`. Chuyện gì xảy ra?",
+      "en": "With `code: Int`, you write `val label = when (code) { 200 -> \"OK\"; 404 -> \"Not found\" }`. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Lỗi biên dịch: `when` dùng như biểu thức phải đủ mọi trường hợp, cần thêm `else`",
+          "en": "A compile error: `when` used as an expression must be exhaustive, so it needs an `else`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Biên dịch được; mã khác 200 và 404 thì `label` là `null`",
+          "en": "It compiles; for codes other than 200 and 404, `label` is `null`"
+        },
+        "misconception": {
+          "id": "kotlin-when-null",
+          "text": {
+            "vi": "Nghĩ rằng `when` thiếu nhánh thì trả về `null`. Khi dùng làm biểu thức, Kotlin bắt buộc phủ mọi giá trị (thường bằng `else`).",
+            "en": "Believing a `when` with missing branches returns `null`. Used as an expression, Kotlin requires every value to be covered (usually with `else`)."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Biên dịch được; với 200 nó chạy tiếp xuống nhánh 404 như `switch`",
+          "en": "It compiles; for 200 it falls through to the 404 branch like a `switch`"
+        },
+        "misconception": {
+          "id": "kotlin-when-fallthrough",
+          "text": {
+            "vi": "Nghĩ rằng `when` rơi xuống nhánh dưới như `switch` trong Java. `when` chỉ chạy đúng một nhánh khớp, không cần `break`.",
+            "en": "Believing `when` falls through like Java's `switch`. `when` runs exactly one matching branch, with no `break` needed."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`when` trả về giá trị khi dùng làm biểu thức, nên phải có kết quả cho mọi `Int`: thêm `else -> \"Unknown\"`. Với `sealed class` hay `enum`, phủ hết các trường hợp thì không cần `else`.",
+      "en": "Used as an expression, `when` must produce a value for every `Int`, so add `else -> \"Unknown\"`. With a `sealed class` or `enum`, covering every case means no `else` is needed."
+    }
+  },
+  {
+    "id": "android-kotlin-012",
+    "type": "mcq",
+    "topics": [
+      "android/kotlin"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-kotlin-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Với `name: String?`, biểu thức `val len = name?.length` có kiểu gì?",
+      "en": "With `name: String?`, what type does `val len = name?.length` have?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`Int?`: bằng `null` khi `name` là `null`",
+          "en": "`Int?`: it's `null` when `name` is `null`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Int`, vì `length` luôn là số",
+          "en": "`Int`, because `length` is always a number"
+        },
+        "misconception": {
+          "id": "kotlin-safe-call-nonnull",
+          "text": {
+            "vi": "Nghĩ rằng safe call trả về kiểu không null. Khi bên trái là `null`, `?.` trả về `null`, nên kết quả luôn là kiểu nullable.",
+            "en": "Believing a safe call returns a non-null type. When the left side is `null`, `?.` returns `null`, so the result is always nullable."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`Int`, và bằng `0` khi `name` là `null`",
+          "en": "`Int`, and `0` when `name` is `null`"
+        },
+        "misconception": {
+          "id": "kotlin-safe-call-zero",
+          "text": {
+            "vi": "Nghĩ rằng `?.` tự cho giá trị mặc định. Muốn `0` thì phải viết `name?.length ?: 0`.",
+            "en": "Believing `?.` supplies a default by itself. For `0` you have to write `name?.length ?: 0`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`?.` gọi tiếp nếu không null, còn không thì cả biểu thức là `null`. Kết hợp với Elvis `?:` để có giá trị mặc định: `name?.length ?: 0` có kiểu `Int`.",
+      "en": "`?.` continues when the value isn't null; otherwise the whole expression is `null`. Combine it with the Elvis `?:` for a default: `name?.length ?: 0` is an `Int`."
+    }
+  },
+  {
+    "id": "android-kotlin-013",
+    "type": "mcq",
+    "topics": [
+      "android/kotlin"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-kotlin-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cho `data class User(val id: Int, val name: String)` và `val a = User(1, \"An\")`. Sau `val b = a.copy(name = \"Bình\")`, giá trị của `a` và `b` là gì?",
+      "en": "Given `data class User(val id: Int, val name: String)` and `val a = User(1, \"An\")`, what are `a` and `b` after `val b = a.copy(name = \"Binh\")`?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`a` vẫn là `User(1, \"An\")`; `b` là đối tượng mới `User(1, \"Bình\")`",
+          "en": "`a` is still `User(1, \"An\")`; `b` is a new `User(1, \"Binh\")`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Cả hai đều có tên mới, vì `copy` sửa `a` rồi trả về chính nó",
+          "en": "Both have the new name, because `copy` changes `a` and returns it"
+        },
+        "misconception": {
+          "id": "kotlin-copy-mutates",
+          "text": {
+            "vi": "Nghĩ rằng `copy` sửa đối tượng gốc. `copy` tạo đối tượng mới với các trường được đổi; đối tượng gốc giữ nguyên.",
+            "en": "Believing `copy` changes the original. `copy` creates a new object with the given fields changed; the original stays as it was."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`b` có tên mới nhưng `id` bị đặt lại về `0`",
+          "en": "`b` has the new name but its `id` is reset to `0`"
+        },
+        "misconception": {
+          "id": "kotlin-copy-resets",
+          "text": {
+            "vi": "Nghĩ rằng `copy` đặt lại các trường không truyền vào. Các trường không truyền giữ nguyên giá trị của đối tượng gốc.",
+            "en": "Believing `copy` resets the fields you don't pass. Fields you don't pass keep the original's values."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`copy` là cách chuẩn để \"sửa\" một data class bất biến: tạo bản mới, chỉ đổi trường cần đổi. Cách này hay dùng cho UI state trong ViewModel, ví dụ `_state.value = _state.value.copy(loading = true)`.",
+      "en": "`copy` is the standard way to \"change\" an immutable data class: make a new one with only the fields you need changed. It's common for UI state in a ViewModel, as in `_state.value = _state.value.copy(loading = true)`."
+    }
   }
 ]

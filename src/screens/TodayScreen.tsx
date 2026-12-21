@@ -97,7 +97,7 @@ export function TodayScreen({ service, content }: { service: SessionService; con
         </div>
         {overview ? (
           <a className="muted" href={href({ name: 'settings' })}>
-            {t('todayLevel', { l: t(`difficulty_${overview.level ?? 'auto'}` as UiKey) })}
+            {t('todayScope', { t: t(`track_${overview.track}` as UiKey), l: t(`difficulty_${overview.level ?? 'auto'}` as UiKey) })}
           </a>
         ) : null}
 

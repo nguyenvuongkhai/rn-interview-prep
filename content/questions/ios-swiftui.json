@@ -557,5 +557,241 @@
         "en": "How is a view's identity decided, and what is `.id()` for?"
       }
     ]
+  },
+  {
+    "id": "ios-swiftui-009",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Một view có `@State private var count = 0` và `Button(\"+\") { count += 1 }`, cùng `Text(\"\\(count)\")`. Bấm nút thì sao?",
+      "en": "A view has `@State private var count = 0`, `Button(\"+\") { count += 1 }` and `Text(\"\\(count)\")`. What happens on tap?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`count` tăng, SwiftUI tính lại `body` và `Text` hiện số mới",
+          "en": "`count` goes up, SwiftUI recomputes `body`, and the `Text` shows the new number"
+        }
+      },
+      {
+        "text": {
+          "vi": "`count` tăng nhưng màn hình không đổi cho tới khi view được tạo lại",
+          "en": "`count` goes up but the screen doesn't change until the view is recreated"
+        },
+        "misconception": {
+          "id": "swiftui-state-no-refresh",
+          "text": {
+            "vi": "Nghĩ rằng thay đổi `@State` không làm UI cập nhật. Mỗi lần giá trị `@State` đổi, SwiftUI tự gọi lại `body` của view đó.",
+            "en": "Believing a `@State` change doesn't refresh the UI. Whenever a `@State` value changes, SwiftUI calls that view's `body` again."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Lỗi biên dịch, vì view là struct nên không sửa được thuộc tính",
+          "en": "A compile error, because a view is a struct and can't change its properties"
+        },
+        "misconception": {
+          "id": "swiftui-state-immutable",
+          "text": {
+            "vi": "Nghĩ rằng `@State` cũng bất biến như thuộc tính thường của struct. `@State` lưu giá trị ở bộ nhớ do SwiftUI quản lý, nên sửa được từ trong `body`.",
+            "en": "Believing `@State` is as immutable as a plain struct property. `@State` keeps its value in storage SwiftUI manages, so it can be changed from inside `body`."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`@State` là nguồn dữ liệu riêng của view. SwiftUI giữ giá trị bên ngoài struct, và khi nó đổi thì vẽ lại view. Đánh dấu `private` vì state này chỉ view đó sở hữu.",
+      "en": "`@State` is a view's own source of truth. SwiftUI keeps the value outside the struct and redraws the view when it changes. It's marked `private` because only that view owns it."
+    }
+  },
+  {
+    "id": "ios-swiftui-010",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Muốn viết `List(items) { item in Text(item.title) }` mà không truyền `id:`, kiểu `Item` cần tuân theo protocol nào?",
+      "en": "For `List(items) { item in Text(item.title) }` to compile without an `id:` argument, what must `Item` conform to?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`Identifiable`",
+          "en": "`Identifiable`"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Hashable`",
+          "en": "`Hashable`"
+        },
+        "misconception": {
+          "id": "swiftui-list-hashable",
+          "text": {
+            "vi": "Nhầm hai cách cấp danh tính. `Hashable` cần khi viết `id: \\.self`; không truyền `id:` thì phần tử phải là `Identifiable` (có thuộc tính `id`).",
+            "en": "Mixing up two ways to give identity. `Hashable` is needed for `id: \\.self`; without `id:`, elements must be `Identifiable` (have an `id` property)."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "`Codable`",
+          "en": "`Codable`"
+        },
+        "misconception": {
+          "id": "swiftui-list-codable",
+          "text": {
+            "vi": "Nghĩ rằng List cần dữ liệu mã hoá được. `Codable` dùng để chuyển sang/từ JSON, không liên quan tới danh tính của dòng trong danh sách.",
+            "en": "Believing a List needs encodable data. `Codable` is for converting to and from JSON; it has nothing to do with row identity."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "SwiftUI cần biết dòng nào là dòng nào để thêm, xoá và animate đúng. `Identifiable` yêu cầu một thuộc tính `id` ổn định. Không có thì phải truyền `id:` (ví dụ `id: \\.self` khi phần tử `Hashable` và không trùng).",
+      "en": "SwiftUI needs to know which row is which to insert, delete and animate correctly. `Identifiable` requires a stable `id` property. Without it, pass `id:` (for example `id: \\.self` when elements are `Hashable` and unique)."
+    }
+  },
+  {
+    "id": "ios-swiftui-011",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "So sánh `Text(\"Hi\").padding().background(.blue)` với `Text(\"Hi\").background(.blue).padding()`. Khác nhau thế nào?",
+      "en": "Compare `Text(\"Hi\").padding().background(.blue)` with `Text(\"Hi\").background(.blue).padding()`. What's the difference?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Cách đầu tô xanh cả phần padding; cách sau chỉ tô sát chữ",
+          "en": "The first colors the padding too; the second colors only right behind the text"
+        }
+      },
+      {
+        "text": {
+          "vi": "Giống hệt nhau, thứ tự modifier không quan trọng",
+          "en": "They're identical; modifier order doesn't matter"
+        },
+        "misconception": {
+          "id": "swiftui-modifier-order",
+          "text": {
+            "vi": "Nghĩ rằng thứ tự modifier không ảnh hưởng. Mỗi modifier bọc view trước đó thành view mới, nên đổi thứ tự là đổi kết quả.",
+            "en": "Believing modifier order has no effect. Each modifier wraps the view before it in a new view, so changing the order changes the result."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Cách đầu chỉ tô sát chữ; cách sau tô cả padding",
+          "en": "The first colors only behind the text; the second colors the padding too"
+        },
+        "misconception": {
+          "id": "swiftui-modifier-reversed",
+          "text": {
+            "vi": "Đọc modifier từ ngoài vào trong. Modifier áp dụng từ trên xuống: `padding()` trước thì nền tô lên view đã có padding.",
+            "en": "Reading modifiers from the outside in. Modifiers apply top to bottom: with `padding()` first, the background is drawn on the already padded view."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Mỗi modifier trả về một view mới bọc view cũ. `padding().background()` làm view to ra rồi mới tô nền; `background().padding()` tô nền sát chữ rồi mới thêm khoảng trống trong suốt bên ngoài.",
+      "en": "Each modifier returns a new view wrapping the old one. `padding().background()` grows the view and then paints it; `background().padding()` paints tight to the text and then adds clear space outside."
+    }
+  },
+  {
+    "id": "ios-swiftui-012",
+    "type": "mcq",
+    "topics": [
+      "ios/swiftui"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "ios-swiftui-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Một view có `var count = 0` (không có `@State`) và `Button(\"+\") { count += 1 }`. Chuyện gì xảy ra?",
+      "en": "A view has `var count = 0` (no `@State`) and `Button(\"+\") { count += 1 }`. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Lỗi biên dịch: không thể sửa thuộc tính vì `self` bất biến",
+          "en": "A compile error: the property can't change because `self` is immutable"
+        }
+      },
+      {
+        "text": {
+          "vi": "Biên dịch được, `count` tăng nhưng UI không cập nhật",
+          "en": "It compiles; `count` goes up but the UI doesn't update"
+        },
+        "misconception": {
+          "id": "swiftui-plain-var-mutates",
+          "text": {
+            "vi": "Nghĩ rằng thuộc tính thường của view sửa được, chỉ là không vẽ lại. Trong `body`, `self` của struct là bất biến, nên trình biên dịch từ chối luôn.",
+            "en": "Believing a plain view property can change, just without a redraw. Inside `body` the struct's `self` is immutable, so the compiler rejects it outright."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Chạy bình thường như `@State`",
+          "en": "It works just like `@State`"
+        },
+        "misconception": {
+          "id": "swiftui-var-is-state",
+          "text": {
+            "vi": "Nghĩ rằng `var` trong view tự là state. Chỉ property wrapper như `@State` mới cho SwiftUI lưu và theo dõi giá trị.",
+            "en": "Believing a `var` in a view is state by itself. Only a property wrapper such as `@State` lets SwiftUI store and track the value."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "View là struct và `body` chạy trên một bản bất biến. Muốn có giá trị thay đổi được và làm UI vẽ lại thì dùng `@State` (hoặc `@Binding`, model `@Observable`).",
+      "en": "A view is a struct and `body` runs on an immutable copy. For a value that can change and redraw the UI, use `@State` (or `@Binding`, or an `@Observable` model)."
+    }
   }
 ]

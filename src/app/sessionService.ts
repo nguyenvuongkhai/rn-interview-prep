@@ -3,13 +3,14 @@ import { grade, type Response } from '../core/grading';
 import { masteryByTopic, type Mastery } from '../core/mastery';
 import { diagnose, topGaps, type Gap } from '../core/recommend';
 import { nextReview } from '../core/scheduler';
-import type { Difficulty } from '../core/schema';
+import type { Difficulty, Item } from '../core/schema';
 import { buildSession, byLevel, type Duration, type SessionPlan } from '../core/sessionBuilder';
 import type { Attempt, Confidence, Lang, Picked, ReviewState } from '../core/types';
 import type { Repo, SessionRecord, Snapshot } from '../storage/repo';
 import { toBackup, type Backup } from './backup';
 import { localDate } from './dates';
 import { DIFFICULTY_SETTING, readDifficulty, toLevel, type DifficultyPref } from './difficulty';
+import { TRACK_SETTING, filterByTrack, readTrack, type Track } from './track';
 
 export { localDate };
 
@@ -31,6 +32,8 @@ export interface Overview {
   misconceptions: { id: string; occurrences: number }[];
   /** the target difficulty in use; undefined means Auto */
   level?: Difficulty;
+  /** the part of the bank tests draw from */
+  track: Track;
 }
 
 export interface LoadedSession {
@@ -81,6 +84,10 @@ export function createSessionService(repo: Repo, content: Content) {
     return readDifficulty(await repo.getSetting<unknown>(DIFFICULTY_SETTING));
   }
 
+  async function track(): Promise<Track> {
+    return readTrack(await repo.getSetting<unknown>(TRACK_SETTING));
+  }
+
   /** The first session of a day is the Daily; later ones are practice with their own seed. */
   async function today(now: number) {
     const date = localDate(now);
@@ -89,8 +96,8 @@ export function createSessionService(repo: Repo, content: Content) {
     return { date, daily, seed: daily ? `${date}#${sessions.length}` : date };
   }
 
-  function plan(duration: Duration, seed: string, now: number, h: History, level: Difficulty | undefined): SessionPlan {
-    return buildSession({ duration, date: seed, now, items: content.items, attempts: h.attempts, reviews: h.reviews, mastery: h.mastery, level });
+  function plan(duration: Duration, seed: string, now: number, h: History, level: Difficulty | undefined, items: Item[]): SessionPlan {
+    return buildSession({ duration, date: seed, now, items, attempts: h.attempts, reviews: h.reviews, mastery: h.mastery, level });
   }
 
   /** A short practice run over chosen items, e.g. a gap's plan from the Result screen. */
@@ -105,20 +112,22 @@ export function createSessionService(repo: Repo, content: Content) {
 
   return {
     async overview(duration: Duration, now: number): Promise<Overview> {
-      const [{ daily, seed }, h, pref] = await Promise.all([today(now), history(now), difficulty()]);
+      const [{ daily, seed }, h, pref, t] = await Promise.all([today(now), history(now), difficulty(), track()]);
       const level = toLevel(pref);
+      const items = filterByTrack(content.items, content.topics, t);
       const gaps = topGaps({ topics: content.topics, mastery: h.mastery, items: content.items, lessons: content.lessons, attempts: h.attempts });
       const misconceptions = diagnose(content.topics, h.attempts, byId, now).flatMap((d) =>
         d.code === 'misconception' ? [{ id: d.misconceptionId, occurrences: d.occurrences }] : [],
       );
-      return { daily, plan: plan(duration, seed, now, h, level), gaps, misconceptions, level };
+      return { daily, plan: plan(duration, seed, now, h, level, items), gaps, misconceptions, level, track: t };
     },
 
     async start(duration: Duration, now: number): Promise<SessionRecord> {
-      const [{ date, daily, seed }, h, pref] = await Promise.all([today(now), history(now), difficulty()]);
+      const [{ date, daily, seed }, h, pref, t] = await Promise.all([today(now), history(now), difficulty(), track()]);
+      const items = filterByTrack(content.items, content.topics, t);
       const session: SessionRecord = {
         id: crypto.randomUUID(), date, mode: daily ? 'practice' : 'daily', durationMin: duration,
-        itemIds: plan(duration, seed, now, h, toLevel(pref)).itemIds, startedAt: now, overtimeSec: 0,
+        itemIds: plan(duration, seed, now, h, toLevel(pref), items).itemIds, startedAt: now, overtimeSec: 0,
       };
       await repo.putSession(session);
       return session;
@@ -136,6 +145,8 @@ export function createSessionService(repo: Repo, content: Content) {
 
     getDifficulty: difficulty,
     setDifficulty: (pref: DifficultyPref) => repo.setSetting(DIFFICULTY_SETTING, pref),
+    getTrack: track,
+    setTrack: (value: Track) => repo.setSetting(TRACK_SETTING, value),
 
     async load(sessionId: string): Promise<LoadedSession | undefined> {
       const session = await repo.getSession(sessionId);

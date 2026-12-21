@@ -1,6 +1,7 @@
 export type Block =
   | { kind: 'heading'; level: 1 | 2 | 3; text: string }
   | { kind: 'code'; lang: string; text: string }
+  | { kind: 'flow'; rows: string[][] }
   | { kind: 'list'; items: string[] }
   | { kind: 'paragraph'; text: string };
 
@@ -8,9 +9,30 @@ const FENCE = /^```(\w*).*$/;
 const FENCE_END = /^```\s*$/;
 const HEADING = /^(#{1,3})\s+(.*)$/;
 const BULLET = /^[-*]\s+/;
+const CODE_SPAN = /(`[^`]*`)/;
 const BLOCK_START = /^(```|#{1,3}\s|[-*]\s)/;
 
-/** The subset challenge prompts and lessons use: headings, paragraphs, bullet lists, code fences. Inline `code` is left to <Rich>. */
+/** Splits a line on `->`, leaving arrows inside inline code (e.g. Swift or Kotlin function types) alone. */
+function flowSteps(line: string): string[] {
+  const steps = [''];
+  for (const part of line.split(CODE_SPAN)) {
+    if (CODE_SPAN.test(part)) {
+      steps[steps.length - 1] += part;
+      continue;
+    }
+    const pieces = part.split('->');
+    steps[steps.length - 1] += pieces[0];
+    steps.push(...pieces.slice(1));
+  }
+  return steps.map((step) => step.trim()).filter(Boolean);
+}
+
+/** A ```flow fence: each non-empty line is one chain of steps joined by `->`. */
+function flowBlock(lines: string[]): Block {
+  return { kind: 'flow', rows: lines.map(flowSteps).filter((steps) => steps.length > 0) };
+}
+
+/** The subset challenge prompts and lessons use: headings, paragraphs, bullet lists, code fences, ```flow diagrams. Inline `code` is left to <Rich>. */
 export function parseMarkdown(source: string): Block[] {
   const lines = source.replace(/\r\n/g, '\n').split('\n');
   const blocks: Block[] = [];
@@ -27,7 +49,7 @@ export function parseMarkdown(source: string): Block[] {
       i++;
       while (i < lines.length && !FENCE_END.test(lines[i])) body.push(lines[i++]);
       i++;
-      blocks.push({ kind: 'code', lang: fence[1], text: body.join('\n') });
+      blocks.push(fence[1] === 'flow' ? flowBlock(body) : { kind: 'code', lang: fence[1], text: body.join('\n') });
       continue;
     }
     const heading = HEADING.exec(line);

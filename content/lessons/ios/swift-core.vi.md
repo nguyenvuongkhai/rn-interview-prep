@@ -23,11 +23,23 @@ func greeting(for user: User?) -> String {
 - `!` unwrap cưỡng chế và crash nếu là `nil`. Chỉ dùng khi `nil` là lỗi lập trình.
 
 ### Value type và reference type
+
+```flow
+`var b = a` (array) -> Hai biến dùng chung một buffer -> `b.append(x)` -> Buffer được copy, chỉ `b` đổi
+`let b = a` (class) -> Cả hai trỏ tới một object -> `b.name = x` -> `a.name` cũng đổi
+```
+
 Struct, enum, `String`, `Array` và `Dictionary` là value type: gán hay truyền đi là có bản sao độc lập. Class và actor là reference type: nhiều biến cùng trỏ vào một instance. Collection dùng copy-on-write, nên bản sao chỉ thực sự được tạo khi một bên sửa dữ liệu. Muốn sửa property của struct thì biến chứa nó phải là `var`, và method sửa struct phải đánh dấu `mutating`.
 
 Quy tắc thực tế: mặc định dùng struct cho model, response `Codable` và SwiftUI view. Dùng class khi cần một instance chung như view model, service hay cache, hoặc khi subclass UIKit.
 
 ### ARC
+
+```flow
+Tạo object: count 1 -> Thêm một strong reference: count 2 -> Bỏ một reference: count 1 -> Bỏ reference cuối: count 0 -> `deinit` chạy
+A giữ B (strong) -> B giữ A (strong) -> Count không bao giờ về 0 -> Leak (sửa bằng `weak` hoặc `unowned`)
+```
+
 Mỗi instance class có một strong reference count. Count về 0 thì `deinit` chạy và bộ nhớ được giải phóng ngay, không có garbage collector chạy định kỳ như JavaScript. Retain cycle xảy ra khi các strong reference tạo thành vòng khép kín. Trường hợp hay gặp nhất là một object giữ closure và closure đó bắt `self`.
 ```swift
 service.onUpdate = { [weak self] profile in

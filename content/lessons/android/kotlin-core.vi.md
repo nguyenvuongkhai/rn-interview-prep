@@ -9,6 +9,11 @@ Kotlin gần với TypeScript hơn bạn nghĩ: kiểu mặc định là non-nul
 
 ## Cơ chế bên trong
 ### Null safety
+
+```flow
+`user?.address?.city` -> Có phần nào là `null` -> Cả biểu thức là `null` -> `?:` cho giá trị mặc định
+```
+
 `String` không bao giờ là `null`; `String?` thì có thể. Compiler bắt bạn xử lý trước khi dùng.
 ```kotlin
 val city = user?.address?.city ?: "Unknown"
@@ -28,6 +33,11 @@ Code Java không có `@Nullable`/`@NonNull` trả về platform type, hiển th�
 `data class Order(val id: String, val total: Long)` tự sinh `equals`, `hashCode`, `toString`, `copy` và `component1..N`. `==` gọi `equals` nên so sánh nội dung; `===` so sánh reference. `copy(total = 0)` tạo bản mới, tương đương spread `{ ...order, total: 0 }`. Dùng `val` để data class bất biến, hợp làm UI state.
 
 ### Sealed type và enum
+
+```flow
+`sealed interface UiState` -> `Loading`, `Success(data)`, `Error(message)` -> `when (state)` không cần `else` -> Thêm subtype mới mà chưa xử lý thì compile lỗi
+```
+
 ```kotlin
 sealed interface UiState {
     data object Loading : UiState

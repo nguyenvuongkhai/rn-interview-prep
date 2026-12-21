@@ -28,6 +28,23 @@ describe('parseMarkdown', () => {
     expect(parseMarkdown('```c++ title\nx\n```')).toEqual([{ kind: 'code', lang: 'c', text: 'x' }]);
   });
 
+  it('reads a flow fence as chains of steps', () => {
+    expect(parseMarkdown('```flow\nState -> `remember` ->  Skip\n\nA->B\n```\nafter')).toEqual([
+      { kind: 'flow', rows: [['State', '`remember`', 'Skip'], ['A', 'B']] },
+      { kind: 'paragraph', text: 'after' },
+    ]);
+  });
+
+  it('drops empty steps in a flow', () => {
+    expect(parseMarkdown('```flow\n-> A -> -> B ->\n```')).toEqual([{ kind: 'flow', rows: [['A', 'B']] }]);
+  });
+
+  it('keeps arrows inside inline code in a flow step', () => {
+    expect(parseMarkdown('```flow\n`(Int) -> String` -> done\n```')).toEqual([
+      { kind: 'flow', rows: [['`(Int) -> String`', 'done']] },
+    ]);
+  });
+
   it('runs an unclosed fence to the end', () => {
     expect(parseMarkdown('```\nx')).toEqual([{ kind: 'code', lang: '', text: 'x' }]);
   });

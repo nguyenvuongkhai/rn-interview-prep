@@ -15,6 +15,18 @@ export function Markdown({ source, related }: { source: string; related?: (span:
             return block.level === 1 ? <h3 key={i}><Rich text={block.text} /></h3> : <h4 key={i}><Rich text={block.text} /></h4>;
           case 'code':
             return <pre key={i} className="md-code">{block.text}</pre>;
+          case 'flow':
+            return (
+              <figure key={i} className="md-flow">
+                {block.rows.map((steps, r) => (
+                  <ol key={r} className="md-flow-row">
+                    {steps.map((step, j) => (
+                      <li key={j} className="md-flow-step"><span className="md-flow-box"><Rich text={step} /></span></li>
+                    ))}
+                  </ol>
+                ))}
+              </figure>
+            );
           case 'list':
             return (
               <ul key={i}>

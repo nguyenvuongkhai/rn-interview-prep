@@ -9,6 +9,11 @@ SwiftUI is like React in that UI is a function of state and data flows one way. 
 
 ## Under the hood
 ### Views are structs; state lives outside
+
+```flow
+State changes -> SwiftUI calls `body` of the views that read it -> New view values compared with the old ones -> Only what changed is redrawn
+```
+
 Every time a parent runs `body`, its child view structs are created again. Plain properties in a struct therefore keep nothing across rebuilds. Property wrappers like `@State` store their value in storage SwiftUI ties to the view's identity, so the value survives rebuilds.
 
 ### Choosing a property wrapper
@@ -38,6 +43,12 @@ struct CartScreen: View {
 While `body` runs, Observation records which properties of an `@Observable` model it reads. Only changes to those properties update the view. With `ObservableObject`, any `@Published` change re-runs `body` for every view observing the object.
 
 ### Identity
+
+```flow
+Same identity (same `id`, same position) -> `@State` kept -> View updated in place
+New identity (new `id` or another `if` branch) -> Old view destroyed -> `@State` starts over
+```
+
 SwiftUI identifies views by their position in the structure (structural identity) or by an explicit id (`ForEach(items)` with `Identifiable`, or `.id(x)`). State follows identity. With the index as id, state jumps to another row after a delete or insert, just like using the index as a React `key`. Changing `.id(x)` is the deliberate way to reset a view's state.
 
 A `@State` initial value is used only the first time a view gets its identity. A new value passed into `init` by the parent later is ignored.

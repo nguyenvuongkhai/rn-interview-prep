@@ -1,5 +1,6 @@
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { backupFileName, parseBackup } from '../app/backup';
+import { DIFFICULTY_PREFS, type DifficultyPref } from '../app/difficulty';
 import { href } from '../app/router';
 import type { SessionService } from '../app/sessionService';
 import type { Lang } from '../core/types';
@@ -21,6 +22,33 @@ export function SettingsScreen({ service, persistent }: { service: SessionServic
   const [busy, setBusy] = useState(false);
   // the safety copy is its own click, so the browser treats it as a user download and it finishes before any reload
   const [savedCurrent, setSavedCurrent] = useState(false);
+  const [difficulty, setDifficulty] = useState<DifficultyPref>();
+  const [difficultyFailed, setDifficultyFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    service.getDifficulty().then(
+      (d) => {
+        if (live) setDifficulty(d);
+      },
+      () => {
+        if (live) setDifficulty('auto');
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [service]);
+
+  function chooseDifficulty(next: DifficultyPref) {
+    const before = difficulty;
+    setDifficulty(next);
+    setDifficultyFailed(false);
+    service.setDifficulty(next).catch(() => {
+      setDifficulty(before);
+      setDifficultyFailed(true);
+    });
+  }
 
   async function downloadBackup() {
     const backup = await service.exportBackup(Date.now());
@@ -99,6 +127,28 @@ export function SettingsScreen({ service, persistent }: { service: SessionServic
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="stack">
+        <h2 className="title">{t('difficultyTitle')}</h2>
+        <p className="lead">{t('difficultyHelp')}</p>
+        <div role="radiogroup" aria-label={t('difficultyTitle')} className="row" style={{ gap: 'var(--space-2)' }}>
+          {DIFFICULTY_PREFS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              role="radio"
+              aria-checked={difficulty === p}
+              className="pill"
+              disabled={difficulty === undefined}
+              onClick={() => chooseDifficulty(p)}
+            >
+              {t(`difficulty_${p}` as UiKey)}
+            </button>
+          ))}
+        </div>
+        {difficulty !== undefined ? <p className="muted">{t(`difficultyHint_${difficulty}` as UiKey)}</p> : null}
+        {difficultyFailed ? <p role="alert" className="muted down">{t('saveFailed')}</p> : null}
       </section>
 
       <section className="stack">

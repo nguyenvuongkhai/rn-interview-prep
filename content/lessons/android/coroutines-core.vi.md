@@ -9,6 +9,11 @@ Coroutine là cách viết code bất đồng bộ tuần tự trong Kotlin, gi�
 
 ## Cơ chế bên trong
 ### suspend và dispatcher
+
+```flow
+`viewModelScope.launch` trên Main -> `withContext(Dispatchers.IO)` -> Việc mạng hoặc ổ đĩa -> Quay về Main -> Cập nhật `StateFlow`
+```
+
 Hàm `suspend` có thể tạm dừng mà không chặn thread. Coroutine không tự đổi thread; nó chạy trên dispatcher của scope cho tới khi bạn chuyển bằng `withContext`.
 - `Dispatchers.Main`: UI. `viewModelScope` và `lifecycleScope` mặc định dùng `Dispatchers.Main.immediate`.
 - `Dispatchers.IO`: việc chờ blocking như disk, database, API blocking.
@@ -23,6 +28,11 @@ class OrdersRepository(private val dao: OrderDao) {
 Repository tự chuyển dispatcher thì hàm của nó an toàn khi gọi từ main (main-safe), nên ViewModel không cần nhớ.
 
 ### Structured concurrency
+
+```flow
+Một coroutine con lỗi -> Exception đi lên coroutine cha -> Cha huỷ các coroutine con còn lại -> Exception tiếp tục lan lên (trừ khi dùng `SupervisorJob`)
+```
+
 - `viewModelScope` bị huỷ trong `onCleared()`, tức là khi màn hình đóng hẳn. Nó sống qua việc xoay máy.
 - `lifecycleScope` bị huỷ ở `onDestroy`. Nó không tự dừng khi app vào background.
 - Trong `coroutineScope { }`, một child lỗi sẽ huỷ các child khác rồi ném lỗi lên. `supervisorScope { }` để các child độc lập.
@@ -46,6 +56,11 @@ fun add(item: CartItem) = _items.update { it + item }
 Luôn thay bằng list mới. Sửa list tại chỗ thì StateFlow không phát gì.
 
 ### Collect theo lifecycle
+
+```flow
+`Flow` từ repository -> `stateIn(viewModelScope, WhileSubscribed(5_000), initial)` -> `collectAsStateWithLifecycle()` -> UI
+```
+
 Trong Compose dùng `collectAsStateWithLifecycle()`. Với View, dùng `lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { flow.collect { ... } } }`, để việc collect dừng khi app ở background và chạy lại khi quay về.
 
 ### Sự kiện một lần

@@ -9,6 +9,11 @@ Coroutines are Kotlin's way to write asynchronous code sequentially, like `async
 
 ## Under the hood
 ### suspend and dispatchers
+
+```flow
+`viewModelScope.launch` on Main -> `withContext(Dispatchers.IO)` -> Network or disk work -> Back on Main -> Update the `StateFlow`
+```
+
 A `suspend` function can pause without blocking its thread. Coroutines do not switch threads on their own; they run on the scope's dispatcher until you switch with `withContext`.
 - `Dispatchers.Main`: UI. `viewModelScope` and `lifecycleScope` default to `Dispatchers.Main.immediate`.
 - `Dispatchers.IO`: blocking waits such as disk, databases and blocking APIs.
@@ -23,6 +28,11 @@ class OrdersRepository(private val dao: OrderDao) {
 When the repository switches dispatchers itself, its functions are safe to call from main (main-safe), so the ViewModel does not have to remember.
 
 ### Structured concurrency
+
+```flow
+A child coroutine fails -> The exception goes to the parent -> The parent cancels its other children -> The exception keeps propagating (unless a `SupervisorJob` is used)
+```
+
 - `viewModelScope` is cancelled in `onCleared()`, when the screen is gone for good. It survives rotation.
 - `lifecycleScope` is cancelled at `onDestroy`. It does not stop on its own in the background.
 - Inside `coroutineScope { }`, one failing child cancels the others and rethrows. `supervisorScope { }` keeps children independent.
@@ -46,6 +56,11 @@ fun add(item: CartItem) = _items.update { it + item }
 Always replace with a new list. Mutating the list in place makes StateFlow emit nothing.
 
 ### Lifecycle-aware collection
+
+```flow
+Repository `Flow` -> `stateIn(viewModelScope, WhileSubscribed(5_000), initial)` -> `collectAsStateWithLifecycle()` -> UI
+```
+
 In Compose, use `collectAsStateWithLifecycle()`. With Views, use `lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { flow.collect { ... } } }`, so collection stops in the background and restarts on return.
 
 ### One-off events

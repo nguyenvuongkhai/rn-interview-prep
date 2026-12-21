@@ -23,11 +23,23 @@ func greeting(for user: User?) -> String {
 - `!` force-unwraps and crashes on `nil`. Use it only when `nil` is a programming error.
 
 ### Value types and reference types
+
+```flow
+`var b = a` (array) -> Both share one buffer -> `b.append(x)` -> Buffer copied, only `b` changes
+`let b = a` (class) -> Both point to one object -> `b.name = x` -> `a.name` changes too
+```
+
 Structs, enums, `String`, `Array` and `Dictionary` are value types: assigning or passing one gives an independent copy. Classes and actors are reference types: several variables point at one instance. Collections use copy-on-write, so the copy only really happens when one side changes the data. To change a struct's property, the variable holding it must be a `var`, and methods that change a struct must be marked `mutating`.
 
 Rule of thumb: default to structs for models, `Codable` responses and SwiftUI views. Use a class when you need one shared instance, such as a view model, a service or a cache, or when subclassing UIKit.
 
 ### ARC
+
+```flow
+Object created: count 1 -> Second strong reference: count 2 -> One released: count 1 -> Last released: count 0 -> `deinit` runs
+A holds B strongly -> B holds A strongly -> Counts never reach 0 -> Leak (fix with `weak` or `unowned`)
+```
+
 Every class instance has a strong reference count. When it reaches zero, `deinit` runs and the memory is freed at once; there is no periodic garbage collector as in JavaScript. A retain cycle happens when strong references form a closed loop. The most common case is an object holding a closure that captures `self`.
 ```swift
 service.onUpdate = { [weak self] profile in

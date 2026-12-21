@@ -22,9 +22,20 @@ fun Counter() {
 - Screen state (data, loading, errors) belongs in a ViewModel as a `StateFlow`, collected with `collectAsStateWithLifecycle()`.
 
 ### State hoisting
+
+```flow
+Parent holds `value` -> Passes `value` and `onValueChange` down -> Child calls `onValueChange` -> Parent updates its state -> Child recomposes with the new `value`
+```
+
 Reusable composables should be stateless: take `value` and `onValueChange` and let the caller hold the state. It is the controlled-component pattern from React. It keeps one source of truth and makes testing and previews easy.
 
 ### Recomposition and skipping
+
+```flow
+State changes -> Compose finds the scopes that read it -> Those composables run again -> Children with stable, unchanged parameters are skipped
+Composition (what to show) -> Layout (size and position) -> Draw (pixels)
+```
+
 Compose records which state is read where. When state changes, only the scopes that read it run again. A composable is skipped when all its parameters are stable and equal to last time. Stable types include primitives, `String`, lambdas, and data classes whose `val` properties are stable. `List` may be treated as unstable because it is an interface that could point at a mutable list; use `@Immutable` or `kotlinx.collections.immutable` when needed. Strong skipping mode (the default from Kotlin 2.0.20) relaxes these rules, but immutable data is still a good habit.
 
 Compose has three phases: composition, layout and draw. Reading state inside lambdas like `Modifier.offset { }` or `Modifier.graphicsLayer { }` triggers only layout or draw, which is cheaper than recomposition. `derivedStateOf` recomposes only when a derived result changes, such as the boolean "scrolled past the top".

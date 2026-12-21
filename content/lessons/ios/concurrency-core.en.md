@@ -21,9 +21,19 @@ When the amount of work is not fixed, use `withThrowingTaskGroup`.
 `async let` and task groups create child tasks: they cannot outlive their parent function, their errors propagate to the parent, and cancelling the parent cancels them. `Task { }` creates an unstructured task: nobody cancels it for you, so you must keep a reference and call `cancel()` when needed. In SwiftUI, `.task` ties a task to the view's lifetime. `Task.detached` inherits no actor or priority and is rarely needed in app code.
 
 ### Cancellation is cooperative
+
+```flow
+Parent task cancelled -> Child tasks (`async let`, task group) marked cancelled -> Code checks `Task.isCancelled` or calls `try Task.checkCancellation()` -> Work stops with `CancellationError`
+```
+
 `cancel()` only sets a flag. Built-in APIs like `URLSession` and `Task.sleep` check it and throw `CancellationError`. Long-running code you write must check it with `try Task.checkCancellation()` or `Task.isCancelled`. When handling errors, do not show `CancellationError` to the user.
 
 ### Actors
+
+```flow
+Call 1 enters the actor -> Reaches an `await` -> Actor is free, call 2 runs -> Call 1 resumes: state may have changed
+```
+
 An actor is a reference type that lets only one piece of code run inside it at a time, so its state has no data races. Calls into an actor from outside must `await`. But at every `await` inside a method, the actor is released to other calls (reentrancy). So "check, then await, then write" is not atomic:
 ```swift
 actor ImageLoader {

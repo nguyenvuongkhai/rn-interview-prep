@@ -9,6 +9,11 @@ SwiftUI giống React ở chỗ UI là hàm của state và dữ liệu chảy m
 
 ## Cơ chế bên trong
 ### View là struct, state nằm ngoài
+
+```flow
+State đổi -> SwiftUI gọi lại `body` của các view đọc state đó -> So sánh view mới với view cũ -> Chỉ vẽ lại phần thay đổi
+```
+
 Mỗi lần view cha chạy `body`, các struct view con được tạo mới. Property thường trong struct vì vậy không giữ được gì qua các lần dựng lại. Property wrapper như `@State` lưu giá trị trong storage mà SwiftUI gắn với identity của view, nên giá trị sống qua các lần dựng lại.
 
 ### Chọn property wrapper
@@ -38,6 +43,12 @@ struct CartScreen: View {
 Khi `body` chạy, Observation ghi lại các property của model `@Observable` mà nó đọc. Chỉ thay đổi ở đúng những property đó mới làm view cập nhật. Với `ObservableObject`, bất kỳ `@Published` nào đổi cũng làm mọi view quan sát object chạy lại `body`.
 
 ### Identity
+
+```flow
+Cùng identity (cùng `id`, cùng vị trí) -> Giữ `@State` -> Cập nhật view tại chỗ
+Identity mới (`id` mới hoặc nhánh `if` khác) -> View cũ bị huỷ -> `@State` bắt đầu lại
+```
+
 SwiftUI nhận diện view bằng vị trí trong cấu trúc (structural identity) hoặc bằng id tường minh (`ForEach(items)` với `Identifiable`, hoặc `.id(x)`). State đi theo identity. Dùng index làm id thì sau khi xoá hay chèn, state nhảy sang dòng khác, giống dùng index làm `key` trong React. Đổi `.id(x)` là cách cố ý reset state của một view.
 
 Giá trị khởi tạo của `@State` chỉ được dùng lần đầu view có identity đó. Cha truyền giá trị mới vào `init` thì giá trị đó bị bỏ qua.

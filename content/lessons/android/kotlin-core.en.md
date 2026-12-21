@@ -9,6 +9,11 @@ Kotlin is closer to TypeScript than you might think: types are non-null by defau
 
 ## Under the hood
 ### Null safety
+
+```flow
+`user?.address?.city` -> Any part is `null` -> Whole expression is `null` -> `?:` supplies a default
+```
+
 A `String` is never `null`; a `String?` can be. The compiler makes you handle it before use.
 ```kotlin
 val city = user?.address?.city ?: "Unknown"
@@ -28,6 +33,11 @@ Java code without `@Nullable`/`@NonNull` returns platform types, shown as `Strin
 `data class Order(val id: String, val total: Long)` generates `equals`, `hashCode`, `toString`, `copy` and `component1..N`. `==` calls `equals`, so it compares content; `===` compares references. `copy(total = 0)` creates a new instance, like the spread `{ ...order, total: 0 }`. Use `val` to keep data classes immutable, which suits UI state.
 
 ### Sealed types and enums
+
+```flow
+`sealed interface UiState` -> `Loading`, `Success(data)`, `Error(message)` -> `when (state)` needs no `else` -> A new subtype that is not handled is a compile error
+```
+
 ```kotlin
 sealed interface UiState {
     data object Loading : UiState

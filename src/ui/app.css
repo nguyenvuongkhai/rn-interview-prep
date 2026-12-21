@@ -180,6 +180,12 @@ details + details { padding-top: var(--space-3); border-top: 1px solid var(--lin
 .md h4 { font-size: 16px; }
 .md p, .md ul { margin: 0 0 var(--space-2); }
 .md-code { margin: 0 0 var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-raised); font-size: 13px; line-height: 20px; white-space: pre; overflow-x: auto; }
+.md-flow { display: flex; flex-direction: column; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-raised); }
+.md-flow-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.md-flow-row + .md-flow-row { padding-top: var(--space-2); border-top: 1px dashed var(--line); }
+.md-flow-step { display: flex; align-items: center; gap: var(--space-2); }
+.md-flow-step:not(:last-child)::after { content: "→"; content: "→" / ""; color: var(--ink-muted); }
+.md-flow-box { padding: 6px 12px; border-radius: var(--radius-md); border: 1px solid var(--accent-ink); font-size: 14px; line-height: 20px; }
 @media (max-width: 900px) {
   .challenge { grid-template-columns: minmax(0, 1fr); }
 }
@@ -230,6 +236,9 @@ details + details { padding-top: var(--space-3); border-top: 1px solid var(--lin
 .km-h3 { margin: 0; font: 600 16px/22px var(--font-display); }
 
 @media (max-width: 720px) {
+  .md-flow-row { flex-direction: column; align-items: stretch; }
+  .md-flow-step { flex-direction: column; align-items: stretch; }
+  .md-flow-step:not(:last-child)::after { content: "↓"; content: "↓" / ""; text-align: center; }
   .today { grid-template-columns: minmax(0, 1fr); }
   .page { padding: var(--space-3); }
   .topbar, .test-header { padding: var(--space-3); gap: var(--space-3); }

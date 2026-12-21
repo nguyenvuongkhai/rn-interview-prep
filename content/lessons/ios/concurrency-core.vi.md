@@ -21,9 +21,19 @@ Khi số lượng việc không cố định, dùng `withThrowingTaskGroup`.
 `async let` và task group tạo child task: chúng không thể sống lâu hơn hàm cha, lỗi lan lên cha, và cha bị huỷ thì con cũng bị huỷ. `Task { }` tạo task unstructured: không ai tự huỷ nó, nên bạn phải giữ reference và gọi `cancel()` khi cần. Trong SwiftUI, `.task` là cách gắn task với vòng đời view. `Task.detached` không kế thừa actor hay priority, và hiếm khi cần trong code app.
 
 ### Cancellation là hợp tác
+
+```flow
+Task cha bị huỷ -> Task con (`async let`, task group) được đánh dấu huỷ -> Code kiểm tra `Task.isCancelled` hoặc gọi `try Task.checkCancellation()` -> Dừng việc với `CancellationError`
+```
+
 `cancel()` chỉ bật một cờ. Các API có sẵn như `URLSession` hay `Task.sleep` kiểm tra cờ đó và throw `CancellationError`. Code tự viết chạy lâu phải tự kiểm tra bằng `try Task.checkCancellation()` hoặc `Task.isCancelled`. Khi xử lý lỗi, đừng hiện `CancellationError` cho người dùng.
 
 ### Actor
+
+```flow
+Lời gọi 1 vào actor -> Gặp một `await` -> Actor rảnh, lời gọi 2 chạy -> Lời gọi 1 chạy tiếp: state có thể đã đổi
+```
+
 Actor là reference type chỉ cho một đoạn code chạy bên trong tại một thời điểm, nên state của nó không có data race. Gọi vào actor từ bên ngoài phải `await`. Nhưng tại mỗi `await` bên trong method, actor được nhả ra cho lời gọi khác (reentrancy). Mẫu "kiểm tra, rồi await, rồi ghi" vì vậy không nguyên tử:
 ```swift
 actor ImageLoader {

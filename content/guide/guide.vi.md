@@ -5,7 +5,7 @@ App chạy theo một vòng lặp: làm bài test, xem lỗ hổng, học bù, r
 ## Ngày đầu tiên
 - Mở Roadmap, chọn track và cấp độ bạn đang nhắm, đọc lướt để biết phạm vi.
 - Mở Bản đồ để xếp các thuật ngữ vào đúng tầng: JS, runtime, iOS, Android.
-- Vào Cài đặt chọn phạm vi bài test (Tất cả, React Native, iOS, Android) và độ khó nếu muốn. Để Tất cả và Tự động nếu chưa chắc.
+- Vào Cài đặt chọn phạm vi bài test (Tất cả, React Native, iOS, Android) và độ khó nếu muốn. Phạm vi này cũng lọc các điểm yếu và hiểu sai hiện ở Today. Để Tất cả và Tự động nếu chưa chắc.
 - Làm bài Daily đầu tiên. Chưa có dữ liệu thì app sẽ trải đều các chủ đề.
 
 ## Mỗi ngày

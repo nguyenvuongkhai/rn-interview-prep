@@ -58,4 +58,12 @@ describe('backup', () => {
     const bad = toBackup({ ...snapshot, settings: [{ key: 'difficulty', value: 5 }] }, NOW);
     expect(() => parseBackup(JSON.stringify(bad))).toThrow('settings.0.value');
   });
+
+  it('keeps learned lessons and rejects malformed records', () => {
+    const value = [{ lessonId: 'ios-swift-core', date: '2026-12-21' }];
+    const withLearned: Snapshot = { ...snapshot, settings: [...snapshot.settings, { key: 'lessons-learned', value }] };
+    expect(parseBackup(JSON.stringify(toBackup(withLearned, NOW)))).toEqual(withLearned);
+    const bad = toBackup({ ...snapshot, settings: [{ key: 'lessons-learned', value: ['ios-swift-core'] }] }, NOW);
+    expect(() => parseBackup(JSON.stringify(bad))).toThrow('settings.0.value');
+  });
 });

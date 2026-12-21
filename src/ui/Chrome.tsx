@@ -18,7 +18,7 @@ export function TopBar({ route }: { route: Route }) {
   const section = route.name === 'lesson' ? 'library' : route.name === 'result' ? 'today' : route.name;
   return (
     <header className="topbar">
-      <a className="brand" href={href({ name: 'today' })}>RN Interview Prep</a>
+      <a className="brand" href={href({ name: 'today' })}>Daily Practice</a>
       <nav className="nav">
         {NAV.map((n) => (
           <a key={n.name} href={href({ name: n.name })} aria-current={section === n.name ? 'page' : undefined}>

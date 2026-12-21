@@ -561,5 +561,241 @@
         "en": "What are Compose's three phases, and why is reading state inside a `Modifier` lambda cheaper?"
       }
     ]
+  },
+  {
+    "id": "android-compose-009",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Một hàm có annotation `@Composable` gọi được từ đâu?",
+      "en": "Where can a function annotated with `@Composable` be called from?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Chỉ từ một hàm `@Composable` khác (hoặc trong `setContent { }`)",
+          "en": "Only from another `@Composable` function (or inside `setContent { }`)"
+        }
+      },
+      {
+        "text": {
+          "vi": "Từ bất kỳ đâu, như hàm Kotlin thường",
+          "en": "From anywhere, like any Kotlin function"
+        },
+        "misconception": {
+          "id": "compose-call-anywhere",
+          "text": {
+            "vi": "Nghĩ rằng composable là hàm thường. Trình biên dịch Compose thêm tham số ẩn cho composable, nên chỉ gọi được trong ngữ cảnh composition.",
+            "en": "Believing a composable is an ordinary function. The Compose compiler adds hidden parameters to composables, so they can only be called inside a composition."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Từ `onClick` của nút, để vẽ UI mới khi bấm",
+          "en": "From a button's `onClick`, to draw new UI on tap"
+        },
+        "misconception": {
+          "id": "compose-call-from-callback",
+          "text": {
+            "vi": "Nghĩ rằng gọi composable trong callback sẽ vẽ thêm UI. `onClick` không phải composable; muốn đổi UI thì đổi state, rồi composable đọc state đó.",
+            "en": "Believing calling a composable in a callback draws more UI. `onClick` isn't composable; to change the UI, change state and let a composable read it."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Composable mô tả UI từ state. Compose gọi lại chúng (recompose) khi state đổi. Vì vậy UI thay đổi bằng cách cập nhật state, không phải gọi composable từ callback.",
+      "en": "Composables describe UI from state, and Compose calls them again (recomposes) when state changes. So you change the UI by updating state, not by calling a composable from a callback."
+    }
+  },
+  {
+    "id": "android-compose-010",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Cần hiện danh sách 1.000 dòng có cuộn. Nên dùng gì?",
+      "en": "You need to show a scrolling list of 1,000 rows. What should you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "`LazyColumn`, vì nó chỉ compose các dòng đang hiện trên màn hình",
+          "en": "`LazyColumn`, because it only composes the rows on screen"
+        }
+      },
+      {
+        "text": {
+          "vi": "`Column` với `Modifier.verticalScroll`, hiệu quả như nhau",
+          "en": "`Column` with `Modifier.verticalScroll`; it's just as efficient"
+        },
+        "misconception": {
+          "id": "compose-column-lazy",
+          "text": {
+            "vi": "Nghĩ rằng `Column` cuộn được thì cũng lazy. `Column` compose và đo cả 1.000 dòng ngay từ đầu; chỉ `LazyColumn` tạo dòng khi cần.",
+            "en": "Believing a scrollable `Column` is lazy too. `Column` composes and measures all 1,000 rows up front; only `LazyColumn` creates rows as needed."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Phải nhúng `RecyclerView`, vì Compose không có danh sách lazy",
+          "en": "You have to embed a `RecyclerView`, because Compose has no lazy list"
+        },
+        "misconception": {
+          "id": "compose-needs-recyclerview",
+          "text": {
+            "vi": "Nghĩ rằng Compose cần `RecyclerView` cho danh sách dài. `LazyColumn` và `LazyRow` là danh sách lazy có sẵn của Compose.",
+            "en": "Believing Compose needs `RecyclerView` for long lists. `LazyColumn` and `LazyRow` are Compose's built-in lazy lists."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "`LazyColumn` giống `RecyclerView` trong thế giới Compose: chỉ tạo các dòng đang thấy và tái dùng khi cuộn. Nên truyền `key` cho `items` để Compose nhận ra dòng khi danh sách thay đổi.",
+      "en": "`LazyColumn` is Compose's counterpart to `RecyclerView`: it only creates visible rows and reuses them while scrolling. Pass a `key` to `items` so Compose can track rows when the list changes."
+    }
+  },
+  {
+    "id": "android-compose-011",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "So sánh `Modifier.padding(16.dp).background(Color.Blue)` với `Modifier.background(Color.Blue).padding(16.dp)`. Khác nhau thế nào?",
+      "en": "Compare `Modifier.padding(16.dp).background(Color.Blue)` with `Modifier.background(Color.Blue).padding(16.dp)`. What's the difference?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Cách đầu chừa khoảng trống ngoài vùng xanh; cách sau tô xanh cả phần padding",
+          "en": "The first leaves clear space outside the blue; the second paints the padding blue too"
+        }
+      },
+      {
+        "text": {
+          "vi": "Giống hệt nhau, thứ tự modifier không quan trọng",
+          "en": "They're identical; modifier order doesn't matter"
+        },
+        "misconception": {
+          "id": "compose-modifier-order",
+          "text": {
+            "vi": "Nghĩ rằng thứ tự modifier không ảnh hưởng. Modifier áp dụng lần lượt từ trái sang phải, mỗi cái bọc phần phía sau.",
+            "en": "Believing modifier order has no effect. Modifiers apply in order, left to right, each one wrapping what follows."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "Cách đầu tô xanh cả padding; cách sau chừa khoảng trống ngoài vùng xanh",
+          "en": "The first paints the padding blue; the second leaves clear space outside the blue"
+        },
+        "misconception": {
+          "id": "compose-modifier-reversed",
+          "text": {
+            "vi": "Đọc chuỗi modifier theo chiều ngược lại. `padding` đứng trước thì khoảng trống nằm ngoài, rồi `background` tô phần bên trong.",
+            "en": "Reading the modifier chain backwards. With `padding` first, the space sits outside, and `background` paints what's inside it."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Trong Compose, modifier được áp dụng theo thứ tự viết. `padding` trước rồi `background` thì nền chỉ phủ phần bên trong. Đây là câu hỏi Compose cơ bản rất hay gặp, tương tự SwiftUI.",
+      "en": "In Compose, modifiers apply in the order written. `padding` then `background` means the background covers only the inner area. It's a very common basic Compose question, much like in SwiftUI."
+    }
+  },
+  {
+    "id": "android-compose-012",
+    "type": "mcq",
+    "topics": [
+      "android/compose"
+    ],
+    "kind": "core",
+    "difficulty": 1,
+    "estSeconds": 60,
+    "lessons": [
+      "android-compose-core"
+    ],
+    "multi": false,
+    "prompt": {
+      "vi": "Có `var name by remember { mutableStateOf(\"\") }` và `TextField(value = name, onValueChange = { })`. Người dùng gõ phím thì sao?",
+      "en": "There's `var name by remember { mutableStateOf(\"\") }` and `TextField(value = name, onValueChange = { })`. What happens when the user types?"
+    },
+    "options": [
+      {
+        "text": {
+          "vi": "Ô nhập không đổi, vì `onValueChange` không cập nhật `name`",
+          "en": "The field doesn't change, because `onValueChange` never updates `name`"
+        }
+      },
+      {
+        "text": {
+          "vi": "Ô nhập tự hiện chữ vừa gõ, vì `TextField` giữ state riêng",
+          "en": "The field shows what's typed, because `TextField` keeps its own state"
+        },
+        "misconception": {
+          "id": "compose-textfield-own-state",
+          "text": {
+            "vi": "Nghĩ rằng `TextField` tự giữ chữ đã gõ. Nó luôn hiện đúng `value` được truyền vào; phải gán `name = it` trong `onValueChange`.",
+            "en": "Believing `TextField` keeps the typed text itself. It always shows exactly the `value` passed in; you must set `name = it` in `onValueChange`."
+          }
+        }
+      },
+      {
+        "text": {
+          "vi": "App crash vì `onValueChange` rỗng",
+          "en": "The app crashes because `onValueChange` is empty"
+        },
+        "misconception": {
+          "id": "compose-empty-callback-crash",
+          "text": {
+            "vi": "Nghĩ rằng callback rỗng gây crash. Không có lỗi gì, chỉ là state không đổi nên UI cũng không đổi.",
+            "en": "Believing an empty callback crashes. Nothing fails; the state just never changes, so neither does the UI."
+          }
+        }
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": {
+      "vi": "Compose dùng luồng dữ liệu một chiều: state đi xuống (`value`), sự kiện đi lên (`onValueChange`). Sửa đúng là `onValueChange = { name = it }`.",
+      "en": "Compose uses one-way data flow: state goes down (`value`) and events come up (`onValueChange`). The fix is `onValueChange = { name = it }`."
+    }
   }
 ]

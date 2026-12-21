@@ -5,7 +5,7 @@ App chạy theo một vòng lặp: làm bài test, xem lỗ hổng, học bù, r
 ## Ngày đầu tiên
 - Mở Roadmap, chọn track và cấp độ bạn đang nhắm, đọc lướt để biết phạm vi.
 - Mở Bản đồ để xếp các thuật ngữ vào đúng tầng: JS, runtime, iOS, Android.
-- Vào Cài đặt chọn độ khó nếu muốn. Để Tự động nếu chưa chắc.
+- Vào Cài đặt chọn phạm vi bài test (Tất cả, React Native, iOS, Android) và độ khó nếu muốn. Để Tất cả và Tự động nếu chưa chắc.
 - Làm bài Daily đầu tiên. Chưa có dữ liệu thì app sẽ trải đều các chủ đề.
 
 ## Mỗi ngày
@@ -31,7 +31,7 @@ App chạy theo một vòng lặp: làm bài test, xem lỗ hổng, học bù, r
 - Topic yếu lâu ngày thì đọc lại lesson, đừng chỉ làm thêm câu.
 
 ## Tuần trước buổi phỏng vấn
-- Đổi độ khó sang đúng cấp độ của vị trí bạn ứng tuyển.
+- Đổi phạm vi và độ khó sang đúng nền tảng và cấp độ của vị trí bạn ứng tuyển, ví dụ iOS + Mid.
 - Mỗi ngày làm Daily 45 phút, ưu tiên các nhóm có mức sẵn sàng thấp nhất.
 - Tập trả lời câu tự luận thành lời, bấm giờ, rồi so với câu trả lời mẫu.
 - Ôn lại các khái niệm bị hiểu sai đã hiện ở Today.

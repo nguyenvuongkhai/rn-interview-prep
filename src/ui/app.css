@@ -144,6 +144,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .summary { display: flex; align-items: flex-end; gap: var(--space-5); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .score { font: 500 64px/64px var(--font-mono); font-variant-numeric: tabular-nums; }
 .stat { font: 500 22px/28px var(--font-mono); }
+.stats { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-5); }
 .up { color: var(--correct); }
 .down { color: var(--wrong); }
 .gaps { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
@@ -231,6 +232,14 @@ details + details { padding-top: var(--space-3); border-top: 1px solid var(--lin
   .today { grid-template-columns: minmax(0, 1fr); }
   .page { padding: var(--space-3); }
   .topbar, .test-header { padding: var(--space-3); gap: var(--space-3); }
+  /* phones: brand and language on one line, the nav as a single row that scrolls sideways */
+  .topbar { flex-wrap: wrap; row-gap: var(--space-2); }
+  .topbar .btn-small { margin-left: auto; }
+  .brand { font-size: 18px; }
+  .nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: var(--space-4); padding-bottom: 2px; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { white-space: nowrap; padding: 6px 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: var(--space-3); }
 }
 
 @media (prefers-reduced-motion: reduce) {

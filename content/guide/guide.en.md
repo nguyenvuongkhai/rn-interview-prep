@@ -5,7 +5,7 @@ The app runs on one loop: take a test, see your gaps, fill them, and let the rev
 ## Your first day
 - Open the Roadmap, pick the track and level you are aiming for, and skim it to see the scope.
 - Open the Map to place terms in the right layer: JS, runtime, iOS, Android.
-- In Settings, choose a difficulty if you want one. Leave it on Auto if you are unsure.
+- In Settings, choose a test track (All, React Native, iOS, Android) and a difficulty if you want them. Leave them on All and Auto if you are unsure.
 - Take your first Daily. With no data yet, the app spreads it across topics.
 
 ## Every day
@@ -31,7 +31,7 @@ The app runs on one loop: take a test, see your gaps, fill them, and let the rev
 - For a topic that stays weak, reread its lesson instead of only answering more questions.
 
 ## The week before an interview
-- Set the difficulty to the level of the role you are applying for.
+- Set the track and difficulty to the platform and level of the role you are applying for, for example iOS + Mid.
 - Take the 45-minute Daily every day, focusing on the groups with the lowest readiness.
 - Practise open questions out loud against a timer, then compare with the model answer.
 - Review the misconceptions shown on Today.

@@ -44,7 +44,7 @@ export function ProgressScreen({ service, content, learned }: { service: Session
     <main className="page stack" style={{ gap: 'var(--space-5)' }}>
       <div className="row between">
         <h1 className="display">{t('progressTitle')}</h1>
-        <div className="row" style={{ gap: 'var(--space-5)' }}>
+        <div className="stats">
           <Stat value={String(days)} label={t('streakLabel')} />
           <Stat value={String(stats.attempts.length)} label={t('answersLabel')} />
           <Stat value={String(lessonStreak(learned, today))} label={t('lessonStreakLabel')} />
